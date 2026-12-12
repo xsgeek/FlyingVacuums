@@ -1,0 +1,12 @@
+{
+  "comment": "Sample activity rules. Copy to %LOCALAPPDATA%\\FlyingVacuums\\activity-rules.json and edit. Any rule that matches makes the saver go quiet.",
+  "quietMode": "blank",
+  "holdMinutes": 10,
+  "onError": "animate",
+  "rules": [
+    { "name": "benchmark running", "type": "jsonEquals", "path": "C:\\example\\state\\status.json", "field": "phase", "value": "benchmark" },
+    { "name": "benchmark task", "type": "taskRunning", "folder": "\\Example\\", "nameContains": "benchmark" },
+    { "name": "schedule held", "type": "futureTimestamp", "path": "C:\\example\\state\\hold-until" },
+    { "name": "build running", "type": "fileExists", "path": "C:\\example\\state\\busy.flag" }
+  ]
+}

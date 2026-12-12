@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+out/
+build/
+[Aa][Rr][Mm]64/
+x64/
+Debug/
+Release/
+*.pdb
+*.ilk
+*.obj
+*.iobj
+*.ipdb
+*.tlog
+*.lastbuildstate
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+ipch/
+
+# Local settings and secrets: never committed
+settings.json
+*.token
+*.key
+activity-rules.local.json
+
+# Test output
+TestResults/
+tests/snapshots/*.received.svg
+
+# Machine-specific notes for AI assistants
+CLAUDE.local.md

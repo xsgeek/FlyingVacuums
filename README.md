@@ -1,0 +1,48 @@
+# Flying Vacuums
+
+A Windows screen saver with a squadron of antique upright vacuum cleaners in the style of 1930 to the early 1960s
+(cloth bags, cast-aluminium hoods, headlights, cords streaming behind) flying across the night sky.
+
+It is a small home project with two aims:
+
+- **Easy on the machine.** It notices when the computer is busy with background work, such as a long AI job, a
+  benchmark or a build, and drops to a low mode, or goes nearly black, so that work keeps the GPU to itself.
+- **AI-controllable.** A small companion app gives it an [MCP](https://modelcontextprotocol.io) server on
+  `127.0.0.1`. An AI assistant on the same machine can read its status, change the fleet or put up a banner.
+
+> **Status:** just started. Nothing runs yet; see [docs/design.md](docs/design.md) for the plan.
+
+## Flight styles
+
+- **Bag-wings**: the cloth bag splits into two flapping fabric wings, and the cord trails like a tail.
+- **Chrome wings**: riveted aluminium wings in the streamline style.
+- **Jet glide**: no wings; it rides the exhaust from its bag, and it's the fastest.
+- **Mix**: all of the above.
+
+## Layout
+
+| Folder | What |
+|---|---|
+| `src/core` | Portable C++20: the 2D canvas interface and the Saver Style Module interface. No OS headers. |
+| `src/styles` | Saver Style Modules (portable C++20). The vacuums come first. |
+| `src/platform/windows` | The `.scr` program: Win32 shell, Direct2D backend, activity detector. |
+| `src/Host` | The companion app (.NET 10): tray icon and MCP server. |
+| `tests` | Tests. |
+| `art` | Original vector art (SVG). |
+| `docs` | Design notes. |
+
+## Building
+
+You need Visual Studio 2026 with the C++ desktop workload (MSVC v145, ARM64 and x64 tools) and the .NET 10 SDK.
+Open `FlyingVacuums.slnx` in Visual Studio, or build from a Developer PowerShell:
+
+```powershell
+msbuild FlyingVacuums.slnx /p:Configuration=Release /p:Platform=ARM64
+msbuild FlyingVacuums.slnx /p:Configuration=Release /p:Platform=x64
+```
+
+On an ARM64 PC, use the native ARM64 MSBuild (`MSBuild\Current\Bin\arm64\MSBuild.exe`) for speed.
+
+## Licence
+
+[MIT No Attribution](LICENSE). Use it for anything; there is no warranty and no liability.
