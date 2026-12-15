@@ -19,7 +19,7 @@ import math
 import random
 import re
 
-from compose import CATALOGUE, SHEETS, TITLE, Part, Sheet, text
+from compose import ART, CATALOGUE, SHEETS, TITLE, Part, Sheet, text
 
 # ---------------------------------------------------------------------------------------------------------------
 # Vectors and cameras. Model space: x forward (the nozzle), y up, z toward the viewer's side of the vacuum, in art
@@ -334,11 +334,16 @@ def nozzle_ring(x, w, t, h, he, lift):
     """Cross-section of the head at x: a wide, low skirt rising in a concave flare to a narrow raised crown."""
     zs = [(-w, 0), (-w, he), (-(t + 0.55 * (w - t)), he + 0.12 * (h - he)), (-(t + 0.25 * (w - t)), he + 0.36 * (h - he)),
           (-(t + 0.07 * (w - t)), he + 0.75 * (h - he)), (-t, h)]
+    for _ in range(2):  # Chaikin smoothing, keeping the skirt corner and the crown end fixed
+        sm = [zs[0], zs[1]]
+        for (z0, y0), (z1, y1) in zip(zs[1:-1], zs[2:]):
+            sm += [(0.75 * z0 + 0.25 * z1, 0.75 * y0 + 0.25 * y1), (0.25 * z0 + 0.75 * z1, 0.25 * y0 + 0.75 * y1)]
+        zs = sm + [zs[-1]]
     half = zs + [(-z, y) for z, y in reversed(zs)]
     return [(x, y + lift, z) for z, y in half]
 
 
-def oval_ring(x, rz, ry, cy, n=18):
+def oval_ring(x, rz, ry, cy, n=32):
     return [(x, max(1.0, cy + ry * math.sin(2 * math.pi * k / n)), rz * math.cos(2 * math.pi * k / n)) for k in range(n)]
 
 
@@ -354,8 +359,9 @@ def head_1950s(pose):
         j = (i + 1) % len(foot)
         bump.append(([bottom[i], bottom[j], top[j], top[i]], (250, 3.5, 0), "#a3202a"))
     bump.append((top, (250, 0, 0), "#a3202a"))
-    housing = loft([oval_ring(34, 20, 22, 42), oval_ring(46, 40, 36, 44), oval_ring(70, 50, 42, 46),
-                    oval_ring(150, 52, 44, 46), oval_ring(188, 46, 40, 44), oval_ring(202, 30, 30, 40)], "chrome")
+    housing = loft([oval_ring(32, 12, 14, 40), oval_ring(38, 30, 28, 42), oval_ring(48, 42, 37, 44),
+                    oval_ring(62, 49, 41, 46), oval_ring(80, 52, 44, 46), oval_ring(150, 52, 44, 46),
+                    oval_ring(176, 50, 42, 45), oval_ring(192, 44, 38, 43), oval_ring(202, 30, 30, 40)], "chrome")
     nozzle = loft([nozzle_ring(186, 46, 34, 64, 20, 6), nozzle_ring(200, 72, 36, 70, 14, 6),
                    nozzle_ring(214, 112, 36, 68, 10, 6), nozzle_ring(250, 114, 34, 58, 10, 6),
                    nozzle_ring(298, 114, 32, 46, 10, 6), nozzle_ring(306, 108, 30, 40, 8, 6)], "chrome")
@@ -365,6 +371,29 @@ def head_1950s(pose):
     return (draw_faces(pose, bump) + draw_faces(pose, housing) + draw_faces(pose, nozzle) + draw_faces(pose, plate)
             + f"<g transform='{medal}'><circle r='13' fill='#e8ecef' stroke='#3b4248' stroke-width='1.5'/>"
               f"<circle r='10' fill='url(#h40-medal)'/><circle cx='-3' cy='-3' r='2.5' fill='#ffd0c8' opacity='0.8'/></g>")
+
+
+def pipe(points, r, finish, samples=14, n=16):
+    """A round pipe along a Catmull-Rom curve through model points, as a loft of rings."""
+    pts = [points[0]] + list(points) + [points[-1]]
+    curve = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for k in range(samples):
+            t = k / samples
+            curve.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                     + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in range(3)))
+    curve.append(points[-1])
+    rings = []
+    for i, c in enumerate(curve):
+        a, b = curve[max(0, i - 1)], curve[min(len(curve) - 1, i + 1)]
+        t = norm(sub(b, a))
+        ref = (0.0, 0.0, 1.0) if abs(t[2]) < 0.9 else (1.0, 0.0, 0.0)
+        u = norm(cross(t, ref))
+        v = cross(u, t)
+        rings.append([add(c, add(mul(u, r * math.cos(2 * math.pi * k / n)), mul(v, r * math.sin(2 * math.pi * k / n))))
+                      for k in range(n)])
+    return loft(rings, finish)
 
 
 def red_wheel(pose, z):
@@ -552,20 +581,37 @@ def nozzle_bumper(pose, x, y, half):
     return f"<path d='M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}' stroke='#111' stroke-width='{6 * k:.1f}' stroke-linecap='round'/>"
 
 
-def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=False, flame=1.0, wave=0.0):
-    """The chrome-and-tartan machine, drawn back to front. Same options as vacuum_1950s; wave is the cord's phase."""
+# The rig: where the moving parts attach (model units), shared by the sheet, the atlas export and the preview.
+LAMP = (300, 58)                         # headlamp centre on the front of the crown
+BEAM = {"at": (302, 58, 0), "scale": 1.2}
+CORD = {"start": (34, 22, 20), "length": 230}  # leaves the back of the motor housing
+WING_ROOT = (66, 300)                    # on the bag's side; z is the bag's half depth less 6
+WINGS = {"near": {"side": 1, "lift": 18, "scale": 1.0}, "far": {"side": -1, "lift": 30, "scale": 0.95}, "beat_deg": 40}
+TILT = {"standing": 0, "wings": 30, "jets": 38}
+
+
+def bag_half_depth(puffed):
+    return 74 if puffed else 64
+
+
+def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=False, flame=1.0, wave=0.0,
+                 moving=True):
+    """The chrome-and-tartan machine, drawn back to front. wave is the cord's phase. moving=False leaves out the
+    parts that animate (cord, wings, flames, beam), for the body sprite."""
     cloth_art = group("bag-1940s", "bag-1940s-cloth")
-    bag_half = 74 if puffed else 64
-    lamp = (300, 58)
+    bag_half = bag_half_depth(puffed)
+    lamp = LAMP
     out = []
     if not flying:
         out.append(shadow(pose))
-    if flying:
-        out.append(cord_wave(pose, (34, 22, 20), wave, length=230))  # from the back of the motor housing
-    if wings:
-        out.append(wing(pose, (66, 300, -bag_half + 6), -1, 30 + flap, 0.95, far=True))
+    if flying and moving:
+        out.append(cord_wave(pose, CORD["start"], wave, length=CORD["length"]))
+    if wings and moving:
+        w = WINGS["far"]
+        out.append(wing(pose, (*WING_ROOT, -bag_half + 6), -1, w["lift"] + flap, w["scale"], far=True))
     if jets:
-        out.append(jet_flame(pose, -1, flame))
+        if moving:
+            out.append(jet_flame(pose, -1, flame))
         out.append(jet_pod(pose, -1))
     out.append(red_wheel(pose, -122))
     out.append(bag_bar(pose))
@@ -574,16 +620,18 @@ def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=F
     out.append(handle_1940s(pose, coiled=not flying))
     out.append(head_1950s(pose))
     # The fan elbow: a big chrome bend on the near side, from the foot of the bag down into the motor housing.
-    out.append(tube3d(pose, [(80, 96, 18), (92, 94, 42), (112, 76, 56), (128, 50, 56)], 30, "#c9d0d6", "#3b4248", "#ffffff"))
+    out.append(draw_faces(pose, pipe([(76, 98, 12), (90, 96, 40), (110, 78, 56), (128, 50, 56)], 15, "chrome")))
     out.append(red_wheel(pose, 122))
     out.append(headlamp(pose, lamp))
-    if flying:
-        out.append(beam(pose, 1.2, (lamp[0] + 2, lamp[1])))
+    if flying and moving:
+        out.append(beam(pose, BEAM["scale"], BEAM["at"][:2]))
     if jets:
-        out.append(jet_flame(pose, 1, flame * 1.08))
+        if moving:
+            out.append(jet_flame(pose, 1, flame * 1.08))
         out.append(jet_pod(pose, 1))
-    if wings:
-        out.append(wing(pose, (66, 300, bag_half - 6), 1, 18 + flap, 1.0, far=False))
+    if wings and moving:
+        w = WINGS["near"]
+        out.append(wing(pose, (*WING_ROOT, bag_half - 6), 1, w["lift"] + flap, w["scale"], far=False))
     return "".join(out)
 
 
@@ -703,5 +751,207 @@ def isometric_sheet():
     s.write("isometric.svg")
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Atlas export: the engine bakes these sprites once and animates the moving parts with one 2x3 matrix each.
+
+ATLAS = ART / "atlas"
+MOVING_PARTS = ("wing-metal", "jet-flame", "exhaust-puff", "headlight-glow", "speed-streak")
+BODY_DEFS = ("hood-1950s", "hood-1940s", "bag-1940s", "wheel")
+
+
+def body_pose(name):
+    return Pose(ISOMETRIC, 0, 0, 1, tilt=TILT[name])
+
+
+def body_svg(name):
+    pose = body_pose(name)
+    flying = name != "standing"
+    puffed = name == "jets"
+    art = vacuum_1940s(pose, flying=flying, puffed=puffed, jets=name == "jets", wings=name == "wings", moving=False)
+    corners = [pose.screen((x, y, z)) for x in (-10, 320) for y in (-5, 610) for z in (-140, 140)]
+    x0, y0 = min(c[0] for c in corners) - 12, min(c[1] for c in corners) - 12
+    x1, y1 = max(c[0] for c in corners) + 12, max(c[1] for c in corners) + 12
+    box = [round(x0), round(y0), round(x1 - x0), round(y1 - y0)]
+    return art, box
+
+
+def rig(name):
+    """Anchor points (sprite pixels, origin at the hood pivot) for one pose's moving parts."""
+    pose = body_pose(name)
+    at = lambda m: [round(v, 2) for v in pose.screen(m)]
+    anchors = {"beam": at(BEAM["at"]), "cord": at(CORD["start"])}
+    half = bag_half_depth(name == "jets")
+    if name == "wings":
+        anchors["wing_near"] = at((*WING_ROOT, half - 6))
+        anchors["wing_far"] = at((*WING_ROOT, -half + 6))
+    if name == "jets":
+        anchors["jet_near"] = at((JET_X[0], 600 - JET_Y, JET_Z))
+        anchors["jet_far"] = at((JET_X[0], 600 - JET_Y, -JET_Z))
+    return anchors
+
+
+def projection():
+    """Screen pixels per world unit along each world axis (x forward, y up, z toward the near side)."""
+    o = ISOMETRIC.project((0, 0, 0))[0]
+    out = {}
+    for name, v in (("x", (1, 0, 0)), ("y", (0, 1, 0)), ("z", (0, 0, 1))):
+        p = ISOMETRIC.project(v)[0]
+        out[name] = [round(p[0] - o[0], 5), round(p[1] - o[1], 5)]
+    return out
+
+
+def defs_for(ids, extra=""):
+    return "<defs>" + "".join(Part(i).defs for i in ids) + extra + "</defs>"
+
+
+def export_atlas():
+    import json
+    ATLAS.mkdir(exist_ok=True)
+    poses = {}
+    for name in TILT:
+        art, box = body_svg(name)
+        extra = ("<radialGradient id='vc-floor'><stop offset='0' stop-color='#000' stop-opacity='0.5'/>"
+                 "<stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient>")
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, box))}" data-sprite="body-{name}">'
+               f"{defs_for(BODY_DEFS, extra)}<g id='body-{name}'>{art}</g></svg>\n")
+        (ATLAS / f"body-{name}.svg").write_text(svg, encoding="utf-8")
+        poses[name] = {"sprite": f"atlas/body-{name}.svg", "viewBox": box, "tilt_deg": TILT[name], "anchors": rig(name)}
+    manifest = {
+        "about": "Isometric sprites for the engine. Bodies are baked once per pose; each moving part is a part sprite "
+                 "drawn with one 2x3 matrix built from the projection and the anchors. Units: sprite pixels at scale 1, "
+                 "origin at the hood pivot. Generated by tools/views3d.py; do not edit by hand.",
+        "projection": projection(),
+        "poses": poses,
+        "parts": {p: f"parts/{p}.svg" for p in MOVING_PARTS},
+        "wings": {**WINGS, "matrix": "u axis = scale * X; v axis = -scale * (sin(lift + beat) * Y + side * cos(lift + beat) * Z)"},
+        "jets": {"flame_matrix": "u axis = -length * X; v axis = Z; near flame length x1.08",
+                 "smoke": "4 puffs per jet at anchor + P(-150 - 260 f, 10 + 30 f, 0), scale (0.35 + 0.6 f) * 0.8165, "
+                          "opacity 0.8 - 0.65 f, f = (i + phase) / 4"},
+        "beam": {"scale": BEAM["scale"], "matrix": "u axis = scale * X; v axis = scale * Z; additive"},
+        "cord": {"length": CORD["length"], "shape": "28 segments; at t: P(-length t, 20 s sin(2 pi (1.4 t - phase)) - 26 t^2, "
+                 "14 s sin(2 pi (1.4 t - phase) + 1.3) + 22 t), s = t^1.3; plug at the end"},
+        "draw_order": ["smoke", "streaks", "cord", "wing_far", "flame_far", "body", "beam", "flame_near", "wing_near"],
+    }
+    (ATLAS / "atlas.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {ATLAS}")
+    return manifest
+
+
+def flight_preview(manifest):
+    """A self-contained HTML page that flies a fleet using only the atlas and its rules, as the engine will."""
+    import json
+    bodies = "".join(f"<g id='body-{n}'>{body_svg(n)[0]}</g>" for n in ("wings", "jets"))
+    parts = "".join(f"<g id='p-{p}'>{group(p)}</g>" for p in MOVING_PARTS)
+    defs = defs_for(BODY_DEFS + MOVING_PARTS,
+                    "<radialGradient id='vc-floor'><stop offset='0' stop-color='#000'/></radialGradient>"
+                    "<filter id='vc-far'><feComponentTransfer><feFuncR type='linear' slope='0.55'/>"
+                    "<feFuncG type='linear' slope='0.55'/><feFuncB type='linear' slope='0.6'/></feComponentTransfer></filter>")
+    html = PREVIEW_HTML.replace("%TITLE%", TITLE).replace("%DEFS%", defs + "<defs>" + bodies + parts + "</defs>") \
+        .replace("%ATLAS%", json.dumps(manifest))
+    out = ART / "sheets" / "flight-preview.html"
+    out.write_text(html, encoding="utf-8")
+    print(f"wrote {out}")
+
+
+PREVIEW_HTML = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>%TITLE%: flight preview</title>
+<style>html,body{margin:0;height:100%;background:#050816;overflow:hidden}svg{display:block;width:100vw;height:100vh}
+#cap{position:fixed;left:16px;bottom:12px;color:#9aa6c4;font:14px Segoe UI,sans-serif}</style></head>
+<body><svg id="sky" xmlns="http://www.w3.org/2000/svg">%DEFS%
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050816"/>
+<stop offset="0.6" stop-color="#141d42"/><stop offset="1" stop-color="#2a2a52"/></linearGradient></defs>
+<rect width="100%" height="100%" fill="url(#bg)"/><g id="stars"></g><g id="fleet"></g></svg>
+<div id="cap">%TITLE%: flight preview, built only from art/atlas (wings and jets, jets fly faster)</div>
+<script>
+const A = %ATLAS%;
+const NS = "http://www.w3.org/2000/svg", X = A.projection.x, Y = A.projection.y, Z = A.projection.z;
+const P = (x, y, z) => [x * X[0] + y * Y[0] + z * Z[0], x * X[1] + y * Y[1] + z * Z[1]];
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const use = (id, parent, extra) => el("use", Object.assign({href: "#" + id}, extra || {}), parent);
+const mat = (u, v, o) => `matrix(${u[0]},${u[1]},${v[0]},${v[1]},${o[0]},${o[1]})`;
+const sky = document.getElementById("sky"), fleet = document.getElementById("fleet");
+let W = innerWidth, H = innerHeight; addEventListener("resize", () => { W = innerWidth; H = innerHeight; });
+for (let i = 0; i < 260; i++) el("circle", {cx: Math.random() * 3000, cy: Math.random() * 2000,
+  r: [0.7, 1, 1.4][i % 3], fill: "#fff", opacity: 0.25 + Math.random() * 0.55}, document.getElementById("stars"));
+const dir = (() => { const l = Math.hypot(X[0], X[1]); return [X[0] / l, X[1] / l]; })();
+function spawn(v, anywhere) {
+  const sx = Math.random() * W, sy = Math.random() * H;
+  const back = anywhere ? 0 : Math.max(W, H) * 0.9 + 300;
+  v.x = sx - dir[0] * back; v.y = sy - dir[1] * back;
+}
+const vacs = [];
+for (let i = 0; i < 11; i++) {
+  const style = i % 3 === 2 ? "jets" : "wings", k = 0.14 + 0.3 * (i / 10);
+  const g = el("g", {}, null), parts = {};
+  const pose = A.poses[style];
+  if (style === "jets") { parts.smoke = []; for (let j = 0; j < 8; j++) parts.smoke.push(use("p-exhaust-puff", g));
+    parts.streaks = []; for (let j = 0; j < 4; j++) parts.streaks.push(use("p-speed-streak", g)); }
+  parts.cord = [el("path", {fill: "none", stroke: "#050505", "stroke-width": 4.9, "stroke-linecap": "round"}, g),
+                el("path", {fill: "none", stroke: "#2a2a2a", "stroke-width": 3.3, "stroke-linecap": "round"}, g)];
+  parts.plug = el("g", {}, g);
+  el("rect", {x: 0, y: -8, width: 20, height: 16, rx: 4, fill: "#1d1d1d", stroke: "#000"}, parts.plug);
+  el("path", {d: "M20,-4 L30,-4 M20,4 L30,4", stroke: "#d8c27a", "stroke-width": 2.5, "stroke-linecap": "round"}, parts.plug);
+  if (style === "wings") parts.wingFar = use("p-wing-metal", g, {filter: "url(#vc-far)"});
+  if (style === "jets") parts.flameFar = use("p-jet-flame", g, {style: "mix-blend-mode:screen"});
+  use("body-" + style, g);
+  parts.beam = use("p-headlight-glow", g, {style: "mix-blend-mode:screen"});
+  if (style === "jets") parts.flameNear = use("p-jet-flame", g, {style: "mix-blend-mode:screen"});
+  if (style === "wings") parts.wingNear = use("p-wing-metal", g);
+  const v = {style, k, g, parts, pose, phase: Math.random(), speed: (style === "jets" ? 260 : 140) * (0.5 + k)};
+  spawn(v, true); vacs.push(v);
+}
+vacs.sort((a, b) => a.k - b.k).forEach(v => fleet.appendChild(v.g));
+function wingMatrix(w, beat, o) {
+  const a = (w.lift + beat) * Math.PI / 180, s = w.scale;
+  return mat([s * X[0], s * X[1]], [-s * (Math.sin(a) * Y[0] + w.side * Math.cos(a) * Z[0]),
+              -s * (Math.sin(a) * Y[1] + w.side * Math.cos(a) * Z[1])], o);
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  for (const v of vacs) {
+    v.x += dir[0] * v.speed * dt; v.y += dir[1] * v.speed * dt;
+    if (v.x > W + 400 || v.y > H + 400) spawn(v, false);
+    v.g.setAttribute("transform", `translate(${v.x},${v.y}) scale(${v.k})`);
+    const an = v.pose.anchors, p = v.parts, ph = (t * 1.3 + v.phase) % 1;
+    // Cord and plug.
+    const c = an.cord, pts = [];
+    for (let i = 0; i <= 28; i++) { const u = i / 28, s = Math.pow(u, 1.3), w = 2 * Math.PI * (1.4 * u - ph);
+      const q = P(-A.cord.length * u, 20 * s * Math.sin(w) - 26 * u * u, 14 * s * Math.sin(w + 1.3) + 22 * u);
+      pts.push([c[0] + q[0], c[1] + q[1]]); }
+    const d = "M" + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" L");
+    p.cord.forEach(e => e.setAttribute("d", d));
+    const e1 = pts[27], e2 = pts[28];
+    p.plug.setAttribute("transform", `translate(${e2[0]},${e2[1]}) rotate(${Math.atan2(e2[1] - e1[1], e2[0] - e1[0]) * 180 / Math.PI}) scale(0.8165)`);
+    p.beam.setAttribute("transform", mat([A.beam.scale * X[0], A.beam.scale * X[1]], [A.beam.scale * Z[0], A.beam.scale * Z[1]], an.beam));
+    if (v.style === "wings") {
+      const beat = A.wings.beat_deg * Math.sin(2 * Math.PI * (t * 1.6 + v.phase));
+      p.wingFar.setAttribute("transform", wingMatrix(A.wings.far, beat, an.wing_far));
+      p.wingNear.setAttribute("transform", wingMatrix(A.wings.near, beat, an.wing_near));
+    } else {
+      const flick = 0.85 + 0.2 * Math.sin(t * 31 + v.phase * 7) + 0.08 * Math.sin(t * 53);
+      p.flameFar.setAttribute("transform", mat([-flick * X[0], -flick * X[1]], Z, an.jet_far));
+      p.flameNear.setAttribute("transform", mat([-flick * 1.08 * X[0], -flick * 1.08 * X[1]], Z, an.jet_near));
+      [an.jet_far, an.jet_near].forEach((o, side) => { for (let i = 0; i < 4; i++) {
+        const f = ((i + ((t * 1.5 + v.phase + side * 0.5) % 1)) / 4), q = P(-150 - 260 * f, 10 + 30 * f, 0);
+        const e = p.smoke[side * 4 + i];
+        e.setAttribute("transform", `translate(${o[0] + q[0]},${o[1] + q[1]}) scale(${(0.35 + 0.6 * f) * 0.8165})`);
+        e.setAttribute("opacity", (0.8 - 0.65 * f).toFixed(2)); } });
+      const ang = Math.atan2(X[1], X[0]) * 180 / Math.PI;
+      [[-120, 1.3, 0.5], [-30, 0.9, 0.4], [70, 1.4, 0.45], [150, 1.0, 0.3]].forEach(([dy, len, o], i) => {
+        const q = P(-140, dy, 0);
+        p.streaks[i].setAttribute("transform", `translate(${q[0]},${q[1]}) rotate(${ang}) scale(${len})`);
+        p.streaks[i].setAttribute("opacity", o); });
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
+"""
+
+
 if __name__ == "__main__":
     isometric_sheet()
+    flight_preview(export_atlas())

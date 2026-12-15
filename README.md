@@ -16,10 +16,12 @@ It is a small home project with two aims:
 
 ## Flight styles
 
-- **Bag-wings**: the cloth bag splits into two flapping fabric wings, and the cord trails like a tail.
-- **Chrome wings**: riveted aluminium wings in the streamline style.
-- **Jet glide**: no wings; it rides the exhaust from its bag, and it's the fastest.
-- **Mix**: all of the above.
+A chrome-headed upright with a red tartan bag, seen in isometric and flying down to the lower right. A small cord and
+plug waves behind it.
+
+- **Wings**: feathered bird wings in satin metal, beating.
+- **Jets**: two jet pods on the back corners of the nozzle head, with flames and smoke. Jets fly faster.
+- **Mix**: both.
 
 ## Layout
 

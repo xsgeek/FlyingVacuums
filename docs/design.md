@@ -33,14 +33,18 @@ and a shape that changes form (a flapping wing, a billowing bag, a swinging cord
 Before Light Flying Vacuums draws its art as vectors, but turns them into GPU textures once and animates those:
 
 1. **Author** each part (bag, hood, headlight, handle, wheels, cord, wings, exhaust) as vector paths, kept as SVG in
-   `art/`.
-2. **Bake** at start-up, and when the DPI changes: Direct2D draws every part once into one texture atlas, at each
-   monitor's resolution. The atlas is a few MB.
+   `art/`. The vacuums are seen in **true isometric** (parallel projection, fixed 30-degree axes), flying down to the
+   lower right. `art/tools/views3d.py` builds each vacuum body in simple 3D and writes one flat body sprite per pose
+   (standing, wings, jets) to `art/atlas/`, with `atlas.json`: the projection and where each moving part attaches.
+2. **Bake** at start-up, and when the DPI changes: Direct2D draws the body sprites and the moving parts once into
+   one texture atlas, at each monitor's resolution. The atlas is a few MB.
 3. **Each frame**, the processor only updates a small list of instances: which part, position, angle, scale, tint,
    depth and animation phase. That is about 100 entries. It uploads them in one go and issues one or two instanced
    draws with Direct3D 11.
-4. **The GPU** bends the wing and bag meshes, draws the cords as curves, and adds the headlight glow and depth
-   shading, in shaders compiled at build time.
+4. **The GPU** draws each moving part as a textured quad with one 2x3 matrix. Because isometric projection is linear,
+   a wing turning in 3D (its beat) is exactly such a matrix, and so are the stretching jet flames and the headlight
+   beam. The cord is a strip along a curve. Shaders are compiled at build time. `art/sheets/flight-preview.html`
+   animates a fleet from the atlas by these rules.
 5. **Pacing:**
    - a flip-model swap chain with vsync, capped at 30 fps;
    - the thread sleeps between frames;
@@ -99,7 +103,7 @@ or nearly blank). If the rules can't be checked, it animates normally. The rules
 |---|---|
 | `get_status` | Whether the saver is running, its mode and why, the fleet settings, the activity rules that match, fps, processor and GPU time per frame. |
 | `set_mode` | `auto`, `full`, `low` or `blank`, until a given time or until the saver next stops. |
-| `set_fleet` | Style (`bag-wings`, `chrome`, `jet`, `mix`), count, speed, era mix. |
+| `set_fleet` | Style (`wings`, `jets`, `mix`), count, speed. |
 | `start_saver`, `stop_saver` | Starts the saver now, or ends it. |
 | `banner` | Flies a short line of text past. |
 | `snapshot` | Returns a PNG of the current frame. |
@@ -112,9 +116,9 @@ The server listens on loopback only and needs the token. It has no file or syste
 |---|---|
 | F0 | Repository, licence, solution and empty projects that build for ARM64 and x64 |
 | F0.1 | The official name in the screen-saver list, dialogs and docs; the GPU design written down |
-| F1 | Art sheet: the vacuum in two eras, split into parts, and the three flight styles |
+| F1 | Art: the isometric vacuum, body sprites and rig in `art/atlas/`, the flight styles and an animated preview |
 | F2 | Core interfaces, the SVG recorder, the Direct3D 11 renderer (atlas, instancing, pacing), the `.scr` shell drawing a test style |
-| F3 | The vacuums module: bending wings and bag, swinging cords, jet exhaust, three styles plus Mix, parallax |
+| F3 | The vacuums module: beating metal wings, the waving cord, twin jets with smoke, two styles plus Mix, parallax |
 | F4 | Activity rules, and the low and nearly blank modes |
 | F5 | Host: tray app, pipe, MCP over HTTP and stdio |
 | F6 | Measure processor, memory and GPU in each mode |
