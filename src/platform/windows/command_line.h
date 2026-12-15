@@ -2,21 +2,29 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 
 namespace fv::win {
 
 enum class SaverMode {
-    Configure, // "/c" or "/c:<hwnd>", and no switch at all (double-clicked in Explorer)
+    Configure,  // "/c" or "/c:<hwnd>", and no switch at all (double-clicked in Explorer)
     Fullscreen, // "/s"
     Preview,    // "/p <hwnd>" or "/p:<hwnd>": draw inside the Settings preview window
+    Windowed,   // "/w": a normal window, for development
+    Snapshot,   // "/snapshot <file.png> [seconds]": draw one frame off screen and save it
 };
 
 struct SaverCommand {
     SaverMode mode = SaverMode::Configure;
-    std::uintptr_t parent = 0; // the window handle for Preview and Configure, 0 if none
+    std::uintptr_t parent = 0;       // the window handle for Preview and Configure, 0 if none
+    float exit_after_seconds = 0;    // "/exit-after <seconds>": stop by itself (testing); 0 means never
+    std::wstring log_path;           // "/log <file>": also write the timing log to this file (rest of the line)
+    std::wstring snapshot_path;      // for Snapshot
+    float snapshot_seconds = 3;      // how much flight to simulate before the snapshot
 };
 
-// Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234". Anything unknown means Configure.
+// Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", and after the
+// mode "/exit-after 10" and "/log <file>". Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
 } // namespace fv::win

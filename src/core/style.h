@@ -1,0 +1,39 @@
+// A Saver Style Module: a table of plain functions, so a style could later come from a DLL or a .so.
+// Portable C ABI, no OS headers. A style never draws: it describes its sprites once and fills a frame each time.
+#pragma once
+
+#include <stdint.h>
+
+#include "frame.h"
+#include "parts.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define FV_STYLE_ABI 1
+
+typedef struct fv_style_info {
+    const char* id;   // e.g. "test-flight"
+    const char* name; // shown to people
+    uint32_t sprite_count;
+    const fv_sprite_def* sprites;
+    float bake_scale_per_height; // the largest sprite scale the style uses, per pixel of screen height
+    uint32_t max_instances;      // the most instances one frame can hold
+} fv_style_info;
+
+typedef struct fv_style_api {
+    uint32_t abi; // FV_STYLE_ABI
+    const fv_style_info* (*describe)(void);
+    void* (*create)(uint32_t seed); // all memory the style needs is taken here
+    void (*resize)(void* style, float width, float height);
+    void (*set_quality)(void* style, int quality); // 0 low, 1 full
+    void (*update)(void* style, float dt);        // the only source of time
+    void (*emit)(void* style, fv_frame* frame);   // back to front; never allocates
+    int (*apply)(void* style, const char* key, const char* value); // returns 1 if the setting was understood
+    void (*destroy)(void* style);
+} fv_style_api;
+
+#ifdef __cplusplus
+} // extern "C"
+#endif

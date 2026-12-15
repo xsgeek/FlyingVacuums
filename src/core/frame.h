@@ -1,0 +1,48 @@
+// What a style sends each frame: a flat list of sprite instances. Portable C ABI, no OS headers.
+#pragma once
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// A 2D affine transform: x' = a*x + c*y + e, y' = b*x + d*y + f.
+typedef struct fv_affine {
+    float a, b, c, d, e, f;
+} fv_affine;
+
+enum fv_instance_flags {
+    FV_ADDITIVE = 1, // adds light (flames, beams) instead of covering what is behind
+};
+
+// One sprite drawn once. The sprite's own view box is mapped through m to screen pixels.
+typedef struct fv_instance {
+    fv_affine m;
+    float tint[4]; // multiplies the sprite's colour (r, g, b) and its opacity (a)
+    uint16_t sprite;
+    uint16_t flags;
+    uint32_t reserved;
+} fv_instance;
+
+// The frame being built. The renderer owns the storage; a style only fills it, in back-to-front order.
+typedef struct fv_frame {
+    fv_instance* items;
+    uint32_t count;
+    uint32_t capacity;
+    float width, height; // pixels
+} fv_frame;
+
+#ifdef __cplusplus
+} // extern "C"
+
+namespace fv {
+
+inline bool push(fv_frame& frame, const fv_instance& instance) {
+    if (frame.count >= frame.capacity) return false;
+    frame.items[frame.count++] = instance;
+    return true;
+}
+
+} // namespace fv
+#endif

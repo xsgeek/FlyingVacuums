@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600.00 900.00" data-style="test-flight">
+  <use href="#WING_METAL" transform="matrix(0.09,0.05,-0.08,0.10,1648.36,414.06)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.14,0.00,0.00,0.14,1662.69,449.90)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.12,0.07,-0.12,0.07,1674.83,446.43)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.10,0.06,0.09,-0.02,1636.87,420.68)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#WING_METAL" transform="matrix(0.11,0.07,-0.11,0.06,775.00,-220.71)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.17,0.00,0.00,0.17,792.39,-177.19)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.14,0.08,-0.14,0.08,807.14,-181.39)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.12,0.07,0.12,-0.10,761.05,-212.66)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.08,0.00,0.00,0.08,217.90,51.16)" tint="1.00,1.00,1.00,0.66"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.10,0.00,0.00,0.10,208.71,44.63)" tint="1.00,1.00,1.00,0.50"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.13,0.00,0.00,0.13,199.51,38.10)" tint="1.00,1.00,1.00,0.33"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.15,0.00,0.00,0.15,190.32,31.56)" tint="1.00,1.00,1.00,0.17"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.07,0.00,0.00,0.07,186.29,75.33)" tint="1.00,1.00,1.00,0.74"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.09,0.00,0.00,0.09,177.10,68.80)" tint="1.00,1.00,1.00,0.58"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.12,0.00,0.00,0.12,167.91,62.27)" tint="1.00,1.00,1.00,0.42"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.14,0.00,0.00,0.14,158.71,55.73)" tint="1.00,1.00,1.00,0.25"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.23,0.13,-0.13,0.23,208.29,87.52)" tint="1.00,1.00,1.00,0.50"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.16,0.09,-0.09,0.16,208.29,72.82)" tint="1.00,1.00,1.00,0.40"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.24,0.14,-0.14,0.24,208.29,56.49)" tint="1.00,1.00,1.00,0.45"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.17,0.10,-0.10,0.17,208.29,43.43)" tint="1.00,1.00,1.00,0.30"/>
+  <use href="#JET_FLAME" transform="matrix(-0.16,-0.09,-0.14,0.08,247.06,70.69)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#BODY_JETS" transform="matrix(0.20,0.00,0.00,0.20,228.09,79.36)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.17,0.10,-0.17,0.10,243.46,70.63)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#JET_FLAME" transform="matrix(-0.17,-0.10,-0.14,0.08,210.86,91.60)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.15,0.09,-0.05,0.20,283.21,-262.21)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.23,0.00,0.00,0.23,306.75,-203.33)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.20,0.11,-0.20,0.11,326.70,-209.01)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.16,0.09,0.09,0.11,264.34,-251.32)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#WING_METAL" transform="matrix(0.17,0.10,-0.17,0.07,1477.43,973.80)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.26,0.00,0.00,0.26,1504.04,1040.36)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.22,0.13,-0.22,0.13,1526.58,1033.94)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.18,0.11,0.17,-0.17,1456.10,986.11)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.09,0.00,0.00,0.09,193.70,37.30)" tint="1.00,1.00,1.00,0.76"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.13,0.00,0.00,0.13,180.37,27.83)" tint="1.00,1.00,1.00,0.60"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.16,0.00,0.00,0.16,167.04,18.36)" tint="1.00,1.00,1.00,0.43"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.20,0.00,0.00,0.20,153.71,8.89)" tint="1.00,1.00,1.00,0.27"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.11,0.00,0.00,0.11,134.54,62.87)" tint="1.00,1.00,1.00,0.68"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.15,0.00,0.00,0.15,121.21,53.40)" tint="1.00,1.00,1.00,0.52"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.18,0.00,0.00,0.18,107.88,43.93)" tint="1.00,1.00,1.00,0.35"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.22,0.00,0.00,0.22,94.55,34.46)" tint="1.00,1.00,1.00,0.19"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.33,0.19,-0.19,0.33,171.61,84.22)" tint="1.00,1.00,1.00,0.50"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.23,0.13,-0.13,0.23,171.61,62.91)" tint="1.00,1.00,1.00,0.40"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.35,0.20,-0.20,0.35,171.61,39.23)" tint="1.00,1.00,1.00,0.45"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.25,0.15,-0.15,0.25,171.61,20.29)" tint="1.00,1.00,1.00,0.30"/>
+  <use href="#JET_FLAME" transform="matrix(-0.16,-0.09,-0.21,0.12,227.83,59.82)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#BODY_JETS" transform="matrix(0.29,0.00,0.00,0.29,200.32,72.38)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.25,0.14,-0.25,0.14,222.61,59.74)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#JET_FLAME" transform="matrix(-0.17,-0.10,-0.21,0.12,175.33,90.13)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.21,0.12,-0.21,0.09,589.20,-134.27)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.32,0.00,0.00,0.32,621.95,-52.35)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.27,0.16,-0.27,0.16,649.70,-60.26)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.23,0.13,0.21,-0.21,562.95,-119.11)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#WING_METAL" transform="matrix(0.24,0.14,-0.23,0.20,496.89,-140.78)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.35,0.00,0.00,0.35,532.71,-51.18)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.30,0.17,-0.30,0.17,563.07,-59.83)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.25,0.14,0.25,-0.13,468.18,-124.21)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.13,0.00,0.00,0.13,1581.71,1119.53)" tint="1.00,1.00,1.00,0.72"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.18,0.00,0.00,0.18,1564.24,1107.12)" tint="1.00,1.00,1.00,0.56"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.22,0.00,0.00,0.22,1546.77,1094.70)" tint="1.00,1.00,1.00,0.40"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.27,0.00,0.00,0.27,1529.31,1082.29)" tint="1.00,1.00,1.00,0.24"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.15,0.00,0.00,0.15,1504.19,1153.04)" tint="1.00,1.00,1.00,0.64"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.20,0.00,0.00,0.20,1486.72,1140.62)" tint="1.00,1.00,1.00,0.48"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.25,0.00,0.00,0.25,1469.25,1128.21)" tint="1.00,1.00,1.00,0.32"/>
+  <use href="#EXHAUST_PUFF" transform="matrix(0.29,0.00,0.00,0.29,1451.79,1115.80)" tint="1.00,1.00,1.00,0.16"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.43,0.25,-0.25,0.43,1556.43,1183.62)" tint="1.00,1.00,1.00,0.50"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.30,0.17,-0.17,0.30,1556.43,1155.69)" tint="1.00,1.00,1.00,0.40"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.46,0.27,-0.27,0.46,1556.43,1124.67)" tint="1.00,1.00,1.00,0.45"/>
+  <use href="#SPEED_STREAK" transform="matrix(0.33,0.19,-0.19,0.33,1556.43,1099.85)" tint="1.00,1.00,1.00,0.30"/>
+  <use href="#JET_FLAME" transform="matrix(-0.20,-0.12,-0.27,0.16,1630.10,1151.65)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#BODY_JETS" transform="matrix(0.38,0.00,0.00,0.38,1594.05,1168.11)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.32,0.19,-0.32,0.19,1623.26,1151.54)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#JET_FLAME" transform="matrix(-0.22,-0.13,-0.27,0.16,1561.31,1191.36)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.28,0.16,-0.25,0.28,307.77,607.80)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.41,0.00,0.00,0.41,349.73,712.76)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.35,0.20,-0.35,0.20,385.29,702.62)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.29,0.17,0.28,-0.08,274.14,627.21)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#WING_METAL" transform="matrix(0.30,0.17,-0.14,0.38,699.13,226.50)" tint="0.55,0.55,0.60,1.00"/>
+  <use href="#BODY_WINGS" transform="matrix(0.44,0.00,0.00,0.44,744.16,339.14)" tint="1.00,1.00,1.00,1.00"/>
+  <use href="#HEADLIGHT_GLOW" transform="matrix(0.37,0.22,-0.37,0.22,782.32,328.26)" tint="1.00,1.00,1.00,1.00" additive="1"/>
+  <use href="#WING_METAL" transform="matrix(0.31,0.18,0.20,0.16,663.04,247.33)" tint="1.00,1.00,1.00,1.00"/>
+</svg>
