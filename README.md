@@ -1,12 +1,14 @@
-# Flying Vacuums
+# Before Light Flying Vacuums
 
 A Windows screen saver with a squadron of antique upright vacuum cleaners in the style of 1930 to the early 1960s
 (cloth bags, cast-aluminium hoods, headlights, cords streaming behind) flying across the night sky.
 
 It is a small home project with two aims:
 
-- **Easy on the machine.** It notices when the computer is busy with background work, such as a long AI job, a
-  benchmark or a build, and drops to a low mode, or goes nearly black, so that work keeps the GPU to itself.
+- **Light on the machine.** It draws its art as vectors, turns them into GPU textures once and lets the GPU do the
+  animating, so the processor stays nearly idle and memory use stays small. When the computer is busy with
+  background work, such as a long AI job, a benchmark or a build, it drops to a low mode, or goes nearly black, so
+  that work keeps the GPU to itself.
 - **AI-controllable.** A small companion app gives it an [MCP](https://modelcontextprotocol.io) server on
   `127.0.0.1`. An AI assistant on the same machine can read its status, change the fleet or put up a banner.
 
@@ -23,9 +25,9 @@ It is a small home project with two aims:
 
 | Folder | What |
 |---|---|
-| `src/core` | Portable C++20: the 2D canvas interface and the Saver Style Module interface. No OS headers. |
+| `src/core` | Portable C++20: vector paths, parts, frames and the Saver Style Module interface. No OS headers. |
 | `src/styles` | Saver Style Modules (portable C++20). The vacuums come first. |
-| `src/platform/windows` | The `.scr` program: Win32 shell, Direct2D backend, activity detector. |
+| `src/platform/windows` | The `.scr` program: Win32 shell, Direct3D 11 renderer, activity detector. |
 | `src/Host` | The companion app (.NET 10): tray icon and MCP server. |
 | `tests` | Tests. |
 | `art` | Original vector art (SVG). |

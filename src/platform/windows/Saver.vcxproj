@@ -82,6 +82,9 @@
     <ClCompile Include="command_line.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="saver.rc" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="command_line.h" />
     <ClInclude Include="..\..\core\version.h" />
   </ItemGroup>

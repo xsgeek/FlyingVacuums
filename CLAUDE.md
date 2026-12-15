@@ -1,6 +1,10 @@
-# Flying Vacuums: notes for AI assistants
+# Before Light Flying Vacuums: notes for AI assistants
 
-A Windows screen saver (C++20 `.scr`) with a .NET 10 companion app that serves MCP. Read `docs/design.md` first.
+A Windows screen saver (C++20 `.scr`, Direct3D 11) with a .NET 10 companion app that serves MCP. Read
+`docs/design.md` first.
+
+The official name is **Before Light Flying Vacuums**, all four words, in everything a user sees. Internal identifiers
+(folders, the solution, namespaces, the pipe, the `.scr` file name) stay `FlyingVacuums`.
 
 ## This is a public repository
 
@@ -12,8 +16,15 @@ A Windows screen saver (C++20 `.scr`) with a .NET 10 companion app that serves M
 ## Portability rules
 
 - `src/core` and `src/styles` are portable C++20: no `<windows.h>` and no other OS headers, no threads, no file I/O.
-  Styles reach the screen only through `canvas.h`, and time only through `update(dt)`.
+  Styles define parts once and send a list of instances each frame (`parts.h`, `frame.h`); they never draw
+  directly. Time comes only through `update(dt)`.
 - Platform code lives in `src/platform/<platform>`.
+
+## Graphics rules
+
+- Keep processor work per frame tiny: no allocations in the frame loop, one instance upload, one or two draw calls.
+- Shapes are baked to the texture atlas once; motion and bending happen in shaders, never by redrawing paths.
+- Shaders are compiled at build time.
 
 ## Building
 

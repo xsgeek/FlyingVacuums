@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>FlyingVacuums.Host</RootNamespace>
+    <Product>Before Light Flying Vacuums</Product>
+    <AssemblyTitle>Before Light Flying Vacuums host</AssemblyTitle>
+    <Version>0.1.0</Version>
     <Platforms>ARM64;x64</Platforms>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
     <SelfContained>false</SelfContained>
