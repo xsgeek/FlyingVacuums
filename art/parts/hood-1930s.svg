@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 490 256 114" data-part="hood-1930s">
+  <defs>
+    <linearGradient id="h30-polish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#d7dde2"/>
+      <stop offset="0.55" stop-color="#9aa4ad"/>
+      <stop offset="0.8" stop-color="#d0d6db"/>
+      <stop offset="1" stop-color="#5d666e"/>
+    </linearGradient>
+    <radialGradient id="h30-lens" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="0.55" stop-color="#f8d673"/>
+      <stop offset="1" stop-color="#c48a1f"/>
+    </radialGradient>
+    <linearGradient id="h30-enamel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d6db8"/>
+      <stop offset="1" stop-color="#16346a"/>
+    </linearGradient>
+  </defs>
+  <g id="hood-1930s" stroke-linejoin="round">
+    <!-- One streamline casting, teardrop from the rear dome to a rounded nose. -->
+    <path d="M40,592 C40,544 72,512 124,509 C176,506 218,524 252,546 C274,558 280,576 274,590 C271,597 266,600 258,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h30-polish)" stroke="#353c42" stroke-width="2"/>
+    <!-- Three chrome speed lines sweeping to the nose. -->
+    <path d="M140,532 C180,534 214,546 242,560" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M140,535 C180,537 214,549 242,563" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M132,546 C174,548 208,559 236,573" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M132,549 C174,551 208,562 236,576" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M124,560 C168,562 202,572 228,585" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M124,563 C168,565 202,575 228,588" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- Rubber skirt along the floor. -->
+    <path d="M44,598 L262,598" stroke="#1e2226" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Domed neck socket. -->
+    <path d="M100,513 C100,497 140,497 140,513 Z" fill="#b9c1c8" stroke="#353c42" stroke-width="2"/>
+    <!-- Blue enamel diamond, plain. -->
+    <path d="M84,538 L95,547 L84,556 L73,547 Z" fill="url(#h30-enamel)" stroke="#e8ecef" stroke-width="2"/>
+    <!-- Big round headlamp in the nose. -->
+    <circle cx="258" cy="567" r="12" fill="#e6eaed" stroke="#353c42" stroke-width="2"/>
+    <circle cx="258" cy="567" r="8" fill="url(#h30-lens)"/>
+    <path d="M253,562 C255,560 258,559 261,560" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

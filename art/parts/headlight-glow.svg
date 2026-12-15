@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -40 196 80" data-part="headlight-glow">
+  <defs>
+    <radialGradient id="hg-beam" cx="0.05" cy="0.5" r="0.95" fx="0.02" fy="0.5">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#ffe9a0" stop-opacity="0.8"/>
+      <stop offset="0.45" stop-color="#ffc94a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffb830" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- A warm beam ahead of the lamp: the pivot (0,0) sits on the lens, the beam reaches out along +x. Additive. -->
+  <g id="headlight-glow">
+    <!-- A widening cone rather than a round fog. -->
+    <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
+    <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
+  </g>
+</svg>

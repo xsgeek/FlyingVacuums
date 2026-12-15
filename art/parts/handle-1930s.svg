@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 24 56 488" data-part="handle-1930s">
+  <defs>
+    <linearGradient id="hd30-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd30-walnut" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3e2010"/>
+      <stop offset="0.35" stop-color="#9a6436"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </linearGradient>
+    <radialGradient id="hd30-knob" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#c58a52"/>
+      <stop offset="0.6" stop-color="#7a4823"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </radialGradient>
+    <linearGradient id="hd30-brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6a22"/>
+      <stop offset="0.4" stop-color="#f1d27a"/>
+      <stop offset="1" stop-color="#7d5e1c"/>
+    </linearGradient>
+  </defs>
+  <g id="handle-1930s" stroke-linejoin="round">
+    <!-- Polished tapered neck. -->
+    <path d="M108,508 L112,400 L128,400 L132,508 Z" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="96" width="12" height="306" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.2"/>
+    <!-- Brass ferrule. -->
+    <rect x="111" y="92" width="18" height="12" rx="2" fill="url(#hd30-brass)" stroke="#4a3a10" stroke-width="1.2"/>
+    <!-- Straight walnut grip with a round knob. -->
+    <rect x="112" y="40" width="16" height="56" rx="7" fill="url(#hd30-walnut)" stroke="#2a1408" stroke-width="1.5"/>
+    <circle cx="120" cy="38" r="11" fill="url(#hd30-knob)" stroke="#2a1408" stroke-width="1.5"/>
+    <!-- Brass cord hooks. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

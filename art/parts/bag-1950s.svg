@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 140 132 372" data-part="bag-1950s">
+  <defs>
+    <!-- Red tartan: dark-red bands, navy and gold threads. Original colourway. -->
+    <pattern id="b50-plaid" patternUnits="userSpaceOnUse" width="36" height="36">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="b50-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="0.35" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="b50-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9c4a28"/>
+      <stop offset="1" stop-color="#5a2410"/>
+    </linearGradient>
+    <linearGradient id="b50-patch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f522c"/>
+      <stop offset="0.5" stop-color="#737746"/>
+      <stop offset="1" stop-color="#4a4d29"/>
+    </linearGradient>
+  </defs>
+  <g id="bag-1950s" stroke-linejoin="round">
+    <!-- Hose elbow from the bag's foot into the hood. -->
+    <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
+    <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
+    <!-- The cloth bag: full at the top, gathered at the foot. -->
+    <path id="b50-body" d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-plaid)"/>
+    <path d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds in the cloth. -->
+    <path d="M52,190 C46,260 46,330 54,390" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M96,196 C100,250 101,300 97,350" stroke="#4a070e" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <path d="M60,186 C56,240 56,290 60,330" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.2" stroke-linecap="round"/>
+    <!-- Olive leather patch across the foot of the bag, with stitching. -->
+    <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
+          fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
+    <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
+    <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
+          fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
+    <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g>
+</svg>

@@ -1,0 +1,520 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000">
+<defs>
+    <pattern id="wf-plaid" patternUnits="userSpaceOnUse" width="36" height="36" patternTransform="rotate(-20)">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="wf-shade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+    </linearGradient>
+  
+    <radialGradient id="hg-beam" cx="0.05" cy="0.5" r="0.95" fx="0.02" fy="0.5">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#ffe9a0" stop-opacity="0.8"/>
+      <stop offset="0.45" stop-color="#ffc94a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffb830" stop-opacity="0"/>
+    </radialGradient>
+  
+    <!-- Red tartan: dark-red bands, navy and gold threads. Original colourway. -->
+    <pattern id="b50-plaid" patternUnits="userSpaceOnUse" width="36" height="36">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="b50-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="0.35" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="b50-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9c4a28"/>
+      <stop offset="1" stop-color="#5a2410"/>
+    </linearGradient>
+    <linearGradient id="b50-patch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f522c"/>
+      <stop offset="0.5" stop-color="#737746"/>
+      <stop offset="1" stop-color="#4a4d29"/>
+    </linearGradient>
+  
+    <linearGradient id="hd50-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#f6f8f9"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd50-cast" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b737a"/>
+      <stop offset="0.35" stop-color="#cfd5da"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+  
+    <linearGradient id="h50-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f5f7"/>
+      <stop offset="0.35" stop-color="#c3cad0"/>
+      <stop offset="0.75" stop-color="#858e96"/>
+      <stop offset="1" stop-color="#5a6269"/>
+    </linearGradient>
+    <linearGradient id="h50-nozzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe4e8"/>
+      <stop offset="0.5" stop-color="#a7b0b8"/>
+      <stop offset="1" stop-color="#626a71"/>
+    </linearGradient>
+    <radialGradient id="h50-lens" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.6" stop-color="#f6cf6a"/>
+      <stop offset="1" stop-color="#b98522"/>
+    </radialGradient>
+    <radialGradient id="h50-badge" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#b4513a"/>
+      <stop offset="1" stop-color="#5e1d12"/>
+    </radialGradient>
+  
+    <radialGradient id="wheel-hub" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#c1c8ce"/>
+      <stop offset="1" stop-color="#6a737a"/>
+    </radialGradient>
+  
+    <linearGradient id="wc-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#cfd6dc"/>
+      <stop offset="0.55" stop-color="#8d979f"/>
+      <stop offset="0.75" stop-color="#e3e8ec"/>
+      <stop offset="1" stop-color="#6a737b"/>
+    </linearGradient>
+  
+    <!-- Navy canvas with a fine pinstripe. -->
+    <pattern id="b30-stripe" patternUnits="userSpaceOnUse" width="12" height="12">
+      <rect width="12" height="12" fill="#25334f"/>
+      <rect x="0" width="1.6" height="12" fill="#7d8db0" opacity="0.75"/>
+      <rect x="6" width="0.8" height="12" fill="#3d4d70" opacity="0.8"/>
+    </pattern>
+    <linearGradient id="b30-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.5"/>
+      <stop offset="0.4" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="b30-leather" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a0663a"/>
+      <stop offset="1" stop-color="#5c3417"/>
+    </linearGradient>
+  
+    <linearGradient id="hd30-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd30-walnut" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3e2010"/>
+      <stop offset="0.35" stop-color="#9a6436"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </linearGradient>
+    <radialGradient id="hd30-knob" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#c58a52"/>
+      <stop offset="0.6" stop-color="#7a4823"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </radialGradient>
+    <linearGradient id="hd30-brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6a22"/>
+      <stop offset="0.4" stop-color="#f1d27a"/>
+      <stop offset="1" stop-color="#7d5e1c"/>
+    </linearGradient>
+  
+    <linearGradient id="h30-polish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#d7dde2"/>
+      <stop offset="0.55" stop-color="#9aa4ad"/>
+      <stop offset="0.8" stop-color="#d0d6db"/>
+      <stop offset="1" stop-color="#5d666e"/>
+    </linearGradient>
+    <radialGradient id="h30-lens" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="0.55" stop-color="#f8d673"/>
+      <stop offset="1" stop-color="#c48a1f"/>
+    </radialGradient>
+    <linearGradient id="h30-enamel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d6db8"/>
+      <stop offset="1" stop-color="#16346a"/>
+    </linearGradient>
+  
+    <radialGradient id="ep-soft" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#dfe6ee" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#aab6c4" stop-opacity="0"/>
+    </radialGradient>
+  
+    <linearGradient id="ss-fade" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  <linearGradient id='fs-sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#050816'/><stop offset='0.6' stop-color='#141d42'/><stop offset='1' stop-color='#2a2a52'/></linearGradient><filter id='fs-far'><feComponentTransfer><feFuncR type='linear' slope='0.55'/><feFuncG type='linear' slope='0.55'/><feFuncB type='linear' slope='0.6'/></feComponentTransfer></filter></defs>
+<rect width='1800' height='1000' fill='url(#fs-sky)'/>
+<circle cx='597' cy='475' r='1.8' fill='#ffffff' opacity='0.73'/><circle cx='956' cy='735' r='1' fill='#ffffff' opacity='0.46'/><circle cx='1526' cy='258' r='1.4' fill='#ffffff' opacity='0.47'/><circle cx='900' cy='57' r='0.7' fill='#ffffff' opacity='0.33'/><circle cx='652' cy='721' r='1' fill='#ffffff' opacity='0.88'/><circle cx='1422' cy='591' r='0.7' fill='#ffffff' opacity='0.65'/><circle cx='1340' cy='36' r='1.8' fill='#ffffff' opacity='0.89'/><circle cx='187' cy='619' r='0.7' fill='#ffffff' opacity='0.36'/><circle cx='1169' cy='772' r='0.7' fill='#ffffff' opacity='0.52'/><circle cx='822' cy='338' r='0.7' fill='#ffffff' opacity='0.37'/><circle cx='342' cy='570' r='1' fill='#ffffff' opacity='0.44'/><circle cx='729' cy='485' r='1' fill='#ffffff' opacity='0.51'/><circle cx='765' cy='552' r='1.4' fill='#ffffff' opacity='0.59'/><circle cx='647' cy='289' r='1' fill='#ffffff' opacity='0.37'/><circle cx='1647' cy='400' r='1.4' fill='#ffffff' opacity='0.49'/><circle cx='1740' cy='539' r='1.4' fill='#ffffff' opacity='0.41'/><circle cx='969' cy='175' r='1' fill='#ffffff' opacity='0.89'/><circle cx='1628' cy='7' r='1.8' fill='#ffffff' opacity='0.72'/><circle cx='864' cy='3' r='0.7' fill='#ffffff' opacity='0.51'/><circle cx='967' cy='438' r='1' fill='#ffffff' opacity='0.61'/><circle cx='1186' cy='24' r='0.7' fill='#ffffff' opacity='0.47'/><circle cx='1102' cy='508' r='1' fill='#ffffff' opacity='0.68'/><circle cx='123' cy='570' r='1.4' fill='#ffffff' opacity='0.88'/><circle cx='585' cy='233' r='1' fill='#ffffff' opacity='0.87'/><circle cx='1722' cy='34' r='1.8' fill='#ffffff' opacity='0.74'/><circle cx='13' cy='388' r='1' fill='#ffffff' opacity='0.70'/><circle cx='765' cy='361' r='1.4' fill='#ffffff' opacity='0.71'/><circle cx='718' cy='237' r='1.4' fill='#ffffff' opacity='0.44'/><circle cx='984' cy='152' r='1.4' fill='#ffffff' opacity='0.64'/><circle cx='77' cy='56' r='1' fill='#ffffff' opacity='0.75'/><circle cx='1487' cy='288' r='0.7' fill='#ffffff' opacity='0.89'/><circle cx='875' cy='299' r='1.8' fill='#ffffff' opacity='0.71'/><circle cx='295' cy='280' r='0.7' fill='#ffffff' opacity='0.73'/><circle cx='645' cy='352' r='1' fill='#ffffff' opacity='0.31'/><circle cx='610' cy='206' r='1' fill='#ffffff' opacity='0.86'/><circle cx='1309' cy='752' r='1.4' fill='#ffffff' opacity='0.83'/><circle cx='57' cy='245' r='1.4' fill='#ffffff' opacity='0.42'/><circle cx='1548' cy='690' r='1.4' fill='#ffffff' opacity='0.39'/><circle cx='89' cy='191' r='1' fill='#ffffff' opacity='0.67'/><circle cx='563' cy='269' r='1.4' fill='#ffffff' opacity='0.56'/><circle cx='1139' cy='268' r='1.4' fill='#ffffff' opacity='0.77'/><circle cx='1371' cy='377' r='1' fill='#ffffff' opacity='0.50'/><circle cx='293' cy='471' r='1.8' fill='#ffffff' opacity='0.72'/><circle cx='1100' cy='674' r='0.7' fill='#ffffff' opacity='0.76'/><circle cx='734' cy='252' r='0.7' fill='#ffffff' opacity='0.76'/><circle cx='357' cy='300' r='0.7' fill='#ffffff' opacity='0.40'/><circle cx='931' cy='389' r='0.7' fill='#ffffff' opacity='0.65'/><circle cx='524' cy='64' r='1.8' fill='#ffffff' opacity='0.65'/><circle cx='1461' cy='438' r='1' fill='#ffffff' opacity='0.51'/><circle cx='990' cy='422' r='1.4' fill='#ffffff' opacity='0.80'/><circle cx='264' cy='134' r='1.8' fill='#ffffff' opacity='0.32'/><circle cx='837' cy='548' r='0.7' fill='#ffffff' opacity='0.47'/><circle cx='245' cy='563' r='1.8' fill='#ffffff' opacity='0.59'/><circle cx='1234' cy='682' r='0.7' fill='#ffffff' opacity='0.85'/><circle cx='1136' cy='502' r='0.7' fill='#ffffff' opacity='0.46'/><circle cx='1783' cy='598' r='1.8' fill='#ffffff' opacity='0.58'/><circle cx='228' cy='449' r='1' fill='#ffffff' opacity='0.72'/><circle cx='439' cy='429' r='1.4' fill='#ffffff' opacity='0.68'/><circle cx='1580' cy='508' r='0.7' fill='#ffffff' opacity='0.44'/><circle cx='1182' cy='2' r='1' fill='#ffffff' opacity='0.54'/><circle cx='1523' cy='376' r='1.4' fill='#ffffff' opacity='0.53'/><circle cx='44' cy='19' r='1.8' fill='#ffffff' opacity='0.41'/><circle cx='228' cy='160' r='0.7' fill='#ffffff' opacity='0.37'/><circle cx='1164' cy='365' r='1' fill='#ffffff' opacity='0.72'/><circle cx='535' cy='691' r='1.4' fill='#ffffff' opacity='0.49'/><circle cx='913' cy='157' r='1' fill='#ffffff' opacity='0.74'/><circle cx='379' cy='369' r='1.4' fill='#ffffff' opacity='0.61'/><circle cx='1794' cy='732' r='1' fill='#ffffff' opacity='0.43'/><circle cx='861' cy='370' r='1' fill='#ffffff' opacity='0.56'/><circle cx='1097' cy='152' r='1.8' fill='#ffffff' opacity='0.41'/><circle cx='447' cy='168' r='0.7' fill='#ffffff' opacity='0.34'/><circle cx='526' cy='454' r='1' fill='#ffffff' opacity='0.68'/><circle cx='1367' cy='19' r='1.4' fill='#ffffff' opacity='0.38'/><circle cx='430' cy='146' r='1' fill='#ffffff' opacity='0.40'/><circle cx='1467' cy='93' r='1.4' fill='#ffffff' opacity='0.65'/><circle cx='685' cy='111' r='1' fill='#ffffff' opacity='0.77'/><circle cx='270' cy='6' r='1' fill='#ffffff' opacity='0.85'/><circle cx='1365' cy='191' r='1' fill='#ffffff' opacity='0.62'/><circle cx='654' cy='143' r='1.4' fill='#ffffff' opacity='0.59'/><circle cx='311' cy='151' r='0.7' fill='#ffffff' opacity='0.69'/><circle cx='423' cy='384' r='1' fill='#ffffff' opacity='0.35'/><circle cx='958' cy='477' r='0.7' fill='#ffffff' opacity='0.41'/><circle cx='1127' cy='559' r='1.8' fill='#ffffff' opacity='0.78'/><circle cx='798' cy='544' r='1' fill='#ffffff' opacity='0.64'/><circle cx='1474' cy='698' r='0.7' fill='#ffffff' opacity='0.59'/><circle cx='184' cy='528' r='1' fill='#ffffff' opacity='0.38'/><circle cx='1653' cy='213' r='1' fill='#ffffff' opacity='0.44'/><circle cx='380' cy='696' r='1.4' fill='#ffffff' opacity='0.39'/><circle cx='1029' cy='379' r='1' fill='#ffffff' opacity='0.50'/><circle cx='1120' cy='498' r='1' fill='#ffffff' opacity='0.38'/><circle cx='1527' cy='207' r='1' fill='#ffffff' opacity='0.36'/><circle cx='164' cy='241' r='1.8' fill='#ffffff' opacity='0.71'/><circle cx='59' cy='0' r='1.8' fill='#ffffff' opacity='0.63'/><circle cx='154' cy='760' r='1' fill='#ffffff' opacity='0.75'/><circle cx='1454' cy='419' r='1.4' fill='#ffffff' opacity='0.68'/><circle cx='1376' cy='682' r='1.8' fill='#ffffff' opacity='0.52'/><circle cx='1380' cy='510' r='0.7' fill='#ffffff' opacity='0.73'/><circle cx='950' cy='116' r='1' fill='#ffffff' opacity='0.77'/><circle cx='1631' cy='363' r='1.8' fill='#ffffff' opacity='0.66'/><circle cx='979' cy='160' r='1' fill='#ffffff' opacity='0.77'/><circle cx='1768' cy='169' r='1' fill='#ffffff' opacity='0.64'/><circle cx='442' cy='318' r='1.8' fill='#ffffff' opacity='0.89'/><circle cx='177' cy='144' r='1.8' fill='#ffffff' opacity='0.79'/><circle cx='1464' cy='66' r='1' fill='#ffffff' opacity='0.52'/><circle cx='1429' cy='62' r='1' fill='#ffffff' opacity='0.84'/><circle cx='523' cy='499' r='1' fill='#ffffff' opacity='0.52'/><circle cx='1640' cy='663' r='1.8' fill='#ffffff' opacity='0.53'/><circle cx='103' cy='389' r='1' fill='#ffffff' opacity='0.41'/><circle cx='634' cy='620' r='1.4' fill='#ffffff' opacity='0.62'/><circle cx='660' cy='287' r='1.4' fill='#ffffff' opacity='0.52'/><circle cx='1122' cy='384' r='1' fill='#ffffff' opacity='0.57'/><circle cx='378' cy='774' r='1.8' fill='#ffffff' opacity='0.66'/><circle cx='1329' cy='72' r='1.8' fill='#ffffff' opacity='0.32'/><circle cx='1046' cy='763' r='1.8' fill='#ffffff' opacity='0.51'/><circle cx='1741' cy='336' r='1' fill='#ffffff' opacity='0.47'/><circle cx='217' cy='160' r='1.8' fill='#ffffff' opacity='0.41'/><circle cx='1488' cy='498' r='1.4' fill='#ffffff' opacity='0.59'/><circle cx='236' cy='266' r='1' fill='#ffffff' opacity='0.44'/><circle cx='1646' cy='275' r='1' fill='#ffffff' opacity='0.50'/><circle cx='1516' cy='583' r='0.7' fill='#ffffff' opacity='0.76'/><circle cx='325' cy='146' r='1' fill='#ffffff' opacity='0.36'/><circle cx='859' cy='60' r='1' fill='#ffffff' opacity='0.89'/><circle cx='1764' cy='114' r='1' fill='#ffffff' opacity='0.45'/><circle cx='1027' cy='494' r='1' fill='#ffffff' opacity='0.84'/><circle cx='1286' cy='550' r='1.8' fill='#ffffff' opacity='0.37'/><circle cx='775' cy='158' r='1.8' fill='#ffffff' opacity='0.59'/><circle cx='1132' cy='538' r='1.4' fill='#ffffff' opacity='0.89'/><circle cx='670' cy='549' r='1.8' fill='#ffffff' opacity='0.71'/><circle cx='702' cy='175' r='1' fill='#ffffff' opacity='0.47'/><circle cx='112' cy='636' r='0.7' fill='#ffffff' opacity='0.68'/><circle cx='1177' cy='763' r='1.4' fill='#ffffff' opacity='0.48'/><circle cx='645' cy='582' r='1.4' fill='#ffffff' opacity='0.55'/><circle cx='741' cy='456' r='1.8' fill='#ffffff' opacity='0.79'/><circle cx='959' cy='390' r='1.4' fill='#ffffff' opacity='0.84'/><circle cx='924' cy='263' r='1' fill='#ffffff' opacity='0.39'/><circle cx='635' cy='247' r='0.7' fill='#ffffff' opacity='0.45'/><circle cx='1654' cy='620' r='1' fill='#ffffff' opacity='0.77'/><circle cx='517' cy='17' r='1.8' fill='#ffffff' opacity='0.45'/><circle cx='1452' cy='18' r='1.8' fill='#ffffff' opacity='0.61'/><circle cx='39' cy='683' r='1' fill='#ffffff' opacity='0.64'/><circle cx='394' cy='276' r='0.7' fill='#ffffff' opacity='0.53'/><circle cx='799' cy='752' r='1' fill='#ffffff' opacity='0.87'/><circle cx='1017' cy='133' r='0.7' fill='#ffffff' opacity='0.32'/><circle cx='1220' cy='531' r='0.7' fill='#ffffff' opacity='0.79'/><circle cx='167' cy='771' r='1.4' fill='#ffffff' opacity='0.74'/><circle cx='50' cy='406' r='1' fill='#ffffff' opacity='0.79'/><circle cx='1105' cy='607' r='1' fill='#ffffff' opacity='0.86'/><circle cx='444' cy='588' r='1' fill='#ffffff' opacity='0.89'/><circle cx='1010' cy='564' r='1.4' fill='#ffffff' opacity='0.65'/><circle cx='423' cy='570' r='0.7' fill='#ffffff' opacity='0.35'/><circle cx='305' cy='240' r='1.4' fill='#ffffff' opacity='0.71'/><circle cx='770' cy='177' r='1' fill='#ffffff' opacity='0.80'/><circle cx='831' cy='140' r='1' fill='#ffffff' opacity='0.85'/><circle cx='1074' cy='361' r='1' fill='#ffffff' opacity='0.45'/><circle cx='93' cy='397' r='0.7' fill='#ffffff' opacity='0.71'/><circle cx='867' cy='287' r='1' fill='#ffffff' opacity='0.36'/><circle cx='839' cy='357' r='1.8' fill='#ffffff' opacity='0.55'/><circle cx='1758' cy='398' r='0.7' fill='#ffffff' opacity='0.54'/><circle cx='280' cy='315' r='1' fill='#ffffff' opacity='0.38'/><circle cx='306' cy='32' r='1' fill='#ffffff' opacity='0.59'/><circle cx='255' cy='294' r='1' fill='#ffffff' opacity='0.85'/><circle cx='159' cy='658' r='1.8' fill='#ffffff' opacity='0.65'/><circle cx='16' cy='748' r='1.4' fill='#ffffff' opacity='0.86'/><circle cx='788' cy='464' r='1.8' fill='#ffffff' opacity='0.46'/><circle cx='279' cy='743' r='1.4' fill='#ffffff' opacity='0.89'/><circle cx='1713' cy='554' r='1.8' fill='#ffffff' opacity='0.31'/><circle cx='558' cy='335' r='1' fill='#ffffff' opacity='0.64'/><circle cx='626' cy='287' r='1' fill='#ffffff' opacity='0.69'/><circle cx='1750' cy='183' r='1.4' fill='#ffffff' opacity='0.71'/><circle cx='1557' cy='692' r='1' fill='#ffffff' opacity='0.81'/><circle cx='1047' cy='720' r='0.7' fill='#ffffff' opacity='0.84'/><circle cx='1019' cy='194' r='0.7' fill='#ffffff' opacity='0.41'/><circle cx='24' cy='561' r='1' fill='#ffffff' opacity='0.31'/><circle cx='607' cy='353' r='0.7' fill='#ffffff' opacity='0.69'/><circle cx='1769' cy='640' r='1.8' fill='#ffffff' opacity='0.39'/><circle cx='764' cy='91' r='1.4' fill='#ffffff' opacity='0.69'/><circle cx='641' cy='299' r='1' fill='#ffffff' opacity='0.62'/><circle cx='1722' cy='527' r='1.8' fill='#ffffff' opacity='0.78'/><circle cx='317' cy='185' r='1.4' fill='#ffffff' opacity='0.87'/><circle cx='1192' cy='366' r='1.4' fill='#ffffff' opacity='0.41'/><circle cx='318' cy='684' r='1.8' fill='#ffffff' opacity='0.58'/><circle cx='1712' cy='581' r='1.8' fill='#ffffff' opacity='0.67'/><circle cx='1148' cy='372' r='1.8' fill='#ffffff' opacity='0.84'/><circle cx='1502' cy='467' r='0.7' fill='#ffffff' opacity='0.79'/><circle cx='471' cy='598' r='1' fill='#ffffff' opacity='0.75'/><circle cx='1777' cy='85' r='0.7' fill='#ffffff' opacity='0.56'/><circle cx='1760' cy='311' r='1.4' fill='#ffffff' opacity='0.77'/><circle cx='690' cy='325' r='1' fill='#ffffff' opacity='0.34'/><circle cx='183' cy='219' r='0.7' fill='#ffffff' opacity='0.37'/><circle cx='1106' cy='297' r='1.8' fill='#ffffff' opacity='0.67'/><circle cx='1105' cy='492' r='1' fill='#ffffff' opacity='0.60'/><circle cx='677' cy='338' r='1.8' fill='#ffffff' opacity='0.31'/><circle cx='1631' cy='604' r='1.4' fill='#ffffff' opacity='0.36'/><circle cx='1074' cy='407' r='0.7' fill='#ffffff' opacity='0.41'/><circle cx='1110' cy='671' r='1' fill='#ffffff' opacity='0.80'/><circle cx='775' cy='613' r='0.7' fill='#ffffff' opacity='0.68'/><circle cx='746' cy='204' r='1.4' fill='#ffffff' opacity='0.46'/><circle cx='134' cy='75' r='1.4' fill='#ffffff' opacity='0.76'/><circle cx='752' cy='401' r='1' fill='#ffffff' opacity='0.76'/><circle cx='424' cy='561' r='1.8' fill='#ffffff' opacity='0.68'/><circle cx='1579' cy='120' r='1.4' fill='#ffffff' opacity='0.84'/><circle cx='464' cy='699' r='1' fill='#ffffff' opacity='0.57'/><circle cx='1243' cy='151' r='1.8' fill='#ffffff' opacity='0.84'/><circle cx='1335' cy='551' r='1' fill='#ffffff' opacity='0.74'/><circle cx='1407' cy='590' r='1.4' fill='#ffffff' opacity='0.88'/><circle cx='383' cy='567' r='1' fill='#ffffff' opacity='0.65'/><circle cx='1594' cy='340' r='0.7' fill='#ffffff' opacity='0.46'/><circle cx='721' cy='116' r='1.4' fill='#ffffff' opacity='0.31'/><circle cx='1584' cy='528' r='1' fill='#ffffff' opacity='0.37'/><circle cx='1192' cy='167' r='1' fill='#ffffff' opacity='0.72'/><circle cx='1262' cy='676' r='1.8' fill='#ffffff' opacity='0.58'/><circle cx='65' cy='374' r='1' fill='#ffffff' opacity='0.76'/><circle cx='1786' cy='293' r='0.7' fill='#ffffff' opacity='0.72'/><circle cx='1042' cy='293' r='1.4' fill='#ffffff' opacity='0.33'/><circle cx='1339' cy='334' r='1.8' fill='#ffffff' opacity='0.48'/><circle cx='834' cy='426' r='1.4' fill='#ffffff' opacity='0.45'/><circle cx='168' cy='65' r='1.8' fill='#ffffff' opacity='0.76'/><circle cx='811' cy='383' r='1.8' fill='#ffffff' opacity='0.71'/><circle cx='974' cy='192' r='0.7' fill='#ffffff' opacity='0.40'/><circle cx='1087' cy='484' r='1.8' fill='#ffffff' opacity='0.84'/>
+<text x='48' y='64' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='32' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>Before Light Flying Vacuums: flight styles</text>
+<text x='48' y='96' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='16' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>F1 draft for review. They fly left to right, tilted back as if being pushed across the sky, headlamp first, cord trailing. Mix flies all three; the jets are fastest.</text>
+<g transform='translate(400,650) scale(0.82) rotate(-30) translate(-150,-560)'><g transform="translate(104,278) rotate(48) scale(1.0)" filter='url(#fs-far)'><!-- Root along the x axis (pivot at 0,0); leading edge at +x; tip up and back. Cloth stretched over three seams,
+       with a scalloped trailing edge, as if the bag split open into wings. -->
+  <g id="wing-fabric" stroke-linejoin="round">
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-plaid)"/>
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Leading-edge hem and stitched seams out to each scallop. -->
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#5a0d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#e6b57c" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <path d="M12,-4 C4,-50 -18,-92 -46,-122" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M2,-4 C-8,-30 -20,-52 -34,-72" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M-6,-3 C-10,-12 -14,-20 -20,-26" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g><g style='mix-blend-mode:screen'><g transform="translate(246,566) rotate(30) scale(1.1)"><!-- A warm beam ahead of the lamp: the pivot (0,0) sits on the lens, the beam reaches out along +x. Additive. -->
+  <g id="headlight-glow">
+    <!-- A widening cone rather than a round fog. -->
+    <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
+    <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
+  </g></g></g><g><g id="bag-1950s" stroke-linejoin="round">
+    <!-- Hose elbow from the bag's foot into the hood. -->
+    <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
+    <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
+    <!-- The cloth bag: full at the top, gathered at the foot. -->
+    <path id="b50-body" d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-plaid)"/>
+    <path d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds in the cloth. -->
+    <path d="M52,190 C46,260 46,330 54,390" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M96,196 C100,250 101,300 97,350" stroke="#4a070e" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <path d="M60,186 C56,240 56,290 60,330" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.2" stroke-linecap="round"/>
+    <!-- Olive leather patch across the foot of the bag, with stitching. -->
+    <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
+          fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
+    <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
+    <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
+          fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
+    <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g><g><g id="handle-1950s" stroke-linejoin="round">
+    <!-- Cast neck that swivels in the hood socket. -->
+    <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="112" width="12" height="290" fill="url(#hd50-chrome)" stroke="#3b4248" stroke-width="1.2"/>
+    <!-- Collar under the grip. -->
+    <rect x="110.5" y="98" width="19" height="24" rx="3" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Bakelite grip: rises, then curves forward like a cane top. -->
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#3a1a0b" stroke-width="20"
+          stroke-linecap="round" fill="none"/>
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#7b3a1b" stroke-width="16"
+          stroke-linecap="round" fill="none"/>
+    <path d="M116,100 C116,80 117,62 123,49 C128,39 137,31 149,26" stroke="#c4773f" stroke-width="3.5"
+          stroke-linecap="round" fill="none" opacity="0.85"/>
+    <!-- Cord hooks on the front of the tube. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="hood-1950s" stroke-linejoin="round">
+    <!-- Nozzle: the low head that runs forward of the motor. -->
+    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+          fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Nozzle top ridge and the seam along its side. -->
+    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Rubber bumper on the front edge. -->
+    <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+    <!-- Motor housing: a cast dome over the rear of the head. -->
+    <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Cooling ribs on the dome. -->
+    <path d="M60,550 C70,533 88,524 108,522" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M64,562 C76,544 94,535 114,533" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60,548 C70,531 88,522 108,520" stroke="#f6f8fa" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Lower skirt and the floor edge. -->
+    <path d="M42,586 L176,586" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M44,599 L258,599" stroke="#1e2226" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Neck socket where the handle swivels. -->
+    <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
+    <!-- A plain round medallion (no lettering). -->
+    <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    <!-- Small headlamp at the top front of the nozzle. -->
+    <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
+    <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+  </g></g><g><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g><g transform="translate(112,292) rotate(74) scale(1.15)"><!-- Root along the x axis (pivot at 0,0); leading edge at +x; tip up and back. Cloth stretched over three seams,
+       with a scalloped trailing edge, as if the bag split open into wings. -->
+  <g id="wing-fabric" stroke-linejoin="round">
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-plaid)"/>
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Leading-edge hem and stitched seams out to each scallop. -->
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#5a0d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#e6b57c" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <path d="M12,-4 C4,-50 -18,-92 -46,-122" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M2,-4 C-8,-30 -20,-52 -34,-72" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M-6,-3 C-10,-12 -14,-20 -20,-26" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g></g>
+<path d='M226.1,360.3 C168.7,393.1 152.3,363.6 103.1,363.6 S62.1,381.6 37.5,381.6' fill='none' stroke='#5c4120' stroke-width='5.7' stroke-linecap='round'/><path d='M226.1,360.3 C168.7,393.1 152.3,363.6 103.1,363.6 S62.1,381.6 37.5,381.6' fill='none' stroke='#7b5a2b' stroke-width='4.1' stroke-linecap='round'/><path d='M226.1,360.3 C168.7,393.1 152.3,363.6 103.1,363.6 S62.1,381.6 37.5,381.6' fill='none' stroke='#c8a25a' stroke-width='1.3' stroke-dasharray='2.5 4.1'/><g transform='translate(37.5,381.6) scale(0.82)'><rect x='-22' y='-8' width='20' height='16' rx='4' fill='#2b2b2b' stroke='#111'/><path d='M-22,-4 L-31,-4 M-22,4 L-31,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>
+<text x='170' y='900' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='24' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>Bag-wings</text>
+<text x='170' y='926' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='15' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>The cloth bag splits into two flapping plaid wings (bend-strip).</text>
+<g transform='translate(900,640) scale(0.82) rotate(-30) translate(-150,-560)'><g transform="translate(108,286) rotate(52) scale(0.95)" filter='url(#fs-far)'><!-- Root along the x axis (pivot at 0,0), leading edge at +x. A swept, riveted aluminium wing with three
+       streamline grooves running out to a squared tip. -->
+  <g id="wing-chrome" stroke-linejoin="round">
+    <path d="M72,0 L-38,-160 C-42,-166 -50,-168 -58,-166 L-80,-160 C-86,-158 -86,-152 -82,-146 L-24,0 Z"
+          fill="url(#wc-metal)" stroke="#353c42" stroke-width="2"/>
+    <!-- Grooves parallel to the leading edge. -->
+    <path d="M48,-8 L-46,-146" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M49,-6 L-45,-144" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M26,-8 L-58,-136" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M27,-6 L-57,-134" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M4,-8 L-68,-124" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M5,-6 L-67,-122" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Root plate with rivets, where it bolts on. -->
+    <path d="M-28,4 L76,4 C80,4 82,2 82,-1 L82,-6 L-30,-6 Z" fill="#7d868e" stroke="#353c42" stroke-width="1.5"/>
+    <circle cx="-16" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="4" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="24" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="44" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="64" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+  </g></g><g style='mix-blend-mode:screen'><g transform="translate(258,567) rotate(30) scale(1.1)"><!-- A warm beam ahead of the lamp: the pivot (0,0) sits on the lens, the beam reaches out along +x. Additive. -->
+  <g id="headlight-glow">
+    <!-- A widening cone rather than a round fog. -->
+    <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
+    <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
+  </g></g></g><g><g id="bag-1930s" stroke-linejoin="round">
+    <!-- Flexible hose from the bag's foot to the hood. -->
+    <path d="M70,470 L98,468 L116,500 L92,508 Z" fill="#3b3a36" stroke="#1a1917" stroke-width="1.5"/>
+    <path d="M76,480 L101,478 M82,491 L106,488" stroke="#262522" stroke-width="2"/>
+    <!-- The bag: a straighter, more cylindrical canvas sleeve. -->
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-stripe)"/>
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-shade)" stroke="#0f1626" stroke-width="2"/>
+    <!-- Seam down the front. -->
+    <path d="M104,190 C109,280 109,380 103,450" stroke="#c9d2e6" stroke-width="1.1" stroke-dasharray="4 3" fill="none" opacity="0.7"/>
+    <!-- Leather cuff at the foot. -->
+    <path d="M42,436 C66,430 98,431 114,436 L112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="1.5"/>
+    <path d="M45,442 C68,436 96,437 111,442" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Leather collar at the top, strapped to the handle. -->
+    <path d="M20,160 L124,160 C128,160 130,162 130,166 L130,182 C130,186 128,188 124,188 L22,188 C18,188 16,186 16,182 L16,166 C16,162 18,160 20,160 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="2"/>
+    <path d="M22,166 L124,166" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <path d="M22,182 L124,182" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Brass buckle. -->
+    <rect x="60" y="167" width="14" height="14" rx="2" fill="none" stroke="#e7c66d" stroke-width="2.5"/>
+  </g></g><g><g id="handle-1930s" stroke-linejoin="round">
+    <!-- Polished tapered neck. -->
+    <path d="M108,508 L112,400 L128,400 L132,508 Z" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="96" width="12" height="306" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.2"/>
+    <!-- Brass ferrule. -->
+    <rect x="111" y="92" width="18" height="12" rx="2" fill="url(#hd30-brass)" stroke="#4a3a10" stroke-width="1.2"/>
+    <!-- Straight walnut grip with a round knob. -->
+    <rect x="112" y="40" width="16" height="56" rx="7" fill="url(#hd30-walnut)" stroke="#2a1408" stroke-width="1.5"/>
+    <circle cx="120" cy="38" r="11" fill="url(#hd30-knob)" stroke="#2a1408" stroke-width="1.5"/>
+    <!-- Brass cord hooks. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="hood-1930s" stroke-linejoin="round">
+    <!-- One streamline casting, teardrop from the rear dome to a rounded nose. -->
+    <path d="M40,592 C40,544 72,512 124,509 C176,506 218,524 252,546 C274,558 280,576 274,590 C271,597 266,600 258,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h30-polish)" stroke="#353c42" stroke-width="2"/>
+    <!-- Three chrome speed lines sweeping to the nose. -->
+    <path d="M140,532 C180,534 214,546 242,560" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M140,535 C180,537 214,549 242,563" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M132,546 C174,548 208,559 236,573" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M132,549 C174,551 208,562 236,576" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M124,560 C168,562 202,572 228,585" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M124,563 C168,565 202,575 228,588" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- Rubber skirt along the floor. -->
+    <path d="M44,598 L262,598" stroke="#1e2226" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Domed neck socket. -->
+    <path d="M100,513 C100,497 140,497 140,513 Z" fill="#b9c1c8" stroke="#353c42" stroke-width="2"/>
+    <!-- Blue enamel diamond, plain. -->
+    <path d="M84,538 L95,547 L84,556 L73,547 Z" fill="url(#h30-enamel)" stroke="#e8ecef" stroke-width="2"/>
+    <!-- Big round headlamp in the nose. -->
+    <circle cx="258" cy="567" r="12" fill="#e6eaed" stroke="#353c42" stroke-width="2"/>
+    <circle cx="258" cy="567" r="8" fill="url(#h30-lens)"/>
+    <path d="M253,562 C255,560 258,559 261,560" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g><g transform="translate(116,300) rotate(70) scale(1.05)"><!-- Root along the x axis (pivot at 0,0), leading edge at +x. A swept, riveted aluminium wing with three
+       streamline grooves running out to a squared tip. -->
+  <g id="wing-chrome" stroke-linejoin="round">
+    <path d="M72,0 L-38,-160 C-42,-166 -50,-168 -58,-166 L-80,-160 C-86,-158 -86,-152 -82,-146 L-24,0 Z"
+          fill="url(#wc-metal)" stroke="#353c42" stroke-width="2"/>
+    <!-- Grooves parallel to the leading edge. -->
+    <path d="M48,-8 L-46,-146" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M49,-6 L-45,-144" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M26,-8 L-58,-136" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M27,-6 L-57,-134" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M4,-8 L-68,-124" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M5,-6 L-67,-122" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Root plate with rivets, where it bolts on. -->
+    <path d="M-28,4 L76,4 C80,4 82,2 82,-1 L82,-6 L-30,-6 Z" fill="#7d868e" stroke="#353c42" stroke-width="1.5"/>
+    <circle cx="-16" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="4" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="24" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="44" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="64" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+  </g></g></g>
+<path d='M726.1,350.3 C668.7,370.0 652.3,340.5 603.1,340.5 S562.1,384.7 537.5,384.7' fill='none' stroke='#5c4120' stroke-width='5.7' stroke-linecap='round'/><path d='M726.1,350.3 C668.7,370.0 652.3,340.5 603.1,340.5 S562.1,384.7 537.5,384.7' fill='none' stroke='#7b5a2b' stroke-width='4.1' stroke-linecap='round'/><path d='M726.1,350.3 C668.7,370.0 652.3,340.5 603.1,340.5 S562.1,384.7 537.5,384.7' fill='none' stroke='#c8a25a' stroke-width='1.3' stroke-dasharray='2.5 4.1'/><g transform='translate(537.5,384.7) scale(0.82)'><rect x='-22' y='-8' width='20' height='16' rx='4' fill='#2b2b2b' stroke='#111'/><path d='M-22,-4 L-31,-4 M-22,4 L-31,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>
+<text x='700' y='900' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='24' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>Chrome wings</text>
+<text x='700' y='926' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='15' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>Riveted streamline wings bolted to the handle; they beat slower and glide more.</text>
+<g transform="translate(1370,470) scale(1.2)" opacity='0.55'><!-- A thin tapered streak trailing back (-x) from the pivot. -->
+  <g id="speed-streak">
+    <path d="M0,0 L-6,-2 L-126,-0.4 L-126,0.4 L-6,2 Z" fill="url(#ss-fade)"/>
+  </g></g><g transform="translate(1400,560) scale(0.9)" opacity='0.4'><!-- A thin tapered streak trailing back (-x) from the pivot. -->
+  <g id="speed-streak">
+    <path d="M0,0 L-6,-2 L-126,-0.4 L-126,0.4 L-6,2 Z" fill="url(#ss-fade)"/>
+  </g></g><g transform="translate(1350,650) scale(1.3)" opacity='0.45'><!-- A thin tapered streak trailing back (-x) from the pivot. -->
+  <g id="speed-streak">
+    <path d="M0,0 L-6,-2 L-126,-0.4 L-126,0.4 L-6,2 Z" fill="url(#ss-fade)"/>
+  </g></g><g transform="translate(1420,720) scale(0.9)" opacity='0.3'><!-- A thin tapered streak trailing back (-x) from the pivot. -->
+  <g id="speed-streak">
+    <path d="M0,0 L-6,-2 L-126,-0.4 L-126,0.4 L-6,2 Z" fill="url(#ss-fade)"/>
+  </g></g><g transform="translate(1293.3,511.6) scale(0.60)" opacity='0.90'><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g><g transform="translate(1249.3,518.6) scale(0.77)" opacity='0.73'><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g><g transform="translate(1205.3,525.6) scale(0.95)" opacity='0.55'><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g><g transform="translate(1161.3,532.6) scale(1.12)" opacity='0.38'><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g><g transform="translate(1117.3,539.6) scale(1.30)" opacity='0.20'><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g>
+<g transform='translate(1530,610) scale(0.82) rotate(-38) translate(-150,-560)'><g style='mix-blend-mode:screen'><g transform="translate(246,566) rotate(38) scale(1.2)"><!-- A warm beam ahead of the lamp: the pivot (0,0) sits on the lens, the beam reaches out along +x. Additive. -->
+  <g id="headlight-glow">
+    <!-- A widening cone rather than a round fog. -->
+    <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
+    <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
+  </g></g></g><g transform="translate(96,176) scale(1.08,1.03) translate(-96,-176)"><g id="bag-1950s" stroke-linejoin="round">
+    <!-- Hose elbow from the bag's foot into the hood. -->
+    <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
+    <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
+    <!-- The cloth bag: full at the top, gathered at the foot. -->
+    <path id="b50-body" d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-plaid)"/>
+    <path d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds in the cloth. -->
+    <path d="M52,190 C46,260 46,330 54,390" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M96,196 C100,250 101,300 97,350" stroke="#4a070e" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <path d="M60,186 C56,240 56,290 60,330" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.2" stroke-linecap="round"/>
+    <!-- Olive leather patch across the foot of the bag, with stitching. -->
+    <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
+          fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
+    <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
+    <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
+          fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
+    <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g><g><g id="handle-1950s" stroke-linejoin="round">
+    <!-- Cast neck that swivels in the hood socket. -->
+    <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="112" width="12" height="290" fill="url(#hd50-chrome)" stroke="#3b4248" stroke-width="1.2"/>
+    <!-- Collar under the grip. -->
+    <rect x="110.5" y="98" width="19" height="24" rx="3" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Bakelite grip: rises, then curves forward like a cane top. -->
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#3a1a0b" stroke-width="20"
+          stroke-linecap="round" fill="none"/>
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#7b3a1b" stroke-width="16"
+          stroke-linecap="round" fill="none"/>
+    <path d="M116,100 C116,80 117,62 123,49 C128,39 137,31 149,26" stroke="#c4773f" stroke-width="3.5"
+          stroke-linecap="round" fill="none" opacity="0.85"/>
+    <!-- Cord hooks on the front of the tube. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="hood-1950s" stroke-linejoin="round">
+    <!-- Nozzle: the low head that runs forward of the motor. -->
+    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+          fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Nozzle top ridge and the seam along its side. -->
+    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Rubber bumper on the front edge. -->
+    <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+    <!-- Motor housing: a cast dome over the rear of the head. -->
+    <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Cooling ribs on the dome. -->
+    <path d="M60,550 C70,533 88,524 108,522" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M64,562 C76,544 94,535 114,533" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60,548 C70,531 88,522 108,520" stroke="#f6f8fa" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Lower skirt and the floor edge. -->
+    <path d="M42,586 L176,586" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M44,599 L258,599" stroke="#1e2226" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Neck socket where the handle swivels. -->
+    <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
+    <!-- A plain round medallion (no lettering). -->
+    <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    <!-- Small headlamp at the top front of the nozzle. -->
+    <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
+    <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+  </g></g><g><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g></g>
+<path d='M1317.5,347.3 C1260.1,371.9 1243.7,342.4 1194.5,342.4 S1153.5,376.8 1128.9,376.8' fill='none' stroke='#5c4120' stroke-width='5.7' stroke-linecap='round'/><path d='M1317.5,347.3 C1260.1,371.9 1243.7,342.4 1194.5,342.4 S1153.5,376.8 1128.9,376.8' fill='none' stroke='#7b5a2b' stroke-width='4.1' stroke-linecap='round'/><path d='M1317.5,347.3 C1260.1,371.9 1243.7,342.4 1194.5,342.4 S1153.5,376.8 1128.9,376.8' fill='none' stroke='#c8a25a' stroke-width='1.3' stroke-dasharray='2.5 4.1'/><g transform='translate(1128.9,376.8) scale(0.82)'><rect x='-22' y='-8' width='20' height='16' rx='4' fill='#2b2b2b' stroke='#111'/><path d='M-22,-4 L-31,-4 M-22,4 L-31,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>
+<text x='1300' y='900' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='24' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>Jet glide</text>
+<text x='1300' y='926' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='15' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>No wings: it rides the exhaust from its puffed-up bag. Fastest.</text>
+</svg>

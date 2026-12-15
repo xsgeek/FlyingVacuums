@@ -1,0 +1,587 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180">
+<defs>
+    <!-- Red tartan: dark-red bands, navy and gold threads. Original colourway. -->
+    <pattern id="b50-plaid" patternUnits="userSpaceOnUse" width="36" height="36">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="b50-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="0.35" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="b50-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9c4a28"/>
+      <stop offset="1" stop-color="#5a2410"/>
+    </linearGradient>
+    <linearGradient id="b50-patch" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f522c"/>
+      <stop offset="0.5" stop-color="#737746"/>
+      <stop offset="1" stop-color="#4a4d29"/>
+    </linearGradient>
+  
+    <linearGradient id="hd50-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#f6f8f9"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd50-cast" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b737a"/>
+      <stop offset="0.35" stop-color="#cfd5da"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+  
+    <linearGradient id="h50-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f5f7"/>
+      <stop offset="0.35" stop-color="#c3cad0"/>
+      <stop offset="0.75" stop-color="#858e96"/>
+      <stop offset="1" stop-color="#5a6269"/>
+    </linearGradient>
+    <linearGradient id="h50-nozzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe4e8"/>
+      <stop offset="0.5" stop-color="#a7b0b8"/>
+      <stop offset="1" stop-color="#626a71"/>
+    </linearGradient>
+    <radialGradient id="h50-lens" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.6" stop-color="#f6cf6a"/>
+      <stop offset="1" stop-color="#b98522"/>
+    </radialGradient>
+    <radialGradient id="h50-badge" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#b4513a"/>
+      <stop offset="1" stop-color="#5e1d12"/>
+    </radialGradient>
+  
+    <radialGradient id="wheel-hub" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#c1c8ce"/>
+      <stop offset="1" stop-color="#6a737a"/>
+    </radialGradient>
+  
+    <!-- Navy canvas with a fine pinstripe. -->
+    <pattern id="b30-stripe" patternUnits="userSpaceOnUse" width="12" height="12">
+      <rect width="12" height="12" fill="#25334f"/>
+      <rect x="0" width="1.6" height="12" fill="#7d8db0" opacity="0.75"/>
+      <rect x="6" width="0.8" height="12" fill="#3d4d70" opacity="0.8"/>
+    </pattern>
+    <linearGradient id="b30-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.5"/>
+      <stop offset="0.4" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="0.7" stop-color="#fff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="b30-leather" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a0663a"/>
+      <stop offset="1" stop-color="#5c3417"/>
+    </linearGradient>
+  
+    <linearGradient id="hd30-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd30-walnut" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3e2010"/>
+      <stop offset="0.35" stop-color="#9a6436"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </linearGradient>
+    <radialGradient id="hd30-knob" cx="0.38" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#c58a52"/>
+      <stop offset="0.6" stop-color="#7a4823"/>
+      <stop offset="1" stop-color="#3a1d0d"/>
+    </radialGradient>
+    <linearGradient id="hd30-brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6a22"/>
+      <stop offset="0.4" stop-color="#f1d27a"/>
+      <stop offset="1" stop-color="#7d5e1c"/>
+    </linearGradient>
+  
+    <linearGradient id="h30-polish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.25" stop-color="#d7dde2"/>
+      <stop offset="0.55" stop-color="#9aa4ad"/>
+      <stop offset="0.8" stop-color="#d0d6db"/>
+      <stop offset="1" stop-color="#5d666e"/>
+    </linearGradient>
+    <radialGradient id="h30-lens" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="0.55" stop-color="#f8d673"/>
+      <stop offset="1" stop-color="#c48a1f"/>
+    </radialGradient>
+    <linearGradient id="h30-enamel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d6db8"/>
+      <stop offset="1" stop-color="#16346a"/>
+    </linearGradient>
+  
+    <pattern id="wf-plaid" patternUnits="userSpaceOnUse" width="36" height="36" patternTransform="rotate(-20)">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="wf-shade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+    </linearGradient>
+  
+    <linearGradient id="wc-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.3" stop-color="#cfd6dc"/>
+      <stop offset="0.55" stop-color="#8d979f"/>
+      <stop offset="0.75" stop-color="#e3e8ec"/>
+      <stop offset="1" stop-color="#6a737b"/>
+    </linearGradient>
+  
+    <radialGradient id="ep-soft" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#dfe6ee" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#aab6c4" stop-opacity="0"/>
+    </radialGradient>
+  
+    <radialGradient id="hg-beam" cx="0.05" cy="0.5" r="0.95" fx="0.02" fy="0.5">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#ffe9a0" stop-opacity="0.8"/>
+      <stop offset="0.45" stop-color="#ffc94a" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffb830" stop-opacity="0"/>
+    </radialGradient>
+  
+    <linearGradient id="ss-fade" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  <linearGradient id='ms-bg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#141c36'/><stop offset='1' stop-color='#0b1022'/></linearGradient><radialGradient id='ms-floor'><stop offset='0' stop-color='#000' stop-opacity='0.55'/><stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient></defs>
+<rect width='1800' height='1180' fill='url(#ms-bg)'/>
+<text x='48' y='64' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='32' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>Before Light Flying Vacuums: model sheet</text>
+<text x='48' y='96' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='16' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>F1 draft for review. Original art; no brand names or logos. Body parts share one frame (floor y = 600); add-on parts pivot at (0, 0).</text>
+<ellipse cx='337.5' cy='1022.9' rx='203.0' ry='17.4' fill='url(#ms-floor)'/>
+<g transform='translate(120,150) scale(1.45) translate(0,-10)'><g><g id="bag-1950s" stroke-linejoin="round">
+    <!-- Hose elbow from the bag's foot into the hood. -->
+    <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
+    <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
+    <!-- The cloth bag: full at the top, gathered at the foot. -->
+    <path id="b50-body" d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-plaid)"/>
+    <path d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds in the cloth. -->
+    <path d="M52,190 C46,260 46,330 54,390" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M96,196 C100,250 101,300 97,350" stroke="#4a070e" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <path d="M60,186 C56,240 56,290 60,330" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.2" stroke-linecap="round"/>
+    <!-- Olive leather patch across the foot of the bag, with stitching. -->
+    <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
+          fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
+    <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
+    <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
+          fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
+    <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g><g><g id="handle-1950s" stroke-linejoin="round">
+    <!-- Cast neck that swivels in the hood socket. -->
+    <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="112" width="12" height="290" fill="url(#hd50-chrome)" stroke="#3b4248" stroke-width="1.2"/>
+    <!-- Collar under the grip. -->
+    <rect x="110.5" y="98" width="19" height="24" rx="3" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Bakelite grip: rises, then curves forward like a cane top. -->
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#3a1a0b" stroke-width="20"
+          stroke-linecap="round" fill="none"/>
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#7b3a1b" stroke-width="16"
+          stroke-linecap="round" fill="none"/>
+    <path d="M116,100 C116,80 117,62 123,49 C128,39 137,31 149,26" stroke="#c4773f" stroke-width="3.5"
+          stroke-linecap="round" fill="none" opacity="0.85"/>
+    <!-- Cord hooks on the front of the tube. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="hood-1950s" stroke-linejoin="round">
+    <!-- Nozzle: the low head that runs forward of the motor. -->
+    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+          fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Nozzle top ridge and the seam along its side. -->
+    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Rubber bumper on the front edge. -->
+    <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+    <!-- Motor housing: a cast dome over the rear of the head. -->
+    <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Cooling ribs on the dome. -->
+    <path d="M60,550 C70,533 88,524 108,522" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M64,562 C76,544 94,535 114,533" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60,548 C70,531 88,522 108,520" stroke="#f6f8fa" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Lower skirt and the floor edge. -->
+    <path d="M42,586 L176,586" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M44,599 L258,599" stroke="#1e2226" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Neck socket where the handle swivels. -->
+    <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
+    <!-- A plain round medallion (no lettering). -->
+    <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    <!-- Small headlamp at the top front of the nozzle. -->
+    <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
+    <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+  </g></g><g><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g><g><g id="cord-coil-1950s" fill="none" stroke-linecap="round">
+    <!-- Three long loops hung between the upper and lower hooks, as the cord is stored. -->
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#5c4120" stroke-width="6"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#8a6633" stroke-width="4"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#d1ac64" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#5c4120" stroke-width="6"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#7b5a2b" stroke-width="4"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#c8a25a" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#5c4120" stroke-width="6"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#946e38" stroke-width="4"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#dcb873" stroke-width="1.5" stroke-dasharray="3 5"/>
+  </g></g></g>
+<text x='140' y='1118.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='22' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>1950s upright</text>
+<text x='140' y='1144.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>plaid cloth bag, olive patch, plain board;</text>
+<text x='140' y='1164.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>cast hood, bakelite grip, cord on hooks</text>
+<ellipse cx='797.5' cy='1022.9' rx='203.0' ry='17.4' fill='url(#ms-floor)'/>
+<g transform='translate(580,150) scale(1.45) translate(0,-10)'><g><g id="bag-1930s" stroke-linejoin="round">
+    <!-- Flexible hose from the bag's foot to the hood. -->
+    <path d="M70,470 L98,468 L116,500 L92,508 Z" fill="#3b3a36" stroke="#1a1917" stroke-width="1.5"/>
+    <path d="M76,480 L101,478 M82,491 L106,488" stroke="#262522" stroke-width="2"/>
+    <!-- The bag: a straighter, more cylindrical canvas sleeve. -->
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-stripe)"/>
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-shade)" stroke="#0f1626" stroke-width="2"/>
+    <!-- Seam down the front. -->
+    <path d="M104,190 C109,280 109,380 103,450" stroke="#c9d2e6" stroke-width="1.1" stroke-dasharray="4 3" fill="none" opacity="0.7"/>
+    <!-- Leather cuff at the foot. -->
+    <path d="M42,436 C66,430 98,431 114,436 L112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="1.5"/>
+    <path d="M45,442 C68,436 96,437 111,442" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Leather collar at the top, strapped to the handle. -->
+    <path d="M20,160 L124,160 C128,160 130,162 130,166 L130,182 C130,186 128,188 124,188 L22,188 C18,188 16,186 16,182 L16,166 C16,162 18,160 20,160 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="2"/>
+    <path d="M22,166 L124,166" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <path d="M22,182 L124,182" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Brass buckle. -->
+    <rect x="60" y="167" width="14" height="14" rx="2" fill="none" stroke="#e7c66d" stroke-width="2.5"/>
+  </g></g><g><g id="handle-1930s" stroke-linejoin="round">
+    <!-- Polished tapered neck. -->
+    <path d="M108,508 L112,400 L128,400 L132,508 Z" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="96" width="12" height="306" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.2"/>
+    <!-- Brass ferrule. -->
+    <rect x="111" y="92" width="18" height="12" rx="2" fill="url(#hd30-brass)" stroke="#4a3a10" stroke-width="1.2"/>
+    <!-- Straight walnut grip with a round knob. -->
+    <rect x="112" y="40" width="16" height="56" rx="7" fill="url(#hd30-walnut)" stroke="#2a1408" stroke-width="1.5"/>
+    <circle cx="120" cy="38" r="11" fill="url(#hd30-knob)" stroke="#2a1408" stroke-width="1.5"/>
+    <!-- Brass cord hooks. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="hood-1930s" stroke-linejoin="round">
+    <!-- One streamline casting, teardrop from the rear dome to a rounded nose. -->
+    <path d="M40,592 C40,544 72,512 124,509 C176,506 218,524 252,546 C274,558 280,576 274,590 C271,597 266,600 258,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h30-polish)" stroke="#353c42" stroke-width="2"/>
+    <!-- Three chrome speed lines sweeping to the nose. -->
+    <path d="M140,532 C180,534 214,546 242,560" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M140,535 C180,537 214,549 242,563" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M132,546 C174,548 208,559 236,573" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M132,549 C174,551 208,562 236,576" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M124,560 C168,562 202,572 228,585" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M124,563 C168,565 202,575 228,588" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- Rubber skirt along the floor. -->
+    <path d="M44,598 L262,598" stroke="#1e2226" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Domed neck socket. -->
+    <path d="M100,513 C100,497 140,497 140,513 Z" fill="#b9c1c8" stroke="#353c42" stroke-width="2"/>
+    <!-- Blue enamel diamond, plain. -->
+    <path d="M84,538 L95,547 L84,556 L73,547 Z" fill="url(#h30-enamel)" stroke="#e8ecef" stroke-width="2"/>
+    <!-- Big round headlamp in the nose. -->
+    <circle cx="258" cy="567" r="12" fill="#e6eaed" stroke="#353c42" stroke-width="2"/>
+    <circle cx="258" cy="567" r="8" fill="url(#h30-lens)"/>
+    <path d="M253,562 C255,560 258,559 261,560" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></g><g><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g></g>
+<text x='600' y='1118.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='22' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>1930s streamline</text>
+<text x='600' y='1144.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>pinstripe canvas bag, leather collar;</text>
+<text x='600' y='1164.0' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>teardrop hood, speed lines, big headlamp</text>
+<rect x='1040' y='140' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1098.8,150.0) scale(0.4731) translate(-8.0,-140.0)"><g id="bag-1950s" stroke-linejoin="round">
+    <!-- Hose elbow from the bag's foot into the hood. -->
+    <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
+    <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
+    <!-- The cloth bag: full at the top, gathered at the foot. -->
+    <path id="b50-body" d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-plaid)"/>
+    <path d="M22,176 L120,176 C127,262 125,382 116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 C27,390 17,262 22,176 Z"
+          fill="url(#b50-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds in the cloth. -->
+    <path d="M52,190 C46,260 46,330 54,390" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+    <path d="M96,196 C100,250 101,300 97,350" stroke="#4a070e" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <path d="M60,186 C56,240 56,290 60,330" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.2" stroke-linecap="round"/>
+    <!-- Olive leather patch across the foot of the bag, with stitching. -->
+    <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
+          fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
+    <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
+    <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
+          fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
+    <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1133.4086021505377,167.03225806451613 L1147.4086021505377,167.03225806451613 M1140.4086021505377,160.03225806451613 L1140.4086021505377,174.03225806451613'/><circle cx='1140.4086021505377' cy='167.03225806451613' r='3.5' fill='none'/></g>
+<text x='1044' y='354' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>bag-1950s</text>
+<text x='1044' y='371' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>bend-strip</text>
+<rect x='1230' y='140' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1306.6,150.0) scale(0.3520) translate(-96.0,-10.0)"><g id="handle-1950s" stroke-linejoin="round">
+    <!-- Cast neck that swivels in the hood socket. -->
+    <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="112" width="12" height="290" fill="url(#hd50-chrome)" stroke="#3b4248" stroke-width="1.2"/>
+    <!-- Collar under the grip. -->
+    <rect x="110.5" y="98" width="19" height="24" rx="3" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Bakelite grip: rises, then curves forward like a cane top. -->
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#3a1a0b" stroke-width="20"
+          stroke-linecap="round" fill="none"/>
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#7b3a1b" stroke-width="16"
+          stroke-linecap="round" fill="none"/>
+    <path d="M116,100 C116,80 117,62 123,49 C128,39 137,31 149,26" stroke="#c4773f" stroke-width="3.5"
+          stroke-linecap="round" fill="none" opacity="0.85"/>
+    <!-- Cord hooks on the front of the tube. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1308.0720000000001,323.18399999999997 L1322.0720000000001,323.18399999999997 M1315.0720000000001,316.18399999999997 L1315.0720000000001,330.18399999999997'/><circle cx='1315.0720000000001' cy='323.18399999999997' r='3.5' fill='none'/></g>
+<text x='1234' y='354' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>handle-1950s</text>
+<text x='1234' y='371' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1420' y='140' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1430.0,200.0) scale(0.6557) translate(-30.0,-488.0)"><g id="hood-1950s" stroke-linejoin="round">
+    <!-- Nozzle: the low head that runs forward of the motor. -->
+    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+          fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Nozzle top ridge and the seam along its side. -->
+    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Rubber bumper on the front edge. -->
+    <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+    <!-- Motor housing: a cast dome over the rear of the head. -->
+    <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Cooling ribs on the dome. -->
+    <path d="M60,550 C70,533 88,524 108,522" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M64,562 C76,544 94,535 114,533" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60,548 C70,531 88,522 108,520" stroke="#f6f8fa" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Lower skirt and the floor edge. -->
+    <path d="M42,586 L176,586" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M44,599 L258,599" stroke="#1e2226" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Neck socket where the handle swivels. -->
+    <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
+    <!-- A plain round medallion (no lettering). -->
+    <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    <!-- Small headlamp at the top front of the nozzle. -->
+    <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
+    <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1501.688524590164,247.18032786885243 L1515.688524590164,247.18032786885243 M1508.688524590164,240.18032786885243 L1508.688524590164,254.18032786885243'/><circle cx='1508.688524590164' cy='247.18032786885243' r='3.5' fill='none'/></g>
+<text x='1424' y='354' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>hood-1950s</text>
+<text x='1424' y='371' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1610' y='140' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1686.8,150.0) scale(0.5087) translate(-118.0,-132.0)"><g id="cord-coil-1950s" fill="none" stroke-linecap="round">
+    <!-- Three long loops hung between the upper and lower hooks, as the cord is stored. -->
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#5c4120" stroke-width="6"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#8a6633" stroke-width="4"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#d1ac64" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#5c4120" stroke-width="6"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#7b5a2b" stroke-width="4"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#c8a25a" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#5c4120" stroke-width="6"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#946e38" stroke-width="4"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#dcb873" stroke-width="1.5" stroke-dasharray="3 5"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1690.9653179190752,155.08670520231215 L1704.9653179190752,155.08670520231215 M1697.9653179190752,148.08670520231215 L1697.9653179190752,162.08670520231215'/><circle cx='1697.9653179190752' cy='155.08670520231215' r='3.5' fill='none'/></g>
+<text x='1614' y='354' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>cord-coil-1950s</text>
+<text x='1614' y='371' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1040' y='380' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1099.9,390.0) scale(0.4862) translate(-12.0,-150.0)"><g id="bag-1930s" stroke-linejoin="round">
+    <!-- Flexible hose from the bag's foot to the hood. -->
+    <path d="M70,470 L98,468 L116,500 L92,508 Z" fill="#3b3a36" stroke="#1a1917" stroke-width="1.5"/>
+    <path d="M76,480 L101,478 M82,491 L106,488" stroke="#262522" stroke-width="2"/>
+    <!-- The bag: a straighter, more cylindrical canvas sleeve. -->
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-stripe)"/>
+    <path d="M26,180 L116,180 C121,276 121,398 112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 C35,398 22,276 26,180 Z"
+          fill="url(#b30-shade)" stroke="#0f1626" stroke-width="2"/>
+    <!-- Seam down the front. -->
+    <path d="M104,190 C109,280 109,380 103,450" stroke="#c9d2e6" stroke-width="1.1" stroke-dasharray="4 3" fill="none" opacity="0.7"/>
+    <!-- Leather cuff at the foot. -->
+    <path d="M42,436 C66,430 98,431 114,436 L112,452 C108,473 96,481 82,481 C64,481 50,473 46,455 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="1.5"/>
+    <path d="M45,442 C68,436 96,437 111,442" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Leather collar at the top, strapped to the handle. -->
+    <path d="M20,160 L124,160 C128,160 130,162 130,166 L130,182 C130,186 128,188 124,188 L22,188 C18,188 16,186 16,182 L16,166 C16,162 18,160 20,160 Z"
+          fill="url(#b30-leather)" stroke="#3a1f0c" stroke-width="2"/>
+    <path d="M22,166 L124,166" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <path d="M22,182 L124,182" stroke="#f0d6aa" stroke-width="1.1" stroke-dasharray="4 3" fill="none"/>
+    <!-- Brass buckle. -->
+    <rect x="60" y="167" width="14" height="14" rx="2" fill="none" stroke="#e7c66d" stroke-width="2.5"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1122.0276243093924,400.69613259668506 L1136.0276243093924,400.69613259668506 M1129.0276243093924,393.69613259668506 L1129.0276243093924,407.69613259668506'/><circle cx='1129.0276243093924' cy='400.69613259668506' r='3.5' fill='none'/></g>
+<text x='1044' y='594' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>bag-1930s</text>
+<text x='1044' y='611' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>bend-strip</text>
+<rect x='1230' y='380' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1309.9,390.0) scale(0.3607) translate(-96.0,-24.0)"><g id="handle-1930s" stroke-linejoin="round">
+    <!-- Polished tapered neck. -->
+    <path d="M108,508 L112,400 L128,400 L132,508 Z" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="96" width="12" height="306" fill="url(#hd30-chrome)" stroke="#353c42" stroke-width="1.2"/>
+    <!-- Brass ferrule. -->
+    <rect x="111" y="92" width="18" height="12" rx="2" fill="url(#hd30-brass)" stroke="#4a3a10" stroke-width="1.2"/>
+    <!-- Straight walnut grip with a round knob. -->
+    <rect x="112" y="40" width="16" height="56" rx="7" fill="url(#hd30-walnut)" stroke="#2a1408" stroke-width="1.5"/>
+    <circle cx="120" cy="38" r="11" fill="url(#hd30-knob)" stroke="#2a1408" stroke-width="1.5"/>
+    <!-- Brass cord hooks. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#6b5216" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#e7c66d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1311.5573770491803,562.3934426229508 L1325.5573770491803,562.3934426229508 M1318.5573770491803,555.3934426229508 L1318.5573770491803,569.3934426229508'/><circle cx='1318.5573770491803' cy='562.3934426229508' r='3.5' fill='none'/></g>
+<text x='1234' y='594' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>handle-1930s</text>
+<text x='1234' y='611' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1420' y='380' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1430.0,442.4) scale(0.6250) translate(-30.0,-490.0)"><g id="hood-1930s" stroke-linejoin="round">
+    <!-- One streamline casting, teardrop from the rear dome to a rounded nose. -->
+    <path d="M40,592 C40,544 72,512 124,509 C176,506 218,524 252,546 C274,558 280,576 274,590 C271,597 266,600 258,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h30-polish)" stroke="#353c42" stroke-width="2"/>
+    <!-- Three chrome speed lines sweeping to the nose. -->
+    <path d="M140,532 C180,534 214,546 242,560" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M140,535 C180,537 214,549 242,563" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M132,546 C174,548 208,559 236,573" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M132,549 C174,551 208,562 236,576" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M124,560 C168,562 202,572 228,585" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M124,563 C168,565 202,575 228,588" stroke="#6b757e" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <!-- Rubber skirt along the floor. -->
+    <path d="M44,598 L262,598" stroke="#1e2226" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Domed neck socket. -->
+    <path d="M100,513 C100,497 140,497 140,513 Z" fill="#b9c1c8" stroke="#353c42" stroke-width="2"/>
+    <!-- Blue enamel diamond, plain. -->
+    <path d="M84,538 L95,547 L84,556 L73,547 Z" fill="url(#h30-enamel)" stroke="#e8ecef" stroke-width="2"/>
+    <!-- Big round headlamp in the nose. -->
+    <circle cx="258" cy="567" r="12" fill="#e6eaed" stroke="#353c42" stroke-width="2"/>
+    <circle cx="258" cy="567" r="8" fill="url(#h30-lens)"/>
+    <path d="M253,562 C255,560 258,559 261,560" stroke="#ffffff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1498.0,486.125 L1512.0,486.125 M1505.0,479.125 L1505.0,493.125'/><circle cx='1505.0' cy='486.125' r='3.5' fill='none'/></g>
+<text x='1424' y='594' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>hood-1930s</text>
+<text x='1424' y='611' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1610' y='380' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1620.0,398.0) scale(4.0000) translate(-44.0,-562.0)"><g id="wheel">
+    <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
+    <circle cx="64" cy="582" r="8.5" fill="url(#wheel-hub)" stroke="#2a2d30" stroke-width="1"/>
+    <!-- Spokes on the hubcap, so the spin shows. -->
+    <path d="M64,575 L64,589 M57,582 L71,582" stroke="#5b636a" stroke-width="1.5"/>
+    <circle cx="64" cy="582" r="2.5" fill="#4a5056"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1693.0,478.0 L1707.0,478.0 M1700.0,471.0 L1700.0,485.0'/><circle cx='1700.0' cy='478.0' r='3.5' fill='none'/></g>
+<text x='1614' y='594' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>wheel</text>
+<text x='1614' y='611' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1040' y='620' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1059.6,630.0) scale(0.8800) translate(80.0,190.0)"><!-- Root along the x axis (pivot at 0,0); leading edge at +x; tip up and back. Cloth stretched over three seams,
+       with a scalloped trailing edge, as if the bag split open into wings. -->
+  <g id="wing-fabric" stroke-linejoin="round">
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-plaid)"/>
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Leading-edge hem and stitched seams out to each scallop. -->
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#5a0d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#e6b57c" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <path d="M12,-4 C4,-50 -18,-92 -46,-122" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M2,-4 C-8,-30 -20,-52 -34,-72" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M-6,-3 C-10,-12 -14,-20 -20,-26" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1123.0,797.2 L1137.0,797.2 M1130.0,790.2 L1130.0,804.2'/><circle cx='1130.0' cy='797.2' r='3.5' fill='none'/></g>
+<text x='1044' y='834' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>wing-fabric</text>
+<text x='1044' y='851' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>bend-strip</text>
+<rect x='1230' y='620' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1240.0,630.9) scale(0.8889) translate(90.0,180.0)"><!-- Root along the x axis (pivot at 0,0), leading edge at +x. A swept, riveted aluminium wing with three
+       streamline grooves running out to a squared tip. -->
+  <g id="wing-chrome" stroke-linejoin="round">
+    <path d="M72,0 L-38,-160 C-42,-166 -50,-168 -58,-166 L-80,-160 C-86,-158 -86,-152 -82,-146 L-24,0 Z"
+          fill="url(#wc-metal)" stroke="#353c42" stroke-width="2"/>
+    <!-- Grooves parallel to the leading edge. -->
+    <path d="M48,-8 L-46,-146" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M49,-6 L-45,-144" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M26,-8 L-58,-136" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M27,-6 L-57,-134" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M4,-8 L-68,-124" stroke="#5d666e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M5,-6 L-67,-122" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Root plate with rivets, where it bolts on. -->
+    <path d="M-28,4 L76,4 C80,4 82,2 82,-1 L82,-6 L-30,-6 Z" fill="#7d868e" stroke="#353c42" stroke-width="1.5"/>
+    <circle cx="-16" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="4" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="24" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="44" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+    <circle cx="64" cy="-1" r="2.2" fill="#e9edf0" stroke="#353c42" stroke-width="0.8"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1313.0,790.8888888888889 L1327.0,790.8888888888889 M1320.0,783.8888888888889 L1320.0,797.8888888888889'/><circle cx='1320.0' cy='790.8888888888889' r='3.5' fill='none'/></g>
+<text x='1234' y='834' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>wing-chrome</text>
+<text x='1234' y='851' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>bend-strip</text>
+<rect x='1420' y='620' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1430.0,648.9) scale(1.8182) translate(44.0,40.0)"><!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1503.0,721.6363636363636 L1517.0,721.6363636363636 M1510.0,714.6363636363636 L1510.0,728.6363636363636'/><circle cx='1510.0' cy='721.6363636363636' r='3.5' fill='none'/></g>
+<text x='1424' y='834' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>exhaust-puff</text>
+<text x='1424' y='851' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1610' y='620' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1620.0,685.3) scale(0.8163) translate(14.0,40.0)"><!-- A warm beam ahead of the lamp: the pivot (0,0) sits on the lens, the beam reaches out along +x. Additive. -->
+  <g id="headlight-glow">
+    <!-- A widening cone rather than a round fog. -->
+    <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
+    <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1624.4285714285713,718.0 L1638.4285714285713,718.0 M1631.4285714285713,711.0 L1631.4285714285713,725.0'/><circle cx='1631.4285714285713' cy='718.0' r='3.5' fill='none'/></g>
+<text x='1614' y='834' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>headlight-glow</text>
+<text x='1614' y='851' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<rect x='1040' y='860' width='180' height='196' rx='8' fill='#1c2647' stroke='#2e3a64'/>
+<g transform="translate(1050.0,953.2) scale(1.1940) translate(130.0,4.0)"><!-- A thin tapered streak trailing back (-x) from the pivot. -->
+  <g id="speed-streak">
+    <path d="M0,0 L-6,-2 L-126,-0.4 L-126,0.4 L-6,2 Z" fill="url(#ss-fade)"/>
+  </g></g>
+<g stroke='#5ce1e6' stroke-width='1.5'><path d='M1198.2238805970148,958.0 L1212.2238805970148,958.0 M1205.2238805970148,951.0 L1205.2238805970148,965.0'/><circle cx='1205.2238805970148' cy='958.0' r='3.5' fill='none'/></g>
+<text x='1044' y='1074' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#e8ecf4' text-anchor='start' font-weight='600' opacity='1'>speed-streak</text>
+<text x='1044' y='1091' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>sprite</text>
+<text x='1040' y='1150' font-family='Segoe UI, Helvetica, Arial, sans-serif' font-size='14' fill='#9aa6c4' text-anchor='start' font-weight='normal' opacity='1'>Cyan cross: the pivot the part turns or bends about.</text>
+</svg>

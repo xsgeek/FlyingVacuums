@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="118 132 52 346" data-part="cord-coil-1950s">
+  <g id="cord-coil-1950s" fill="none" stroke-linecap="round">
+    <!-- Three long loops hung between the upper and lower hooks, as the cord is stored. -->
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#5c4120" stroke-width="6"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#8a6633" stroke-width="4"/>
+    <path d="M142,142 C164,220 162,436 150,458 C142,472 128,466 130,442 C132,410 140,396 142,380" stroke="#d1ac64" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#5c4120" stroke-width="6"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#7b5a2b" stroke-width="4"/>
+    <path d="M141,143 C156,240 155,420 144,448 C137,462 126,454 128,432 C130,412 138,396 141,382" stroke="#c8a25a" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#5c4120" stroke-width="6"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#946e38" stroke-width="4"/>
+    <path d="M140,144 C150,250 150,400 142,424 C138,436 132,430 134,414 C136,400 139,392 140,384" stroke="#dcb873" stroke-width="1.5" stroke-dasharray="3 5"/>
+  </g>
+</svg>

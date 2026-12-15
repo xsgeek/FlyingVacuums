@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 488 244 116" data-part="hood-1950s">
+  <defs>
+    <linearGradient id="h50-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f5f7"/>
+      <stop offset="0.35" stop-color="#c3cad0"/>
+      <stop offset="0.75" stop-color="#858e96"/>
+      <stop offset="1" stop-color="#5a6269"/>
+    </linearGradient>
+    <linearGradient id="h50-nozzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe4e8"/>
+      <stop offset="0.5" stop-color="#a7b0b8"/>
+      <stop offset="1" stop-color="#626a71"/>
+    </linearGradient>
+    <radialGradient id="h50-lens" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.6" stop-color="#f6cf6a"/>
+      <stop offset="1" stop-color="#b98522"/>
+    </radialGradient>
+    <radialGradient id="h50-badge" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#b4513a"/>
+      <stop offset="1" stop-color="#5e1d12"/>
+    </radialGradient>
+  </defs>
+  <g id="hood-1950s" stroke-linejoin="round">
+    <!-- Nozzle: the low head that runs forward of the motor. -->
+    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+          fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Nozzle top ridge and the seam along its side. -->
+    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <!-- Rubber bumper on the front edge. -->
+    <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
+          stroke-linecap="round" fill="none"/>
+    <!-- Motor housing: a cast dome over the rear of the head. -->
+    <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
+          fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
+    <!-- Cooling ribs on the dome. -->
+    <path d="M60,550 C70,533 88,524 108,522" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M64,562 C76,544 94,535 114,533" stroke="#6c757d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M60,548 C70,531 88,522 108,520" stroke="#f6f8fa" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- Lower skirt and the floor edge. -->
+    <path d="M42,586 L176,586" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M44,599 L258,599" stroke="#1e2226" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Neck socket where the handle swivels. -->
+    <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
+    <!-- A plain round medallion (no lettering). -->
+    <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    <!-- Small headlamp at the top front of the nozzle. -->
+    <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
+    <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -190 160 200" data-part="wing-fabric">
+  <defs>
+    <pattern id="wf-plaid" patternUnits="userSpaceOnUse" width="36" height="36" patternTransform="rotate(-20)">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="wf-shade" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <!-- Root along the x axis (pivot at 0,0); leading edge at +x; tip up and back. Cloth stretched over three seams,
+       with a scalloped trailing edge, as if the bag split open into wings. -->
+  <g id="wing-fabric" stroke-linejoin="round">
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-plaid)"/>
+    <path d="M58,0 C56,-64 18,-138 -58,-178 Q-72,-142 -46,-122 Q-62,-92 -34,-72 Q-46,-40 -20,-26 Q-24,-8 -12,0 Z"
+          fill="url(#wf-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Leading-edge hem and stitched seams out to each scallop. -->
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#5a0d14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M56,-2 C54,-64 16,-136 -56,-175" stroke="#e6b57c" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <path d="M12,-4 C4,-50 -18,-92 -46,-122" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M2,-4 C-8,-30 -20,-52 -34,-72" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    <path d="M-6,-3 C-10,-12 -14,-20 -20,-26" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+  </g>
+</svg>

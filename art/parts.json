@@ -1,0 +1,25 @@
+{
+  "frame": "Body parts share the upright frame (floor y = 600, nozzle faces +x). Add-on parts have their pivot at (0, 0).",
+  "parts": [
+    { "id": "bag-1950s",       "file": "parts/bag-1950s.svg",       "kind": "bend-strip", "era": "1950s", "pivot": [96, 176],  "note": "Plaid cloth bag. Bends about its top board; billows in jet glide." },
+    { "id": "handle-1950s",    "file": "parts/handle-1950s.svg",    "kind": "sprite",     "era": "1950s", "pivot": [120, 502], "note": "Chrome tube, cast neck, curved bakelite grip, two cord hooks." },
+    { "id": "hood-1950s",      "file": "parts/hood-1950s.svg",      "kind": "sprite",     "era": "1950s", "pivot": [150, 560], "note": "Cast-aluminium motor hood and nozzle, small headlamp. The body's main pivot." },
+    { "id": "cord-coil-1950s", "file": "parts/cord-coil-1950s.svg", "kind": "sprite",     "era": "1950s", "pivot": [140, 142], "note": "Cord looped on the hooks; shown when parked. In flight the cord is a curve." },
+    { "id": "bag-1930s",       "file": "parts/bag-1930s.svg",       "kind": "bend-strip", "era": "1930s", "pivot": [72, 172],  "note": "Navy pinstripe canvas bag with leather collar and cuff." },
+    { "id": "handle-1930s",    "file": "parts/handle-1930s.svg",    "kind": "sprite",     "era": "1930s", "pivot": [120, 502], "note": "Chrome tube, straight walnut grip with a knob, brass hooks." },
+    { "id": "hood-1930s",      "file": "parts/hood-1930s.svg",      "kind": "sprite",     "era": "1930s", "pivot": [150, 560], "note": "Streamline teardrop hood with speed lines and a round headlamp." },
+    { "id": "wheel",           "file": "parts/wheel.svg",           "kind": "sprite",     "era": "both",  "pivot": [64, 582],  "note": "Rear wheel; spins about its hub." },
+    { "id": "wing-fabric",     "file": "parts/wing-fabric.svg",     "kind": "bend-strip", "era": "both",  "pivot": [0, 0],     "note": "Bag-wings: plaid fabric wing with a scalloped trailing edge." },
+    { "id": "wing-chrome",     "file": "parts/wing-chrome.svg",     "kind": "bend-strip", "era": "both",  "pivot": [0, 0],     "note": "Chrome wings: riveted aluminium, streamline grooves. Bolted to the handle, mid-body." },
+    { "id": "exhaust-puff",    "file": "parts/exhaust-puff.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Jet glide: a soft puff from the bag. Scaled and faded along the trail." },
+    { "id": "headlight-glow",  "file": "parts/headlight-glow.svg",  "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Warm beam ahead of the headlamp; additive." },
+    { "id": "speed-streak",    "file": "parts/speed-streak.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Thin tapered streak behind fast flyers." }
+  ],
+  "cord": { "kind": "curve", "colour": "#7b5a2b", "highlight": "#c8a25a", "width": 5, "note": "In flight the cord trails from the upper hook as a curve with a twisted highlight." },
+  "layers": {
+    "1950s": ["bag-1950s", "handle-1950s", "hood-1950s", "wheel", "cord-coil-1950s"],
+    "1930s": ["bag-1930s", "handle-1930s", "hood-1930s", "wheel"]
+  },
+  "lamps": { "1950s": [246, 566], "1930s": [258, 567] },
+  "hooks": { "1950s": [[142, 142], [142, 378]], "1930s": [[142, 142], [142, 378]] }
+}

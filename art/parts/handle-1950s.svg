@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="96 10 76 500" data-part="handle-1950s">
+  <defs>
+    <linearGradient id="hd50-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6f777e"/>
+      <stop offset="0.3" stop-color="#f6f8f9"/>
+      <stop offset="0.55" stop-color="#b3bbc2"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+    <linearGradient id="hd50-cast" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6b737a"/>
+      <stop offset="0.35" stop-color="#cfd5da"/>
+      <stop offset="1" stop-color="#5e666d"/>
+    </linearGradient>
+  </defs>
+  <g id="handle-1950s" stroke-linejoin="round">
+    <!-- Cast neck that swivels in the hood socket. -->
+    <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Chrome tube. -->
+    <rect x="114" y="112" width="12" height="290" fill="url(#hd50-chrome)" stroke="#3b4248" stroke-width="1.2"/>
+    <!-- Collar under the grip. -->
+    <rect x="110.5" y="98" width="19" height="24" rx="3" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
+    <!-- Bakelite grip: rises, then curves forward like a cane top. -->
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#3a1a0b" stroke-width="20"
+          stroke-linecap="round" fill="none"/>
+    <path d="M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22" stroke="#7b3a1b" stroke-width="16"
+          stroke-linecap="round" fill="none"/>
+    <path d="M116,100 C116,80 117,62 123,49 C128,39 137,31 149,26" stroke="#c4773f" stroke-width="3.5"
+          stroke-linecap="round" fill="none" opacity="0.85"/>
+    <!-- Cord hooks on the front of the tube. -->
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,134 L137,134 C142,134 143,137 143,141 L143,148" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
