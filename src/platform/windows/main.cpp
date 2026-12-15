@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include "command_line.h"
+#include "install.h"
 #include "core/version.h"
 #include "log.h"
 #include "saver_app.h"
@@ -13,5 +14,7 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR command_line,
     fv::win::log_open(command.log_path);
 
     if (command.mode == fv::win::SaverMode::Configure) return fv::win::run_settings(command);
+    if (command.mode == fv::win::SaverMode::Install) return fv::win::run_install(command);
+    if (command.mode == fv::win::SaverMode::Uninstall) return fv::win::run_uninstall(command);
     return fv::win::run_saver(command);
 }

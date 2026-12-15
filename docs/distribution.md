@@ -1,0 +1,42 @@
+# Distribution
+
+Before Light Flying Vacuums installs for one user, with no admin rights. There is no all-users install, and there
+won't be: it avoids every elevation and permission problem. Anyone who needs one can fork the repository.
+
+## One install, many wrappers
+
+The program installs itself, so every way of shipping it does the same thing:
+
+| Command | What it does |
+|---|---|
+| `FlyingVacuums.scr /install` | Copies itself to `%LOCALAPPDATA%\Programs\FlyingVacuums`, adds the Start menu entry "Before Light Flying Vacuums settings" (opens `/c`) and the entry in Settings > Apps. |
+| `... /install /set-default` | Also makes it the screen saver. |
+| `... /uninstall` | Asks first, with "Also remove my settings". Chooses no screen saver if it was this one, and removes the files, the Start menu entry and the Apps entry. |
+| `/quiet` | No questions or messages, for installers and winget. A quiet uninstall keeps the settings. |
+
+Exit codes: 0 done, 1 cancelled, 3 failed.
+
+Notes:
+
+- The folder has no spaces in its name, because Windows starts the screen saver from a path stored in the registry.
+- A per-user screen saver is listed in Windows' Screen Saver Settings only while it is the chosen one. The Start menu
+  entry can always choose it again.
+- A running program can't delete itself, so uninstall moves the program to `%TEMP%`
+  (`FlyingVacuums-uninstalled.scr`, at most one), where Windows' clean-up removes it.
+- The installed copy has the "downloaded from the internet" mark removed, so starting its settings doesn't ask for
+  permission every time.
+
+## Channels
+
+| Channel | Status | How |
+|---|---|---|
+| Scripts | now | `install\Install.ps1` and `install\Uninstall.ps1` find the right build and call `/install` or `/uninstall`. |
+| GitHub release | now | `tools\Make-Release.ps1` builds, tests and makes a zip for ARM64 and for x64, each with the scripts. They are attached to a release by hand. |
+| Setup program | later | A per-user Inno Setup wrapper (`PrivilegesRequired=lowest`) that runs `/install /quiet` and registers `/uninstall /quiet`. |
+| winget | later | A manifest pointing at that setup program on GitHub releases, with `Scope: user` and silent switches. To check first: `winget list` did not show the entry made by `/install`, though Windows' own program list does. A winget manifest's `AppsAndFeaturesEntries` may be what ties them together. |
+| Microsoft Store | later, needs a test first | Two ways: an MSIX package, or the signed setup program, which the Store also accepts for Win32 apps. MSIX installs to a read-only, virtualized folder, and it is not known yet whether Windows will run a screen saver from there. Try a test submission early. |
+
+Also needed later:
+
+- Code signing, so SmartScreen and the Store trust the downloads.
+- Release builds in CI on GitHub's ARM64 and x64 runners.

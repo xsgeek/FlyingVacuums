@@ -60,6 +60,10 @@ void read_options(const wchar_t* p, SaverCommand& command) {
             const size_t equals = pair.find(L'=');
             if (equals != std::wstring::npos && equals > 0)
                 command.options.emplace_back(pair.substr(0, equals), pair.substr(equals + 1));
+        } else if (is_switch(word, L"quiet")) {
+            command.quiet = true;
+        } else if (is_switch(word, L"set-default")) {
+            command.set_default = true;
         } else if (is_switch(word, L"theme")) {
             std::wstring theme = read_word(p);
             for (auto& c : theme) c = static_cast<wchar_t>(std::towlower(c));
@@ -93,6 +97,11 @@ SaverCommand parse_command_line(const wchar_t* command_line) {
         if (!seconds.empty() && seconds[0] != L'/' && seconds[0] != L'-') command.snapshot_seconds = to_float(seconds);
         else p = before;
         if (command.snapshot_path.empty()) command.mode = SaverMode::Configure;
+        read_options(p, command);
+        return command;
+    }
+    if (is_switch(first, L"install") || is_switch(first, L"uninstall")) {
+        command.mode = is_switch(first, L"install") ? SaverMode::Install : SaverMode::Uninstall;
         read_options(p, command);
         return command;
     }

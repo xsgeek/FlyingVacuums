@@ -98,6 +98,7 @@
     <ClCompile Include="header_view.cpp" />
     <ClCompile Include="windows_saver.cpp" />
     <ClCompile Include="settings_window.cpp" />
+    <ClCompile Include="install.cpp" />
     <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\styles\registry.cpp" />
     <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
@@ -144,6 +145,7 @@
     <ClInclude Include="header_view.h" />
     <ClInclude Include="windows_saver.h" />
     <ClInclude Include="settings_window.h" />
+    <ClInclude Include="install.h" />
     <ClInclude Include="..\..\styles\art\rig.h" />
     <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
     <ClInclude Include="..\..\styles\registry.h" />

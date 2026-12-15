@@ -14,6 +14,8 @@ enum class SaverMode {
     Preview,    // "/p <hwnd>" or "/p:<hwnd>": draw inside the Settings preview window
     Windowed,   // "/w": a normal window, for development
     Snapshot,   // "/snapshot <file.png> [seconds]": draw one frame off screen and save it
+    Install,    // "/install [/set-default] [/quiet]": install for this user
+    Uninstall,  // "/uninstall [/quiet]"
 };
 
 struct SaverCommand {
@@ -26,10 +28,12 @@ struct SaverCommand {
     std::wstring log_path;           // "/log <file>": also write the timing log to this file (rest of the line)
     std::wstring snapshot_path;      // for Snapshot
     float snapshot_seconds = 3;      // how much flight to simulate before the snapshot
+    bool quiet = false;              // "/quiet": install or uninstall with no questions or messages
+    bool set_default = false;        // "/set-default": after installing, make it the screen saver
     std::wstring theme;              // "/theme light" or "/theme dark": the settings window's look (testing); empty follows Windows
 };
 
-// Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", and after the
+// Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", "/install", "/uninstall", and after the
 // mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5", "/theme dark" and "/log <file>". Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
