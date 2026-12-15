@@ -1,73 +1,183 @@
-# Before Light Flying Vacuums
+<p align="center">
+  <img src="art/icon/icon.svg" width="128" alt="">
+</p>
 
-A Windows screen saver with a squadron of antique upright vacuum cleaners in the style of 1930 to the early 1960s
-(cloth bags, cast-aluminium hoods, headlights, cords streaming behind) flying across the night sky.
+<h1 align="center">Before Light Flying Vacuums</h1>
 
-It is a small home project with two aims:
+<p align="center">
+  A Windows screen saver: a squadron of 1950s upright vacuum cleaners, chrome heads and red tartan bags, flying
+  across the night sky on satin-metal wings and twin jets.<br>
+  Light on the machine, original art, and soon something your AI assistant can drive.
+</p>
 
-- **Light on the machine.** It draws its art as vectors, turns them into GPU textures once and lets the GPU do the
-  animating, so the processor stays nearly idle and memory use stays small. When the computer is busy with
-  background work, such as a long AI job, a benchmark or a build, it drops to a low mode, or goes black, so
-  that work keeps the GPU to itself.
-- **AI-controllable.** A small companion app gives it an [MCP](https://modelcontextprotocol.io) server on
-  `127.0.0.1`. An AI assistant on the same machine can read its status, start or stop it, turn it black, choose a
-  module, and propose new modules that you approve on screen.
+![A fleet of flying vacuum cleaners over a starry sky](docs/images/module-vacuums.png)
 
-> **Status:** the screen saver, its three modules, the settings window and the installer work. The activity modes and
-> the MCP host are next; see [docs/design.md](docs/design.md).
+## Why
+
+It's a small home project with two aims:
+
+- **Light on the machine.** The art is drawn as vectors, turned into one GPU texture at start-up, and the GPU does
+  all the animating. A frame costs the processor about a quarter of a millisecond, at 30 frames a second.
+- **AI-controllable.** A small companion app will give it an [MCP](https://modelcontextprotocol.io) server on your
+  own machine, so an AI assistant can check it, start it, blank it, choose a scene, and propose new scenes that you
+  approve on screen. See the [roadmap](#roadmap).
+
+It is free to use, copy, change and share, with no attribution needed ([MIT-0](LICENSE)). Fork it, add your own
+scenes, port it. See [Make it yours](#make-it-yours).
+
+## What it does now
+
+- **Three modules**, each with options:
+
+  | Module | Options |
+  |---|---|
+  | **Before Light Flying Vacuums**: the fleet, with beating wings, waving cords, jet flames and smoke, flying over three layers of stars | Flight (Wings, Jets or Mix), number of vacuums, speed |
+  | **Star Field**: stars stream out from the centre and grow a little as they near the edge | Speed, density |
+  | **Star Field Warp**: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
+
+- **Every monitor**, at its own size and scale.
+- **A settings window** with a live preview, a full-screen preview, and Windows' own screen-saver settings in one
+  place. It follows Windows' light or dark mode.
+- **Windows' small preview** in Screen Saver Settings works too.
+- **Recovers by itself** if the graphics driver resets or updates while it runs.
+- **Installs for you only**, with no admin rights, and uninstalls cleanly from Settings > Apps.
+- **Native ARM64 and x64** builds.
+
+## Screenshots
+
+The settings window, in light and dark:
+
+| Light | Dark |
+|---|---|
+| ![The settings window in light mode](docs/images/settings-light.png) | ![The settings window in dark mode](docs/images/settings-dark.png) |
+
+The other two modules:
+
+| Star Field | Star Field Warp |
+|---|---|
+| ![Star Field: stars streaming out from the centre](docs/images/module-starfield.png) | ![Star Field Warp: blue to red streaks](docs/images/module-starfield-warp.png) |
 
 ## Install
 
-For you only, with no admin rights. From a release zip (or a repository build), in PowerShell:
+You need Windows 10 (version 1903 or later) or Windows 11, on an ARM64 or x64 PC with a Direct3D 11 graphics card.
+
+1. Get the zip for your PC (`arm64` or `x64`) from the [Releases](https://github.com/xsgeek/FlyingVacuums/releases)
+   page, or [build it yourself](#build-it-yourself).
+2. Unzip it, open PowerShell in that folder, and run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\Install.ps1 -SetDefault
+   ```
+
+   `-SetDefault` also makes it your screen saver. Leave it out to choose it later.
+
+It installs to `%LOCALAPPDATA%\Programs\FlyingVacuums` and adds **Before Light Flying Vacuums settings** to the
+Start menu. Open that to pick the module, set its options, and choose the wait time.
+
+The `.scr` can also install itself: `FlyingVacuums.scr /install [/set-default] [/quiet]`.
+
+### Uninstall
+
+Use **Settings > Apps > Installed apps > Before Light Flying Vacuums > Uninstall**, or run `Uninstall.ps1`. It asks
+whether to remove your settings too, and if it was your screen saver, Windows goes back to none.
+
+More detail, and the plans for a setup program, winget and the Microsoft Store, are in
+[docs/distribution.md](docs/distribution.md).
+
+## Roadmap
+
+| | Milestone | Status |
+|---|---|---|
+| F0–F3 | The art, the Direct3D 11 renderer, the `.scr`, and the vacuums | Done |
+| | Star Field and Star Field Warp | Done |
+| F8 | The settings window, the icon, install and uninstall | Done |
+| F4 | **Activity modes**: stay out of the way of heavy work | Next |
+| F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Planned |
+| F6 | **Scenes**: new modules an AI can write, which you approve on screen | Planned |
+| F7 | **Measuring**: processor, memory and GPU use in each mode | Planned |
+
+### F4: activity modes
+
+Leave the GPU to a long AI job, a build or a benchmark. The saver checks a few simple rules every 10 seconds: a file
+exists, a JSON field has a value, a timestamp is still in the future, or a scheduled task is running. While one
+matches, and for 10 minutes after, it drops to:
+
+- **Low**: a few vacuums, about 2 frames a second, on the main monitor only.
+- **Black**: the screen stays saved but shows nothing, and the GPU is released. Any key or mouse move still ends it.
+
+### F5: the MCP host
+
+A small .NET tray app, `FlyingVacuums.Host`, serves [MCP](https://modelcontextprotocol.io) on `127.0.0.1` only,
+with a token, and also through stdio. Its tools:
+
+| Tool | Does |
+|---|---|
+| `get_status` | Is it running, which module and options, which mode and why, fps and processor time. |
+| `start_saver` | Starts it, optionally with a module and options, for this run only or from now on. |
+| `stop_saver` | Ends it, like a mouse move. |
+| `black_screen` | Keeps the screen saved but black, until a given time. |
+| `list_modules` | The modules and their options. |
+| `snapshot` | A picture of the current frame. |
+| `get_module_format`, `submit_module`, `preview_module` | Make a new scene (F6). |
+
+There are no file or system tools, and nothing listens beyond your own machine.
+
+### F6: scenes an AI can make
+
+A new module from an AI is **data, not code**: a JSON scene with SVG pictures, played by a built-in scene player, so
+nothing an AI writes ever runs as code. Every number has a range and every list a limit. A scene goes through four
+steps before you see it in the list:
+
+1. Its format is checked.
+2. A separate process test-runs it off screen.
+3. It plays on your screen with **Approve** and **Reject**.
+4. Only you can approve it. No tool can.
+
+The full design is in [docs/design.md](docs/design.md).
+
+## Make it yours
+
+Fork it and change anything. Some starting points:
+
+- **Add a module.** A module is portable C++20 in `src/styles`, with no Windows code. It describes its pictures and
+  options once, then sends a list of parts each frame; it never draws. Copy `src/styles/starfield`, add it to
+  `src/styles/registry.cpp`, and it appears in the settings window, options and all. `CoreTests` checks it against a
+  recorded frame.
+- **Change the art.** Everything is original SVG in `art/`. `art/tools/views3d.py` builds the isometric vacuum;
+  `art/README.md` explains the parts.
+- **Port it.** `src/core` and `src/styles` have no OS headers, threads or file I/O. Another platform needs only a
+  renderer and a shell in `src/platform/<platform>`.
+
+Pull requests are welcome. If you share art, please keep it original: no real brands, logos or trademarks.
+
+## Build it yourself
+
+You need Visual Studio 2026 with the C++ desktop workload (MSVC v145, ARM64 and x64 tools) and the .NET 10 SDK.
+Open `FlyingVacuums.slnx`, or from a Developer PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -SetDefault
+msbuild FlyingVacuums.slnx -restore /p:Configuration=Release /p:Platform=ARM64
+msbuild FlyingVacuums.slnx -restore /p:Configuration=Release /p:Platform=x64
 ```
 
-`-SetDefault` also makes it your screen saver. Its settings are in the Start menu as **Before Light Flying Vacuums
-settings**. To remove it, use Settings > Apps, or `Uninstall.ps1`. See [docs/distribution.md](docs/distribution.md).
+On an ARM64 PC, use the native ARM64 MSBuild (`MSBuild\Current\Bin\arm64\MSBuild.exe`) for speed. Then
+`install\Install.ps1` installs your build, and `tools\Make-Release.ps1` builds, tests and zips both.
 
-## Flight styles
-
-A chrome-headed upright with a red tartan bag, seen in isometric and flying down to the lower right. A small cord and
-plug waves behind it.
-
-- **Wings**: feathered bird wings in satin metal, beating.
-- **Jets**: two jet pods on the back corners of the nozzle head, with flames and smoke. Jets fly faster.
-- **Mix**: both.
-
-## Other modules
-
-- **Star Field**: stars stream out from the centre at a steady rate, each growing up to a third wider as it nears the
-  edge. Speed and density can be set.
-- **Star Field Warp**: the stars stretch into streaks along their travel, blue near the centre, then white, then red
-  at the edges. Speed and density can be set.
-
-## Layout
+Handy switches while developing: `/w` (in a window), `/module <id>`, `/set key=value`,
+`/snapshot <file.png> [seconds]`, and `/c /theme dark`. The full list is in
+[docs/design.md](docs/design.md#running-it-while-developing).
 
 | Folder | What |
 |---|---|
-| `src/core` | Portable C++20: vector paths, parts, frames and the Saver Style Module interface. No OS headers. |
-| `src/styles` | Saver Style Modules (portable C++20). The vacuums come first. |
-| `src/platform/windows` | The `.scr` program: Win32 shell, Direct3D 11 renderer, activity detector. |
-| `src/Host` | The companion app (.NET 10): tray icon and MCP server. |
-| `tests` | Tests. |
+| `src/core` | Portable C++20: parts, frames, the module interface, JSON and settings. No OS headers. |
+| `src/styles` | The modules (portable C++20). |
+| `src/platform/windows` | The `.scr`: Win32 shell, Direct3D 11 renderer, settings window, install. |
+| `src/Host` | The companion app (.NET 10), for F5. |
+| `tests` | Tests and approved snapshots. |
 | `art` | Original vector art (SVG), and the app icon. |
 | `install` | The install and uninstall scripts. |
-| `tools` | `Make-Release.ps1`: builds, tests and zips a release. |
-| `docs` | Design notes. |
-
-## Building
-
-You need Visual Studio 2026 with the C++ desktop workload (MSVC v145, ARM64 and x64 tools) and the .NET 10 SDK.
-Open `FlyingVacuums.slnx` in Visual Studio, or build from a Developer PowerShell:
-
-```powershell
-msbuild FlyingVacuums.slnx /p:Configuration=Release /p:Platform=ARM64
-msbuild FlyingVacuums.slnx /p:Configuration=Release /p:Platform=x64
-```
-
-On an ARM64 PC, use the native ARM64 MSBuild (`MSBuild\Current\Bin\arm64\MSBuild.exe`) for speed.
+| `tools` | `Make-Release.ps1`. |
+| `docs` | The design, distribution notes and screenshots. |
 
 ## Licence
 
