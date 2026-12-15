@@ -10,10 +10,10 @@
 #include <vector>
 
 #include "log.h"
+#include "player.h"
 #include "renderer.h"
-#include "core/settings_model.h"
 #include "settings.h"
-#include "styles/registry.h"
+#include "text.h"
 
 namespace fv::win {
 namespace {
@@ -21,57 +21,32 @@ namespace {
 constexpr wchar_t window_class[] = L"FlyingVacuumsSaver";
 constexpr LONG mouse_slack = 8; // pixels the mouse may drift before the saver ends
 
-struct Output {
-    HWND window = nullptr;
-    Renderer::Target target;
-    void* style = nullptr;
-    std::vector<fv_instance> items;
-    fv_frame frame{};
-    bool resized = false;
-};
-
 struct App {
     SaverMode mode = SaverMode::Fullscreen;
     const fv_style_api* api = nullptr;
-    std::vector<std::pair<std::string, std::string>> options; // from /set, given to every output's style
+    Options options; // saved, then from /set; given to every output's style
     Renderer renderer;
-    std::vector<std::unique_ptr<Output>> outputs;
+    std::vector<std::unique_ptr<Player>> outputs;
     POINT first_mouse{};
     bool quitting = false;
 };
 
 App* g_app = nullptr;
 
-std::string utf8(const std::wstring& text) {
-    std::string out;
-    const int n = WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
-    if (n > 0) {
-        out.resize(static_cast<size_t>(n));
-        WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
-    }
-    return out;
-}
-
 // After the GPU resets or its driver changes, everything made with the old device is gone: make it all again for
 // the same windows. The styles keep their state, so the flight carries on where it was.
 bool recover(App& app, float scale) {
-    for (auto& o : app.outputs) app.renderer.release(o->target);
+    for (auto& o : app.outputs) o->detach(app.renderer);
     app.renderer.reset();
     if (!app.renderer.create() || !app.renderer.bake(*app.api->describe(), scale)) return false;
-    for (auto& o : app.outputs) {
-        RECT r;
-        GetClientRect(o->window, &r);
-        if (!app.renderer.attach(o->target, o->window, static_cast<UINT>(std::max(1L, r.right)),
-                                 static_cast<UINT>(std::max(1L, r.bottom))))
-            return false;
-        o->resized = true;
-    }
+    for (auto& o : app.outputs)
+        if (!o->reattach(app.renderer)) return false;
     return true;
 }
 
-Output* output_for(HWND window) {
+Player* output_for(HWND window) {
     for (auto& o : g_app->outputs)
-        if (o->window == window) return o.get();
+        if (o->window() == window) return o.get();
     return nullptr;
 }
 
@@ -117,7 +92,7 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lp
         break;
     case WM_SIZE:
         if (g_app)
-            if (Output* o = output_for(window)) o->resized = true;
+            if (Player* o = output_for(window)) o->resized();
         return 0;
     case WM_ERASEBKGND:
         return 1;
@@ -140,39 +115,21 @@ BOOL CALLBACK add_monitor(HMONITOR, HDC, LPRECT rect, LPARAM list) {
 }
 
 bool add_output(App& app, HWND window, UINT width, UINT height, uint32_t seed) {
-    auto o = std::make_unique<Output>();
-    o->window = window;
-    const fv_style_info* info = app.api->describe();
-    o->items.resize(info->max_instances);
-    o->frame = {o->items.data(), 0, info->max_instances, static_cast<float>(width), static_cast<float>(height)};
-    o->style = app.api->create(seed);
-    if (!o->style) return false;
-    app.api->resize(o->style, static_cast<float>(width), static_cast<float>(height));
-    for (const auto& [key, value] : app.options)
-        if (!app.api->apply(o->style, key.c_str(), value.c_str()))
-            log_line(L"%hs does not take %hs=%hs", info->id, key.c_str(), value.c_str());
-    if (window ? !app.renderer.attach(o->target, window, width, height)
-               : !app.renderer.create_offscreen(o->target, width, height))
-        return false;
-    app.outputs.push_back(std::move(o));
-    return true;
-}
-
-void render(App& app, Output& o) {
-    o.frame.count = 0;
-    app.api->emit(o.style, &o.frame);
-    app.renderer.wait(o.target);
-    app.renderer.draw(o.target, o.frame);
+    auto o = std::make_unique<Player>();
+    const bool ok = o->start(app.renderer, app.api, app.options, window, width, height, seed);
+    app.outputs.push_back(std::move(o)); // kept even if it failed, so it is cleaned up with the rest
+    return ok;
 }
 
 int snapshot(App& app, const SaverCommand& command) {
     if (!add_output(app, nullptr, 1600, 900, 1950)) return 3;
-    Output& o = *app.outputs.front();
+    Player& o = *app.outputs.front();
+    // The same steps as before the Player: every step but the last only moves time on.
     const int steps = std::max(1, static_cast<int>(command.snapshot_seconds * 30));
-    for (int i = 0; i < steps; ++i) app.api->update(o.style, 1.0f / 30);
-    render(app, o);
-    const bool saved = app.renderer.save_png(o.target, command.snapshot_path.c_str());
-    log_line(L"snapshot %ls: %u instances, %s", command.snapshot_path.c_str(), o.frame.count, saved ? L"saved" : L"failed");
+    for (int i = 0; i < steps - 1; ++i) o.advance(1.0f / 30);
+    o.step(app.renderer, 1.0f / 30);
+    const bool saved = o.save_png(app.renderer, command.snapshot_path.c_str());
+    log_line(L"snapshot %ls: %u instances, %s", command.snapshot_path.c_str(), o.instances(), saved ? L"saved" : L"failed");
     return saved ? 0 : 4;
 }
 
@@ -187,19 +144,13 @@ int run_saver(const SaverCommand& command) {
     // The saved module and options (none for snapshots, which must not depend on this machine), then any /module
     // and /set given for development.
     const json::Value saved = command.mode == SaverMode::Snapshot ? json::Value::object() : load_settings();
-    std::vector<std::string> ids;
-    std::size_t module_count = 0;
-    const fv_style_api* const* modules = fv::styles::all(module_count);
-    for (std::size_t i = 0; i < module_count; ++i) ids.push_back(modules[i]->describe()->id);
-    const std::string id = command.module.empty()
-                               ? settings::module_id(saved, ids, fv::styles::default_style()->describe()->id)
-                               : utf8(command.module);
-    app.api = fv::styles::find(id.c_str());
-    if (!app.api) {
-        log_line(L"there is no module called %hs", id.c_str());
+    ModuleChoice choice = choose_module(saved, utf8(command.module));
+    if (!choice.api) {
+        log_line(L"there is no module called %ls", command.module.c_str());
         return 1;
     }
-    app.options = settings::options_for(saved, *app.api->describe());
+    app.api = choice.api;
+    app.options = std::move(choice.options);
     for (const auto& [key, value] : command.options) app.options.emplace_back(utf8(key), utf8(value));
     const fv_style_info* info = app.api->describe();
     log_line(L"module %hs", info->id);
@@ -225,7 +176,7 @@ int run_saver(const SaverCommand& command) {
     }
     LONG tallest = 1;
     for (const RECT& r : places) tallest = std::max(tallest, r.bottom - r.top);
-    const float scale = std::clamp(info->bake_scale_per_height * static_cast<float>(tallest), 0.1f, 1.0f);
+    const float scale = bake_scale(*info, tallest);
     LARGE_INTEGER freq, t0, t1;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&t0);
@@ -278,7 +229,7 @@ int run_saver(const SaverCommand& command) {
     }
     if (command.mode == SaverMode::Fullscreen) {
         ShowCursor(FALSE);
-        if (!app.outputs.empty()) SetForegroundWindow(app.outputs.front()->window);
+        if (!app.outputs.empty()) SetForegroundWindow(app.outputs.front()->window());
     }
 
     // 30 frames a second from a high-resolution timer; the thread sleeps in between.
@@ -330,27 +281,14 @@ int run_saver(const SaverCommand& command) {
         const float dt = std::min(0.1f, static_cast<float>((now.QuadPart - last.QuadPart) / static_cast<double>(freq.QuadPart)));
         last = now;
         for (auto& o : app.outputs) {
-            if (o->resized) {
-                RECT r;
-                GetClientRect(o->window, &r);
-                const UINT w = static_cast<UINT>(std::max(1L, r.right)), h = static_cast<UINT>(std::max(1L, r.bottom));
-                if (w != o->target.width || h != o->target.height) {
-                    app.renderer.resize(o->target, w, h);
-                    app.api->resize(o->style, static_cast<float>(w), static_cast<float>(h));
-                    o->frame.width = static_cast<float>(w);
-                    o->frame.height = static_cast<float>(h);
-                }
-                o->resized = false;
-            }
-            app.api->update(o->style, dt);
-            render(app, *o);
-            instances += o->frame.count;
+            o->step(app.renderer, dt);
+            instances += o->instances();
         }
         LARGE_INTEGER done;
         QueryPerformanceCounter(&done);
         work_seconds += (done.QuadPart - now.QuadPart) / static_cast<double>(freq.QuadPart);
         bool lost = false;
-        for (auto& o : app.outputs) lost = lost || !app.renderer.present(o->target);
+        for (auto& o : app.outputs) lost = lost || !o->present(app.renderer);
         ++frames;
 
         const double elapsed = (done.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
@@ -381,9 +319,8 @@ int run_saver(const SaverCommand& command) {
     CancelWaitableTimer(timer);
     CloseHandle(timer);
     for (auto& o : app.outputs) {
-        app.api->destroy(o->style);
-        app.renderer.release(o->target);
-        if (o->window && IsWindow(o->window)) DestroyWindow(o->window);
+        o->stop(app.renderer);
+        if (o->window() && IsWindow(o->window())) DestroyWindow(o->window());
     }
     if (command.mode == SaverMode::Fullscreen) ShowCursor(TRUE);
     g_app = nullptr;

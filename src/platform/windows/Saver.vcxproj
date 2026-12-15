@@ -92,6 +92,8 @@
     <ClCompile Include="..\..\core\json.cpp" />
     <ClCompile Include="..\..\core\settings_model.cpp" />
     <ClCompile Include="settings.cpp" />
+    <ClCompile Include="player.cpp" />
+    <ClCompile Include="text.cpp" />
     <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\styles\registry.cpp" />
     <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
@@ -128,6 +130,8 @@
     <ClInclude Include="..\..\core\json.h" />
     <ClInclude Include="..\..\core\settings_model.h" />
     <ClInclude Include="settings.h" />
+    <ClInclude Include="player.h" />
+    <ClInclude Include="text.h" />
     <ClInclude Include="..\..\styles\art\rig.h" />
     <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
     <ClInclude Include="..\..\styles\registry.h" />
