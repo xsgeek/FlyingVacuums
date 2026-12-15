@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -4 100 8" data-part="warp-streak">
+  <defs>
+    <linearGradient id="ws-fade" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.25" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- The trail of a star in warp: brightest at the star (the pivot), fading back along -x. The engine stretches its
+       length and colours it; a star dot covers the front end. -->
+  <g id="warp-streak">
+    <path d="M0,-3 L-100,-0.6 L-100,0.6 L0,3 Z" fill="url(#ws-fade)"/>
+  </g>
+</svg>

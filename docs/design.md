@@ -126,7 +126,7 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
     as random ranges, how they enter and move (drift, fall, orbit, wander, along a path), and how they animate
     (spin, pulse, bend, fade, twinkle, flap);
   - every number has a range and every list a limit, so a scene can't be slow or run away.
-- **Star field** is the first scene, shipped with the saver as the worked example.
+- The worked example in the format guide is a scene version of Star Field (the built-in Star Field modules are C++).
 - **Getting from a draft to a choice:**
   1. `submit_module` checks the scene against the schema and the limits.
   2. A separate test process plays it off screen for a few simulated minutes, watching for errors, counts that grow,
@@ -143,13 +143,16 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | Switch | Does |
 |---|---|
 | `/w` | Runs in a normal 1280x720 window. Esc closes it. |
+| `/module <id>` | Runs that module: `vacuums` (the default), `starfield` or `starfield-warp`. |
+| `/set <key>=<value>` | Sets a module option, such as `/set speed=2`; give it as often as needed. |
 | `/snapshot <file.png> [seconds]` | Flies for that many seconds (3 by default) off screen, then saves a 1600x900 PNG. |
 | `/exit-after <seconds>` | Stops by itself. |
 | `/lose-device <seconds>` | Acts as if the GPU reset at that time, to test recovery. |
 | `/log <file>` | Also writes the timing log (fps, processor time per frame) to a file. It always goes to the debugger output. |
 
-`CoreTests.exe` checks the portable code and compares a recorded frame with `tests/snapshots/vacuums.approved.svg`.
-When the art or the style changes on purpose, check `vacuums.received.svg` and rename it to the approved file.
+`CoreTests.exe` checks the portable code and compares a recorded frame of each module with
+`tests/snapshots/<module>.approved.svg`. When a module changes on purpose, check `<module>.received.svg` and rename it
+to the approved file.
 
 ## Milestones
 
@@ -162,6 +165,6 @@ When the art or the style changes on purpose, check `vacuums.received.svg` and r
 | F3 | The vacuums module: beating metal wings, the waving cord, twin jets with smoke, two styles plus Mix, parallax |
 | F4 | Activity rules, and the low and black modes |
 | F5 | Host: tray app, pipe, MCP over HTTP and stdio; status, start and stop, black screen, module choice, snapshot |
-| F6 | Scenes: the scene player, Star field, the format for AI agents, submit, test run, preview and approval |
+| F6 | Scenes: the scene player, a Star Field scene as the example, the format for AI agents, submit, test run, preview and approval |
 | F7 | Measure processor, memory and GPU in each mode |
 | F8 | Settings dialog, install and uninstall |

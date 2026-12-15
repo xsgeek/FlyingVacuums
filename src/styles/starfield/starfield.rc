@@ -1,0 +1,2 @@
+// The Star Field art that the vacuums do not already embed (STAR comes from ../art/sprites.rc).
+WARP_STREAK RCDATA "../../../art/parts/warp-streak.svg"

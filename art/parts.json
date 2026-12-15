@@ -21,7 +21,8 @@
     { "id": "speed-streak",    "file": "parts/speed-streak.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Thin tapered streak behind fast flyers." },
     { "id": "cord",            "file": "parts/cord.svg",            "kind": "curve",      "era": "both",  "pivot": [0, 0],     "note": "A length of round black cord, stretched along the waving cord curve." },
     { "id": "cord-plug",       "file": "parts/cord-plug.svg",       "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "The plug at the end of the cord, turned along the cord's last direction." },
-    { "id": "star",            "file": "parts/star.svg",            "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "A soft point of light; three depths of stars give parallax." }
+    { "id": "star",            "file": "parts/star.svg",            "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "A soft point of light; three depths of stars give parallax." },
+    { "id": "warp-streak",     "file": "parts/warp-streak.svg",     "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Star Field Warp: a star's trail, stretched along its travel and coloured by distance." }
   ],
   "cord": { "kind": "curve", "colour": "#7b5a2b", "highlight": "#c8a25a", "width": 5, "note": "In flight the cord trails from the upper hook as a curve with a twisted highlight." },
   "layers": {

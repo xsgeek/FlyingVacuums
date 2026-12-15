@@ -24,6 +24,13 @@ plug waves behind it.
 - **Jets**: two jet pods on the back corners of the nozzle head, with flames and smoke. Jets fly faster.
 - **Mix**: both.
 
+## Other modules
+
+- **Star Field**: stars stream out from the centre at a steady rate, each growing up to a third wider as it nears the
+  edge. Speed and density can be set.
+- **Star Field Warp**: the stars stretch into streaks along their travel, blue near the centre, then white, then red
+  at the edges. Speed and density can be set.
+
 ## Layout
 
 | Folder | What |
