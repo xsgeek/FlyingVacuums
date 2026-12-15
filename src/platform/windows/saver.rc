@@ -8,6 +8,9 @@ BEGIN
     1 "Before Light Flying Vacuums"
 END
 
+// The art, as SVG, baked into the texture atlas at start-up.
+#include "../../styles/art/sprites.rc"
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,1,0,0
  PRODUCTVERSION 0,1,0,0

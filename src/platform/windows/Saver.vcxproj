@@ -51,13 +51,18 @@
       <TreatWarningAsError>true</TreatWarningAsError>
       <SDLCheck>true</SDLCheck>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)src;$(IntDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
-      <AdditionalDependencies>user32.lib;gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>user32.lib;gdi32.lib;d3d11.lib;dxgi.lib;d2d1.lib;windowscodecs.lib;shlwapi.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <FxCompile>
+      <ShaderModel>4.0</ShaderModel>
+      <ObjectFileOutput>$(IntDir)%(Filename).cso</ObjectFileOutput>
+      <HeaderFileOutput>$(IntDir)%(Filename).h</HeaderFileOutput>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
@@ -80,13 +85,43 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="command_line.cpp" />
+    <ClCompile Include="log.cpp" />
+    <ClCompile Include="renderer.cpp" />
+    <ClCompile Include="saver_app.cpp" />
+    <ClCompile Include="..\..\core\svg_recorder.cpp" />
+    <ClCompile Include="..\..\styles\test_flight\test_flight.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="shaders\sprite_vs.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <EntryPointName>vs_main</EntryPointName>
+      <VariableName>g_vs_main</VariableName>
+    </FxCompile>
+    <FxCompile Include="shaders\sprite_ps.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <EntryPointName>ps_main</EntryPointName>
+      <VariableName>g_ps_main</VariableName>
+    </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="shaders\sprite.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="saver.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="command_line.h" />
+    <ClInclude Include="log.h" />
+    <ClInclude Include="renderer.h" />
+    <ClInclude Include="saver_app.h" />
     <ClInclude Include="..\..\core\version.h" />
+    <ClInclude Include="..\..\core\frame.h" />
+    <ClInclude Include="..\..\core\parts.h" />
+    <ClInclude Include="..\..\core\style.h" />
+    <ClInclude Include="..\..\core\affine.h" />
+    <ClInclude Include="..\..\core\svg_recorder.h" />
+    <ClInclude Include="..\..\styles\art\rig.h" />
+    <ClInclude Include="..\..\styles\test_flight\test_flight.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
