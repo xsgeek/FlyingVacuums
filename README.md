@@ -13,7 +13,19 @@ It is a small home project with two aims:
   `127.0.0.1`. An AI assistant on the same machine can read its status, start or stop it, turn it black, choose a
   module, and propose new modules that you approve on screen.
 
-> **Status:** just started. Nothing runs yet; see [docs/design.md](docs/design.md) for the plan.
+> **Status:** the screen saver, its three modules, the settings window and the installer work. The activity modes and
+> the MCP host are next; see [docs/design.md](docs/design.md).
+
+## Install
+
+For you only, with no admin rights. From a release zip (or a repository build), in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -SetDefault
+```
+
+`-SetDefault` also makes it your screen saver. Its settings are in the Start menu as **Before Light Flying Vacuums
+settings**. To remove it, use Settings > Apps, or `Uninstall.ps1`. See [docs/distribution.md](docs/distribution.md).
 
 ## Flight styles
 
@@ -40,7 +52,9 @@ plug waves behind it.
 | `src/platform/windows` | The `.scr` program: Win32 shell, Direct3D 11 renderer, activity detector. |
 | `src/Host` | The companion app (.NET 10): tray icon and MCP server. |
 | `tests` | Tests. |
-| `art` | Original vector art (SVG). |
+| `art` | Original vector art (SVG), and the app icon. |
+| `install` | The install and uninstall scripts. |
+| `tools` | `Make-Release.ps1`: builds, tests and zips a release. |
 | `docs` | Design notes. |
 
 ## Building

@@ -9,7 +9,8 @@ solution, namespaces, the pipe) use `FlyingVacuums`.
 
 - `/s` runs full screen on every monitor.
 - `/p <hwnd>` draws the small preview in Settings.
-- `/c` opens the settings dialog.
+- `/c` opens the settings window (below).
+- `/install` and `/uninstall` install it for the signed-in user; see [distribution.md](distribution.md).
 
 It exits on any input, and it works on its own. While it runs, it connects to the host over the named pipe
 `\\.\pipe\FlyingVacuums` to report its status and take commands. If the host isn't running, it carries on alone.
@@ -22,7 +23,40 @@ Builds: ARM64 and x64, with a static CRT. It draws with Direct3D 11.
 
 Builds: `win-arm64` and `win-x64`.
 
-Both programs share their settings through `%LOCALAPPDATA%\FlyingVacuums\settings.json`.
+Both programs share their settings through `%LOCALAPPDATA%\FlyingVacuums\settings.json`:
+
+```json
+{ "version": 1, "module": "vacuums",
+  "modules": { "vacuums": { "style": "mix", "count": 11, "speed": 1 }, "starfield": { "density": 2 } } }
+```
+
+- A missing value means the module's default. A value that is the wrong kind or out of range is ignored the same way.
+- A program that writes the file keeps every key it doesn't know, so each program can add its own.
+- `/s` and `/p` play the saved module with its saved options.
+
+## The settings window
+
+`/c` opens a native Win32 window. Windows' Screen Saver Settings opens it with its Settings button, and so does the
+Start menu entry "Before Light Flying Vacuums settings".
+
+- **Module and options.** The module list, its description, and its options, made from the module's option list:
+  a drop-down for a choice and a slider for a number. Reset to defaults.
+- **Live preview.** The chosen module plays in the window, in-process, and follows every change. **Preview full
+  screen** runs `/s` with the choices on screen, saved or not; the live preview rests until it ends.
+- **Windows screen saver.** "Use Before Light Flying Vacuums as my screen saver", the wait in minutes, and "On
+  resume, show the sign-in screen". These are Windows' own settings for the user (`SystemParametersInfo` and
+  `HKCU\Control Panel\Desktop`). A value set by a group policy is shown but can't be changed.
+- **OK and Apply** save `settings.json` (only when it changed) and the Windows settings. Cancel and Esc change
+  nothing.
+
+Look:
+
+- Windows 11 with a few retro touches. The header is drawn with Direct2D: a night sky with 1950s starbursts and an
+  atom, the icon, the name in chrome, and a tartan edge.
+- It follows Windows' light or dark mode, and switches when Windows does. The title bar uses the documented DWM
+  attributes, with Mica. The standard controls use the dark themes Windows' own programs use (`DarkMode_Explorer`,
+  `DarkMode_CFD`); if a Windows version lacks them, they stay light. Sliders and check boxes are drawn by the window.
+- `/theme light` or `/theme dark` forces one, for testing.
 
 ## Graphics: vector art, GPU animation
 
@@ -68,7 +102,9 @@ for reviewing the art.
   - `curve`: a strip along control points, for cords and exhaust trails.
 - **`frame.h`**: the per-frame list of instances.
 - **`style.h`**: a C-ABI-friendly table of functions, so a style could later be loaded from a DLL or `.so`:
-  - `describe`: name, version, and the settings schema as JSON;
+  - `describe`: id, name, description, the sprites, and the **options**: for each, a key, a label, and either a
+    list of choices or a number range with a step, plus the default. The settings window, `settings.json` and the
+    MCP `list_modules` all come from this list;
   - `create(settings, seed)`: returns the part catalogue;
   - `resize(w, h, dpi)`, `set_quality(full | low)`;
   - `update(dt)`, `emit(frame)`, `apply(json command)`, `destroy`.
@@ -149,6 +185,10 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | `/exit-after <seconds>` | Stops by itself. |
 | `/lose-device <seconds>` | Acts as if the GPU reset at that time, to test recovery. |
 | `/log <file>` | Also writes the timing log (fps, processor time per frame) to a file. It always goes to the debugger output. |
+| `/theme light\|dark` | With `/c`: the settings window in that look, whatever Windows uses. |
+
+`/module` and `/set` override the saved settings. `/snapshot` ignores the saved settings, so a snapshot is the same
+on every machine.
 
 `CoreTests.exe` checks the portable code and compares a recorded frame of each module with
 `tests/snapshots/<module>.approved.svg`. When a module changes on purpose, check `<module>.received.svg` and rename it
@@ -167,4 +207,4 @@ to the approved file.
 | F5 | Host: tray app, pipe, MCP over HTTP and stdio; status, start and stop, black screen, module choice, snapshot |
 | F6 | Scenes: the scene player, a Star Field scene as the example, the format for AI agents, submit, test run, preview and approval |
 | F7 | Measure processor, memory and GPU in each mode |
-| F8 | Settings dialog, install and uninstall |
+| F8 | Settings window, app icon, install and uninstall (built) |
