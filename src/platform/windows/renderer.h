@@ -26,6 +26,8 @@ public:
     };
 
     bool create();
+    // Lets go of the device and everything made with it (release every target first), ready to create() again.
+    void reset();
     // Draws every sprite the style describes into the atlas, at `scale` pixels per sprite unit.
     bool bake(const fv_style_info& info, float scale);
     bool attach(Target& target, HWND window, UINT width, UINT height);
@@ -38,6 +40,7 @@ public:
     bool present(Target& target); // false when the device was lost
     bool save_png(Target& target, const wchar_t* path);
 
+    bool ready() const { return atlas_ != nullptr; }
     float atlas_scale() const { return scale_; }
     UINT atlas_width() const { return atlas_width_; }
     UINT atlas_height() const { return atlas_height_; }
@@ -53,6 +56,7 @@ private:
         float local[4];
         float uv[4];
         float tint[4];
+        float shape[8];
     };
 
     bool ensure_instance_buffer(UINT count);

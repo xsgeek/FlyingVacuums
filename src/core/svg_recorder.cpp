@@ -41,6 +41,15 @@ std::string record_svg(const fv_frame& frame, const fv_style_info& info) {
         }
         out += '"';
         if (n.flags & FV_ADDITIVE) out += " additive=\"1\"";
+        if (n.flags & (FV_BEND | FV_CURVE)) {
+            const bool curve = (n.flags & FV_CURVE) != 0;
+            out += curve ? " curve=\"" : ((n.flags & FV_BEND_ALONG_X) ? " bend-x=\"" : " bend=\"");
+            for (int k = 0; k < (curve ? 8 : 4); ++k) {
+                if (k) out += ',';
+                add_number(out, n.shape[k]);
+            }
+            out += '"';
+        }
         out += "/>\n";
     }
     out += "</svg>\n";

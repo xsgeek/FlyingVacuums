@@ -14,7 +14,8 @@
 namespace fv::win {
 namespace {
 
-constexpr UINT atlas_padding = 4; // keeps neighbours apart in the smaller mip levels
+constexpr UINT atlas_padding = 4;   // keeps neighbours apart in the smaller mip levels
+constexpr UINT strip_vertices = 18; // 8 rows, as in sprite.hlsl
 constexpr FLOAT sky[4] = {0.031f, 0.047f, 0.11f, 1.0f};
 
 bool load_resource(const char* name, const void*& data, DWORD& size) {
@@ -58,6 +59,8 @@ bool Renderer::create() {
         {"LOCAL", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 32, D3D11_INPUT_PER_INSTANCE_DATA, 1},
         {"UV", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 48, D3D11_INPUT_PER_INSTANCE_DATA, 1},
         {"TINT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 64, D3D11_INPUT_PER_INSTANCE_DATA, 1},
+        {"SHAPE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 80, D3D11_INPUT_PER_INSTANCE_DATA, 1},
+        {"SHAPE", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 96, D3D11_INPUT_PER_INSTANCE_DATA, 1},
     };
     if (FAILED(device_->CreateInputLayout(elements, ARRAYSIZE(elements), g_vs_main, sizeof g_vs_main, &layout_)))
         return false;
@@ -89,6 +92,14 @@ bool Renderer::create() {
     rd.CullMode = D3D11_CULL_NONE; // mirrored matrices are fine
     rd.DepthClipEnable = TRUE;
     return SUCCEEDED(device_->CreateRasterizerState(&rd, &raster_));
+}
+
+void Renderer::reset() {
+    if (context_) {
+        context_->ClearState();
+        context_->Flush();
+    }
+    *this = Renderer{};
 }
 
 bool Renderer::bake(const fv_style_info& info, float scale) {
@@ -311,12 +322,13 @@ void Renderer::draw(Target& target, const fv_frame& frame) {
         g.m_ef[0] = n.m.e;
         g.m_ef[1] = n.m.f;
         g.m_ef[2] = (n.flags & FV_ADDITIVE) ? 1.0f : 0.0f;
-        g.m_ef[3] = 0;
+        g.m_ef[3] = (n.flags & FV_CURVE) ? 3.0f : (n.flags & FV_BEND) ? ((n.flags & FV_BEND_ALONG_X) ? 2.0f : 1.0f) : 0.0f;
         for (int k = 0; k < 4; ++k) {
             g.local[k] = slot.local[k];
             g.uv[k] = slot.uv[k];
             g.tint[k] = n.tint[k];
         }
+        for (int k = 0; k < 8; ++k) g.shape[k] = n.shape[k];
     }
     context_->Unmap(instances_.Get(), 0);
 
@@ -335,7 +347,7 @@ void Renderer::draw(Target& target, const fv_frame& frame) {
     context_->PSSetSamplers(0, 1, &sampler);
     context_->OMSetBlendState(blend_.Get(), nullptr, 0xffffffff);
     context_->RSSetState(raster_.Get());
-    context_->DrawInstanced(4, written, 0, 0);
+    context_->DrawInstanced(strip_vertices, written, 0, 0);
 }
 
 bool Renderer::present(Target& target) {
