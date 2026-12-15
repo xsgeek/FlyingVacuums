@@ -52,6 +52,9 @@ void command_line_tests() {
     check(snap.mode == SaverMode::Snapshot && snap.snapshot_path == L"out.png" && snap.snapshot_seconds == 2.5f,
           "/snapshot path seconds");
     check(parse_command_line(L"/s /lose-device 5").lose_device_after_seconds == 5, "/lose-device seconds");
+    check(parse_command_line(L"/c:42 /theme Dark").theme == L"dark" && parse_command_line(L"/c:42 /theme Dark").parent == 42,
+          "/c with /theme dark");
+    check(parse_command_line(L"/c /theme blue").theme.empty(), "/theme ignores anything but light and dark");
     const auto m = parse_command_line(L"/w /module starfield-warp /set speed=2 /set density=0.5");
     check(m.module == L"starfield-warp" && m.options.size() == 2 && m.options[1].first == L"density" &&
               m.options[1].second == L"0.5",

@@ -31,6 +31,8 @@ public:
     bool start(Renderer& renderer, const fv_style_api* api, const Options& options, HWND window, UINT width, UINT height,
                uint32_t seed);
     void stop(Renderer& renderer);
+    // Another module (or a fresh start) in the same place, keeping the swap chain. Bake the new module's art first.
+    bool restart(const fv_style_api* api, const Options& options, uint32_t seed);
     bool apply(const std::string& key, const std::string& value);
 
     // Follows the window's size, moves time on and draws one frame (not yet presented).

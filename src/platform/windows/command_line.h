@@ -26,10 +26,11 @@ struct SaverCommand {
     std::wstring log_path;           // "/log <file>": also write the timing log to this file (rest of the line)
     std::wstring snapshot_path;      // for Snapshot
     float snapshot_seconds = 3;      // how much flight to simulate before the snapshot
+    std::wstring theme;              // "/theme light" or "/theme dark": the settings window's look (testing); empty follows Windows
 };
 
 // Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", and after the
-// mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5" and "/log <file>". Anything unknown means Configure.
+// mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5", "/theme dark" and "/log <file>". Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
 } // namespace fv::win

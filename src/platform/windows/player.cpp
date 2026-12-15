@@ -38,6 +38,21 @@ bool Player::start(Renderer& renderer, const fv_style_api* api, const Options& o
     return window ? renderer.attach(target_, window, width, height) : renderer.create_offscreen(target_, width, height);
 }
 
+bool Player::restart(const fv_style_api* api, const Options& options, uint32_t seed) {
+    if (style_) api_->destroy(style_);
+    api_ = api;
+    const fv_style_info* info = api->describe();
+    items_.assign(info->max_instances, fv_instance{});
+    frame_.items = items_.data();
+    frame_.capacity = info->max_instances;
+    frame_.count = 0;
+    style_ = api->create(seed);
+    if (!style_) return false;
+    api->resize(style_, frame_.width, frame_.height);
+    for (const auto& [key, value] : options) apply(key, value);
+    return true;
+}
+
 void Player::stop(Renderer& renderer) {
     if (style_) api_->destroy(style_);
     style_ = nullptr;

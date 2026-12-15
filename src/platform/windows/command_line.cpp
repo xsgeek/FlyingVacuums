@@ -60,6 +60,10 @@ void read_options(const wchar_t* p, SaverCommand& command) {
             const size_t equals = pair.find(L'=');
             if (equals != std::wstring::npos && equals > 0)
                 command.options.emplace_back(pair.substr(0, equals), pair.substr(equals + 1));
+        } else if (is_switch(word, L"theme")) {
+            std::wstring theme = read_word(p);
+            for (auto& c : theme) c = static_cast<wchar_t>(std::towlower(c));
+            if (theme == L"light" || theme == L"dark") command.theme = theme;
         } else if (is_switch(word, L"lose-device")) {
             command.lose_device_after_seconds = to_float(read_word(p));
         } else if (is_switch(word, L"log")) {
