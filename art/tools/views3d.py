@@ -2,6 +2,8 @@
 
     python art/tools/views3d.py
 
+Matthew chose the isometric view (2026-12-15); the three-quarter camera stays here for reference.
+
 Each part's side drawing becomes a slab with a thickness: the drawing goes on the near face, and the edge band between
 the near and far outlines is shaded by how it faces the light. Tubes are drawn as round strokes along their centre
 line, the wheels as discs, and the wings as flat sheets turned out from the body. Two cameras look at the same
@@ -10,7 +12,7 @@ layout:
 - isometric: parallel projection with fixed 30-degree axes;
 - three-quarter: mild perspective from the front left, close to a photo.
 
-Writes art/sheets/view-compare.svg. Standard library only.
+Writes art/sheets/isometric.svg. Standard library only.
 """
 
 import math
@@ -216,6 +218,56 @@ def slab(pose, outline, z_near, z_far, colour, art=""):
     return "".join(q[1] for q in quads) + face
 
 
+def pillow(pose, outline, depth, cx, colour, art="", pattern=None, front_width=0.86, rings=7):
+    """A soft, rounded extrusion, like a stuffed cloth bag: rings of the outline, narrowed in x about cx toward the
+    front and back, joined by shaded bands. The art goes on the front ring, narrowed to match.
+
+    depth is the half-thickness at the fullest ring (z = 0). pattern, if given, fills the bands under the shading.
+    """
+    ring = []
+    for i in range(rings):
+        t = -math.pi / 2 + math.pi * i / (rings - 1)  # back (-90 degrees) to front (+90 degrees)
+        sx = front_width + (1 - front_width) * math.cos(t)
+        ring.append((sx, depth * math.sin(t)))
+    pts = [[((x - cx) * sx + cx, 600 - y, z) for x, y in outline] for sx, z in ring]
+    centre = (cx, 600 - sum(y for _, y in outline) / len(outline), 0.0)
+    quads = []
+    n_out = len(outline)
+    for r in range(rings - 1):
+        a, b = pts[r], pts[r + 1]
+        for i in range(n_out):
+            j = (i + 1) % n_out
+            c4 = [a[i], a[j], b[j], b[i]]
+            n = cross(sub(c4[1], c4[0]), sub(c4[3], c4[0]))
+            if dot(n, n) < 1e-9:
+                continue
+            mid = mul(add(add(c4[0], c4[1]), add(c4[2], c4[3])), 0.25)
+            n = norm(n)
+            if dot(n, sub(mid, centre)) < 0:
+                n = mul(n, -1)
+            n = pose.direction(n)
+            w = pose.world(mid)
+            if dot(n, pose.camera.to_camera(w)) <= 0:
+                continue
+            scr = [pose.screen(c) for c in c4]
+            d = "M" + " L".join(f"{q[0]:.1f},{q[1]:.1f}" for q in scr) + " Z"
+            f = 0.42 + 0.58 * max(0.0, dot(n, LIGHT))
+            if pattern:
+                body = (f"<path d='{d}' fill='{pattern}' stroke='{shade(colour, f)}' stroke-width='0.6'/>"
+                        f"<path d='{d}' fill='#000' opacity='{(1 - f) * 0.85:.2f}'/>")
+            else:
+                c = shade(colour, f)
+                body = f"<path d='{d}' fill='{c}' stroke='{c}' stroke-width='0.8'/>"
+            quads.append((pose.screen_world(w)[1], body))
+    quads.sort(key=lambda q: q[0])
+    sx, z = ring[-1]
+    xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+    at = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+    face = (f"<g transform='{pose.art_face(z, at)} translate({cx},0) scale({sx:.3f},1) translate({-cx},0)'>{art}</g>"
+            if art else "")
+    return "".join(q[1] for q in quads) + face
+
+
 def tube(pose, d, z, width, base, edge, light):
     """A round tube along a path at depth z: outline, body and a highlight toward the light."""
     pts = flatten(d, 12)
@@ -332,18 +384,19 @@ def vacuum_1950s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=F
     """
     nozzle_art, housing_art = group("hood-1950s", "hood-1950s-nozzle"), group("hood-1950s", "hood-1950s-housing")
     cloth_art, board_art = group("bag-1950s", "bag-1950s-cloth"), group("bag-1950s", "bag-1950s-board")
-    bag_half = 54 if puffed else 46
+    bag_half = 84 if puffed else 72  # the bag is nearly as deep as it is wide
     out = []
     if not flying:
         out.append(shadow(pose))
     if wings:
-        out.append(wing(pose, (70, 280, -bag_half), -1, 30 + flap, 1.1, far=True))
+        out.append(wing(pose, (70, 280, -bag_half + 6), -1, 30 + flap, 1.1, far=True))
     if jets:
         out.append(jet_flame(pose, -1, flame))
         out.append(jet_pod(pose, -1))
     out.append(wheel(pose, -60, -72))
-    out.append(slab(pose, flatten(first_path(cloth_art.split("<!-- The cloth bag")[1])), bag_half, -bag_half, "#7a1820", cloth_art))
-    out.append(slab(pose, flatten(first_path(board_art)), 50, -50, "#6a2c14", board_art))
+    out.append(pillow(pose, flatten(first_path(cloth_art.split("<!-- The cloth bag")[1])), bag_half, 72, "#7a1820",
+                      cloth_art, pattern="url(#b50-plaid)"))
+    out.append(slab(pose, flatten(first_path(board_art)), bag_half - 4, -(bag_half - 4), "#6a2c14", board_art))
     out.append(handle_1950s(pose))
     if not flying:
         out.append(f"<g transform='{pose.art_face(10, (145, 300))}'>{group('cord-coil-1950s')}</g>")
@@ -357,7 +410,7 @@ def vacuum_1950s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=F
     if flying:
         out.append(beam(pose, 1.2))
     if wings:
-        out.append(wing(pose, (70, 280, bag_half), 1, 18 + flap, 1.2, far=False))
+        out.append(wing(pose, (70, 280, bag_half - 6), 1, 18 + flap, 1.2, far=False))
     return "".join(out)
 
 
@@ -375,8 +428,8 @@ def jet_trail(pose, phase=0.0):
 
 # ---------------------------------------------------------------------------------------------------------------
 
-def view_compare():
-    s = Sheet(1800, 1880)
+def isometric_sheet():
+    s = Sheet(1800, 1240)
     for pid in ("hood-1950s", "bag-1950s", "handle-1950s", "wheel", "cord-coil-1950s", "wing-fabric", "exhaust-puff",
                 "headlight-glow", "speed-streak", "jet-flame"):
         s.defs[pid] = Part(pid).defs
@@ -387,19 +440,17 @@ def view_compare():
         "<stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient>"
         "<filter id='vc-far'><feComponentTransfer><feFuncR type='linear' slope='0.55'/><feFuncG type='linear' slope='0.55'/>"
         "<feFuncB type='linear' slope='0.6'/></feComponentTransfer></filter>")
-    s.add("<rect width='1800' height='1880' fill='url(#vc-sky)'/>")
+    s.add("<rect width='1800' height='1240' fill='url(#vc-sky)'/>")
     rng = random.Random(1950)
-    s.add("".join(f"<circle cx='{rng.uniform(0, 1800):.0f}' cy='{rng.uniform(0, 1880):.0f}' r='{rng.choice([0.7, 1, 1.4])}' "
+    s.add("".join(f"<circle cx='{rng.uniform(0, 1800):.0f}' cy='{rng.uniform(0, 1240):.0f}' r='{rng.choice([0.7, 1, 1.4])}' "
                   f"fill='#fff' opacity='{rng.uniform(0.25, 0.8):.2f}'/>" for _ in range(360)))
-    s.add(text(48, 64, f"{TITLE}: view comparison", 32, weight="600"))
-    s.add(text(48, 96, "The same 3D layout of the 1950s machine through two cameras. Both fly down to the lower right. "
-               "Pick one; the other parts follow.", 16, "#9aa6c4"))
+    s.add(text(48, 64, f"{TITLE}: isometric view", 32, weight="600"))
+    s.add(text(48, 96, "The 1950s machine in true isometric (parallel projection, fixed 30-degree axes), flying down to "
+               "the lower right. The bag is a deep, rounded cloth body.", 16, "#9aa6c4"))
 
     rows = [
-        ("A. True isometric", "Parallel projection, fixed 30-degree axes, no perspective: every vacuum is the same "
-         "drawing wherever it is on screen.", ISOMETRIC, 140),
-        ("B. Three-quarter", "Mild perspective from the front left, like your photo: more natural, but tied to one "
-         "camera angle.", THREE_QUARTER, 790),
+        ("Flight styles", "Every vacuum is the same drawing wherever it is on screen; depth comes from size and "
+         "shading.", ISOMETRIC, 140),
     ]
     for title, note, cam, top in rows:
         s.add(f"<line x1='40' y1='{top - 14}' x2='1760' y2='{top - 14}' stroke='#2e3a64'/>")
@@ -419,9 +470,9 @@ def view_compare():
         s.add(cord(jet, (143, 452, 6), 0))
         s.add(text(1330, top + 600, "Jet glide, twin jets", 18, weight="600"))
 
-    top = 1440
+    top = 790
     s.add(f"<line x1='40' y1='{top - 14}' x2='1760' y2='{top - 14}' stroke='#2e3a64'/>")
-    s.add(text(48, top + 22, "Animation (shown in A; B moves the same way)", 26, weight="600"))
+    s.add(text(48, top + 22, "Animation", 26, weight="600"))
     s.add(text(48, top + 48, "Frames left to right, looping. Wings beat about their root; the two jet flames flicker by "
                "stretching and the smoke slides back. All of it is done on the GPU from the same parts.", 15, "#9aa6c4"))
     k = 0.36
@@ -435,8 +486,8 @@ def view_compare():
         s.add(jet_trail(pose, phase))
         s.add(vacuum_1950s(pose, flying=True, puffed=True, jets=True, flame=flame))
         s.add(text(950 + i * 200, top + 400, f"Jets, frame {i + 1}", 14, "#c9d2ea"))
-    s.write("view-compare.svg")
+    s.write("isometric.svg")
 
 
 if __name__ == "__main__":
-    view_compare()
+    isometric_sheet()
