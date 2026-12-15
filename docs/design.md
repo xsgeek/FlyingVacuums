@@ -66,7 +66,7 @@ for reviewing the art.
   - `sprite`: rigid;
   - `bend-strip`: a mesh bent by a phase, for wings and bag;
   - `curve`: a strip along control points, for cords and exhaust trails.
-- **`frame.h`**: the per-frame list of instances, and an optional banner request.
+- **`frame.h`**: the per-frame list of instances.
 - **`style.h`**: a C-ABI-friendly table of functions, so a style could later be loaded from a DLL or `.so`:
   - `describe`: name, version, and the settings schema as JSON;
   - `create(settings, seed)`: returns the part catalogue;
@@ -88,27 +88,53 @@ The saver checks a set of **activity rules** every 10 seconds:
 - a scheduled task whose name matches is running.
 
 While any rule matches, and for 10 minutes after the last match clears, the saver drops to the mode you chose (low
-or nearly blank). If the rules can't be checked, it animates normally. The rules are kept in local settings; see
+or black). If the rules can't be checked, it animates normally. The rules are kept in local settings; see
 [activity-rules.sample.json](activity-rules.sample.json).
 
 | Mode | What it draws |
 |---|---|
 | Full | The whole fleet on every monitor, capped at 30 fps. |
 | Low | 3 vacuums at about 2 fps, on the primary monitor only. |
-| Nearly blank | The GPU device is released. A dim clock drawn with GDI moves once a minute so nothing burns in. |
+| Black | The screen stays saved but shows nothing: every monitor is plain black and the GPU device is released. A mouse move or key press still ends the saver. Black pixels can't burn in, so nothing moves. |
 
 ## MCP tools
 
 | Tool | Does |
 |---|---|
-| `get_status` | Whether the saver is running, its mode and why, the fleet settings, the activity rules that match, fps, processor and GPU time per frame. |
-| `set_mode` | `auto`, `full`, `low` or `blank`, until a given time or until the saver next stops. |
-| `set_fleet` | Style (`wings`, `jets`, `mix`), count, speed. |
-| `start_saver`, `stop_saver` | Starts the saver now, or ends it. |
-| `banner` | Flies a short line of text past. |
+| `get_status` | Whether the saver is running; if so, which module and options, the mode (full, low or black) and why (asked for over MCP, or which activity rule), how long it has run, fps and processor time per frame. |
+| `start_saver` | Starts the saver now, or brings the graphics back if it is black. Optional: `module` and its `options` (for Flying Vacuums: style `wings`, `jets` or `mix`, count, speed), and `remember`: `once` (the default: this run only) or `default` (also what Windows starts from now on). |
+| `stop_saver` | Ends the saver, as a mouse move would. |
+| `black_screen` | Keeps the screen saved with no graphics (the black mode), until a given time or until the saver stops. Starts the saver black if it is not running. |
+| `list_modules` | The modules: id, name, description, built in or added, their options, and which one is the default. Drafts waiting for approval are listed apart. |
+| `get_module_format` | How to make a new module: the scene format's JSON schema, the SVG features it accepts, the limits, and a complete example. Written for an AI agent to read. |
+| `submit_module` | Takes a new module (a scene, below), checks it and test-runs it. Returns the exact problems, or a draft id and a test picture. |
+| `preview_module` | Shows a draft on the screen for the user to watch and approve. Returns at once; `list_modules` shows the outcome. |
 | `snapshot` | Returns a PNG of the current frame. |
 
-The server listens on loopback only and needs the token. It has no file or system tools.
+The server listens on loopback only and needs the token. It has no file or system tools. No tool can approve a
+module: only the user can, on screen.
+
+## Added modules (scenes)
+
+Built-in modules are compiled C++. A module added over MCP is **data, not code**: a *scene*, played by a built-in
+scene player module, so nothing an AI writes ever runs as code inside the saver.
+
+- **A scene** is one JSON file plus its pictures:
+  - the pictures are SVG, limited to what Direct2D draws (no patterns, filters, text or external links) and to a size
+    budget; they are baked into the atlas like the vacuums;
+  - the JSON gives the sky (a colour or gradient) and groups of things: which picture, how many, sizes and depths
+    as random ranges, how they enter and move (drift, fall, orbit, wander, along a path), and how they animate
+    (spin, pulse, bend, fade, twinkle, flap);
+  - every number has a range and every list a limit, so a scene can't be slow or run away.
+- **Star field** is the first scene, shipped with the saver as the worked example.
+- **Getting from a draft to a choice:**
+  1. `submit_module` checks the scene against the schema and the limits.
+  2. A separate test process plays it off screen for a few simulated minutes, watching for errors, counts that grow,
+     and slow frames, and returns a picture.
+  3. `preview_module` plays it in a window on the user's screen with **Approve** and **Reject**. Drafts also wait in
+     the tray app's list, to be watched and approved later.
+  4. Only an approved scene is saved as a module and shows up in `list_modules` and the settings dialog.
+- Added modules live under `%LOCALAPPDATA%\FlyingVacuums\modules`.
 
 ## Running it while developing
 
@@ -134,7 +160,8 @@ When the art or the style changes on purpose, check `vacuums.received.svg` and r
 | F1 | Art: the isometric vacuum, body sprites and rig in `art/atlas/`, the flight styles and an animated preview |
 | F2 | Core interfaces, the SVG recorder, the Direct3D 11 renderer (atlas, instancing, pacing), the `.scr` shell drawing a test style |
 | F3 | The vacuums module: beating metal wings, the waving cord, twin jets with smoke, two styles plus Mix, parallax |
-| F4 | Activity rules, and the low and nearly blank modes |
-| F5 | Host: tray app, pipe, MCP over HTTP and stdio |
-| F6 | Measure processor, memory and GPU in each mode |
-| F7 | Settings dialog, install and uninstall |
+| F4 | Activity rules, and the low and black modes |
+| F5 | Host: tray app, pipe, MCP over HTTP and stdio; status, start and stop, black screen, module choice, snapshot |
+| F6 | Scenes: the scene player, Star field, the format for AI agents, submit, test run, preview and approval |
+| F7 | Measure processor, memory and GPU in each mode |
+| F8 | Settings dialog, install and uninstall |

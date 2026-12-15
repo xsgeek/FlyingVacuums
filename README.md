@@ -7,10 +7,11 @@ It is a small home project with two aims:
 
 - **Light on the machine.** It draws its art as vectors, turns them into GPU textures once and lets the GPU do the
   animating, so the processor stays nearly idle and memory use stays small. When the computer is busy with
-  background work, such as a long AI job, a benchmark or a build, it drops to a low mode, or goes nearly black, so
+  background work, such as a long AI job, a benchmark or a build, it drops to a low mode, or goes black, so
   that work keeps the GPU to itself.
 - **AI-controllable.** A small companion app gives it an [MCP](https://modelcontextprotocol.io) server on
-  `127.0.0.1`. An AI assistant on the same machine can read its status, change the fleet or put up a banner.
+  `127.0.0.1`. An AI assistant on the same machine can read its status, start or stop it, turn it black, choose a
+  module, and propose new modules that you approve on screen.
 
 > **Status:** just started. Nothing runs yet; see [docs/design.md](docs/design.md) for the plan.
 

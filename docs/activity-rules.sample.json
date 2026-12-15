@@ -1,6 +1,6 @@
 {
   "comment": "Sample activity rules. Copy to %LOCALAPPDATA%\\FlyingVacuums\\activity-rules.json and edit. Any rule that matches makes the saver go quiet.",
-  "quietMode": "blank",
+  "quietMode": "black",
   "holdMinutes": 10,
   "onError": "animate",
   "rules": [
