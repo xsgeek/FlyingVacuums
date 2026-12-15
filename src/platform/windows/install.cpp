@@ -21,12 +21,15 @@ using Microsoft::WRL::ComPtr;
 
 constexpr wchar_t product[] = L"Before Light Flying Vacuums";
 constexpr wchar_t program_name[] = L"FlyingVacuums.scr";
+// The same program under an .exe name, for the Start menu entry: Windows opens every .scr with '"%1" /S', which
+// drops a shortcut's own arguments, so a shortcut to the .scr always starts the saver instead of its settings.
+constexpr wchar_t settings_name[] = L"FlyingVacuums.exe";
 constexpr wchar_t shortcut_name[] = L"Before Light Flying Vacuums settings.lnk";
 constexpr wchar_t uninstall_key[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FlyingVacuums";
 constexpr wchar_t repo_url[] = L"https://github.com/xsgeek/FlyingVacuums";
 
 // Everything that is installed, from the folder the installing program is in. The host's files (F5) join this list.
-const wchar_t* const program_files[] = {program_name};
+const wchar_t* const program_files[] = {program_name, settings_name};
 
 std::wstring known_folder(REFKNOWNFOLDERID id) {
     PWSTR path = nullptr;
@@ -58,10 +61,10 @@ void say(const SaverCommand& command, const std::wstring& text, UINT icon) {
 }
 
 // Copies one file in. A running copy can't be overwritten, but it can be moved: it goes to %TEMP% first.
-bool copy_in(const std::wstring& from, const std::wstring& to) {
+bool copy_in(const std::wstring& from, const std::wstring& to, const wchar_t* name) {
     if (same_file_path(from, to)) return true;
     if (!CopyFileW(from.c_str(), to.c_str(), FALSE)) {
-        const std::wstring aside = temp_path(L"FlyingVacuums-replaced.scr");
+        const std::wstring aside = temp_path((std::wstring(L"FlyingVacuums-replaced-") + name).c_str());
         DeleteFileW(aside.c_str());
         if (!MoveFileExW(to.c_str(), aside.c_str(), MOVEFILE_REPLACE_EXISTING) || !CopyFileW(from.c_str(), to.c_str(), FALSE))
             return false;
@@ -156,8 +159,9 @@ int run_install(const SaverCommand& command) {
     for (const wchar_t* name : program_files) {
         if (result) break;
         // The program itself may have any name (a download, a build); everything else keeps its own.
-        const std::wstring from = name == program_name ? self : source + L"\\" + name;
-        if (!copy_in(from, folder + L"\\" + name)) {
+        const bool is_this_program = name == program_name || name == settings_name;
+        const std::wstring from = is_this_program ? self : source + L"\\" + name;
+        if (!copy_in(from, folder + L"\\" + name, name)) {
             say(command, std::wstring(L"Could not copy ") + name + L". Is the screen saver running?", MB_ICONERROR);
             result = 3;
         }
@@ -166,7 +170,7 @@ int run_install(const SaverCommand& command) {
         say(command, L"Could not add the entry in Settings > Apps.", MB_ICONERROR);
         result = 3;
     }
-    if (!result && !make_shortcut(program)) log_line(L"could not make the Start menu shortcut"); // not fatal
+    if (!result && !make_shortcut(folder + L"\\" + settings_name)) log_line(L"could not make the Start menu shortcut"); // not fatal
     if (!result && command.set_default) {
         WindowsSaver before = read_windows_saver(program), after = before;
         after.ours = true;

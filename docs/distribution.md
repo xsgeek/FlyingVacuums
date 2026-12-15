@@ -9,7 +9,7 @@ The program installs itself, so every way of shipping it does the same thing:
 
 | Command | What it does |
 |---|---|
-| `FlyingVacuums.scr /install` | Copies itself to `%LOCALAPPDATA%\Programs\FlyingVacuums`, adds the Start menu entry "Before Light Flying Vacuums settings" (opens `/c`) and the entry in Settings > Apps. |
+| `FlyingVacuums.scr /install` | Copies itself to `%LOCALAPPDATA%\Programs\FlyingVacuums`, adds the Start menu entry "Before Light Flying Vacuums settings" (opens `FlyingVacuums.exe /c`) and the entry in Settings > Apps. |
 | `... /install /set-default` | Also makes it the screen saver. |
 | `... /uninstall` | Asks first, with "Also remove my settings". Chooses no screen saver if it was this one, and removes the files, the Start menu entry and the Apps entry. |
 | `/quiet` | No questions or messages, for installers and winget. A quiet uninstall keeps the settings. |
@@ -19,8 +19,11 @@ Exit codes: 0 done, 1 cancelled, 3 failed.
 Notes:
 
 - The folder has no spaces in its name, because Windows starts the screen saver from a path stored in the registry.
-- A per-user screen saver is listed in Windows' Screen Saver Settings only while it is the chosen one. The Start menu
-  entry can always choose it again.
+- Windows' Screen Saver Settings lists only the screen savers in the Windows folders, so a per-user one never shows
+  in its list, even while it is the chosen one (the list then shows "(None)", and pressing OK there turns the screen
+  saver off). Use the Start menu entry instead: it has the same settings.
+- The Start menu entry runs a copy of the program named `FlyingVacuums.exe`. Windows opens every `.scr` file with
+  `/S`, which drops a shortcut's own arguments, so a shortcut to the `.scr` would always start the screen saver.
 - A running program can't delete itself, so uninstall moves the program to `%TEMP%`
   (`FlyingVacuums-uninstalled.scr`, at most one), where Windows' clean-up removes it.
 - The installed copy has the "downloaded from the internet" mark removed, so starting its settings doesn't ask for
