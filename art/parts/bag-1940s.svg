@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 230 136 290" data-part="bag-1940s">
+  <defs>
+    <pattern id="b40-plaid" patternUnits="userSpaceOnUse" width="36" height="36">
+      <rect width="36" height="36" fill="#a3222b"/>
+      <rect x="0" width="8" height="36" fill="#6c111a" opacity="0.8"/>
+      <rect y="0" width="36" height="8" fill="#6c111a" opacity="0.55"/>
+      <rect x="18" width="2" height="36" fill="#203a5c" opacity="0.9"/>
+      <rect y="18" width="36" height="2" fill="#203a5c" opacity="0.75"/>
+      <rect x="28" width="1" height="36" fill="#e6b57c" opacity="0.6"/>
+      <rect y="28" width="36" height="1" fill="#e6b57c" opacity="0.45"/>
+    </pattern>
+    <linearGradient id="b40-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.35"/>
+      <stop offset="0.4" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.3"/>
+    </linearGradient>
+    <pattern id="b40-band" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#9c9893"/>
+      <rect x="1" y="1" width="3" height="3" fill="#d8d4ce"/>
+      <rect x="4" y="4" width="3" height="3" fill="#d8d4ce"/>
+    </pattern>
+  </defs>
+  <g id="bag-1940s" stroke-linejoin="round">
+    <g id="bag-1940s-cloth">
+    <!-- Red tartan cloth bag, hung from a chrome bar, gathered into the throat at its foot. -->
+    <path d="M16,244 L120,244 C126,320 126,420 118,486 C114,506 100,514 86,514 L40,514 C26,514 18,504 16,488 C10,420 10,320 16,244 Z"
+          fill="url(#b40-plaid)"/>
+    <path d="M16,244 L120,244 C126,320 126,420 118,486 C114,506 100,514 86,514 L40,514 C26,514 18,504 16,488 C10,420 10,320 16,244 Z"
+          fill="url(#b40-shade)" stroke="#3d0a10" stroke-width="2"/>
+    <!-- Soft folds. -->
+    <path d="M44,262 C38,330 40,410 48,470" stroke="#4a070e" stroke-width="2.5" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <path d="M70,256 C74,320 74,380 70,440" stroke="#ff9d8c" stroke-width="1.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+    <!-- A stitched light band down the front and round the foot. -->
+    <path d="M100,250 C104,330 104,420 100,480 C96,500 80,506 60,506" stroke="url(#b40-band)" stroke-width="9" fill="none"/>
+    <path d="M95,250 C99,330 99,420 95,478 M105,250 C109,330 109,420 105,482" stroke="#d8d4ce" stroke-width="0.8"
+          stroke-dasharray="3 2" fill="none"/>
+    <!-- Hem under the top bar. -->
+    <path d="M18,252 L120,252" stroke="#8d8780" stroke-width="1" stroke-dasharray="3 2" fill="none"/>
+    </g>
+  </g>
+</svg>

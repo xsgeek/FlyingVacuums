@@ -5,6 +5,9 @@
     { "id": "handle-1950s",    "file": "parts/handle-1950s.svg",    "kind": "sprite",     "era": "1950s", "pivot": [120, 502], "note": "Chrome tube, cast neck, curved bakelite grip, two cord hooks." },
     { "id": "hood-1950s",      "file": "parts/hood-1950s.svg",      "kind": "sprite",     "era": "1950s", "pivot": [150, 560], "note": "Cast-aluminium motor hood and nozzle, small headlamp. The body's main pivot." },
     { "id": "cord-coil-1950s", "file": "parts/cord-coil-1950s.svg", "kind": "sprite",     "era": "1950s", "pivot": [140, 142], "note": "Cord looped on the hooks; shown when parked. In flight the cord is a curve." },
+    { "id": "bag-1940s",       "file": "parts/bag-1940s.svg",       "kind": "bend-strip", "era": "1940s", "pivot": [68, 244],  "note": "Red tartan cloth bag with a stitched light band, hung from a chrome bar. Deep and rounded." },
+    { "id": "handle-1940s",    "file": "parts/handle-1940s.svg",    "kind": "sprite",     "era": "1940s", "pivot": [120, 512], "note": "Chrome and black tube, bent back at the top, black rubber grip, bag bar and chain." },
+    { "id": "hood-1940s",      "file": "parts/hood-1940s.svg",      "kind": "sprite",     "era": "1940s", "pivot": [150, 560], "note": "Polished chrome motor housing; long, wide nozzle with rubber bumpers and a plain red medallion." },
     { "id": "bag-1930s",       "file": "parts/bag-1930s.svg",       "kind": "bend-strip", "era": "1930s", "pivot": [72, 172],  "note": "Navy pinstripe canvas bag with leather collar and cuff." },
     { "id": "handle-1930s",    "file": "parts/handle-1930s.svg",    "kind": "sprite",     "era": "1930s", "pivot": [120, 502], "note": "Chrome tube, straight walnut grip with a knob, brass hooks." },
     { "id": "hood-1930s",      "file": "parts/hood-1930s.svg",      "kind": "sprite",     "era": "1930s", "pivot": [150, 560], "note": "Streamline teardrop hood with speed lines and a round headlamp." },
@@ -18,10 +21,11 @@
   ],
   "cord": { "kind": "curve", "colour": "#7b5a2b", "highlight": "#c8a25a", "width": 5, "note": "In flight the cord trails from the upper hook as a curve with a twisted highlight." },
   "layers": {
+    "1940s": ["bag-1940s", "handle-1940s", "hood-1940s", "wheel"],
     "1950s": ["bag-1950s", "handle-1950s", "hood-1950s", "wheel", "cord-coil-1950s"],
     "1930s": ["bag-1930s", "handle-1930s", "hood-1930s", "wheel"]
   },
   "lamps": { "1950s": [246, 566], "1930s": [258, 567] },
-  "jets": { "note": "Two chrome pods just outside the back corners of the nozzle head, one each side, firing backward.", "x": [138, 214], "y": 566, "z": 106 },
+  "jets": { "note": "Two chrome pods just outside the back corners of the nozzle head, one each side, firing backward.", "x": [130, 206], "y": 570, "z": 118 },
   "hooks": { "1950s": [[142, 142], [142, 378]], "1930s": [[142, 142], [142, 378]] }
 }

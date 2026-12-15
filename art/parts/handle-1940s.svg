@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 520" data-part="handle-1940s">
+  <!-- Side view of the handle for the parts list. The isometric sheet builds it from round tubes along these lines:
+       chrome neck, chrome lower tube, black upper tube, a bend back, a black rubber grip, a chrome bag bar and a
+       short chain from the handle to the back of the bar. -->
+  <g id="handle-1940s" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120,512 L120,300" stroke="#c3cad0" stroke-width="12"/>
+    <path d="M120,300 L120,110" stroke="#1c1c1c" stroke-width="12"/>
+    <path d="M120,110 L120,96" stroke="#d9dfe3" stroke-width="15"/>
+    <path d="M120,98 C120,70 116,50 104,34" stroke="#c3cad0" stroke-width="12"/>
+    <path d="M104,34 L86,10" stroke="#151515" stroke-width="18"/>
+    <path d="M6,240 L130,240" stroke="#c3cad0" stroke-width="9"/>
+    <path d="M114,150 Q60,210 14,240" stroke="#b9bdc2" stroke-width="2.5" stroke-dasharray="3 2"/>
+  </g>
+</svg>

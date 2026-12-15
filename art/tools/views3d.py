@@ -295,16 +295,16 @@ def wheel(pose, z_near, z_far):
     return slab(pose, circle(64, 582, 18), z_near, z_far, "#1b1c1e", group("wheel"))
 
 
-def headlamp(pose):
+def headlamp(pose, at=(266, 34)):
     """A round lamp on the front face of the nozzle, facing forward (+x)."""
-    m = pose.plane_matrix((266, 34, 0), (0, 0, -1), (0, -1, 0))
+    m = pose.plane_matrix((at[0], at[1], 0), (0, 0, -1), (0, -1, 0))
     return (f"<g transform='{m}'><circle r='12' fill='#d9dfe3' stroke='#3b4248' stroke-width='2'/>"
             f"<circle r='8' fill='url(#h50-lens)'/><path d='M-4,-5 C-2,-7 1,-8 4,-7' stroke='#fff' stroke-width='2' fill='none'/></g>")
 
 
-def beam(pose, scale):
+def beam(pose, scale, at=(268, 34)):
     """The headlamp beam: level, pointing the way it flies (world +x), whatever the body's tilt."""
-    m = pose.plane_matrix_world(pose.world((268, 34, 0)), mul((1, 0, 0), scale), mul((0, 0, 1), scale))
+    m = pose.plane_matrix_world(pose.world((at[0], at[1], 0)), mul((1, 0, 0), scale), mul((0, 0, 1), scale))
     return f"<g style='mix-blend-mode:screen' transform='{m}'>{group('headlight-glow')}</g>"
 
 
@@ -318,7 +318,7 @@ def wing(pose, root, side, lift, scale, far):
     return f"<g transform='{m}'{f}>{group('wing-fabric')}</g>"
 
 
-JET_X, JET_Y, JET_Z = (138, 214), 566, 106  # parts.json "jets": art x span, art y, and +/- z
+JET_X, JET_Y, JET_Z = (130, 206), 570, 118  # parts.json "jets": art x span, art y, and +/- z
 
 
 def jet_pod(pose, side):
@@ -369,6 +369,106 @@ def cord(pose, start, sway):
             f"<g transform='translate({s[3][0]:.1f},{s[3][1]:.1f}) scale({k:.3f})'>"
             f"<rect x='-22' y='-8' width='20' height='16' rx='4' fill='#2b2b2b' stroke='#111'/>"
             f"<path d='M-22,-4 L-31,-4 M-22,4 L-31,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>")
+
+
+def cord_wave(pose, start, phase, length=190, segments=28):
+    """A short black cord streaming back in the wind (world -x), a wave running down it, ending in a plug.
+
+    phase (0..1) moves the wave along; the swing grows toward the plug, as a cord flapping from one end does.
+    """
+    w0 = pose.world(start)
+    pts = []
+    for i in range(segments + 1):
+        t = i / segments
+        swing = t ** 1.3
+        y = 20 * swing * math.sin(2 * math.pi * (1.4 * t - phase)) - 26 * t * t
+        z = 14 * swing * math.sin(2 * math.pi * (1.4 * t - phase) + 1.3) + 22 * t
+        pts.append(pose.screen_world(add(w0, (-length * t, y, z)))[0])
+    k = pose.scale_at(start)
+    d = "M" + " L".join(f"{p[0]:.1f},{p[1]:.1f}" for p in pts)
+    (ax, ay), (bx, by) = pts[-2], pts[-1]
+    ang = math.degrees(math.atan2(by - ay, bx - ax))
+    return (f"<path d='{d}' fill='none' stroke='#050505' stroke-width='{6 * k:.1f}' stroke-linecap='round' stroke-linejoin='round'/>"
+            f"<path d='{d}' fill='none' stroke='#2a2a2a' stroke-width='{4 * k:.1f}' stroke-linecap='round' stroke-linejoin='round'/>"
+            f"<path d='{d}' fill='none' stroke='#6d6d6d' stroke-width='{1.2 * k:.1f}' stroke-linecap='round' opacity='0.8'/>"
+            f"<g transform='translate({bx:.1f},{by:.1f}) rotate({ang:.1f}) scale({k:.3f})'>"
+            f"<rect x='0' y='-8' width='20' height='16' rx='4' fill='#1d1d1d' stroke='#000'/>"
+            f"<path d='M20,-4 L30,-4 M20,4 L30,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>")
+
+
+def handle_1940s(pose, coiled):
+    """Chrome lower tube, black upper tube, bent back at the top to a black rubber grip; the chrome bag bar and the
+    chain from the handle to the back of the bar. When parked, the black cord hangs in loops on the handle."""
+    out = [
+        tube(pose, "M120,512 L120,300", 0, 12, "#c3cad0", "#2f363c", "#ffffff"),
+        tube(pose, "M120,300 L120,110", 0, 12, "#1c1c1c", "#000000", "#6a6a6a"),
+        tube(pose, "M120,112 L120,96", 0, 15, "#d9dfe3", "#2f363c", "#ffffff"),
+        tube(pose, "M120,98 C120,70 116,50 104,34", 0, 12, "#c3cad0", "#2f363c", "#ffffff"),
+        tube(pose, "M104,34 L86,10", 0, 18, "#1a1a1a", "#000000", "#5a5a5a"),
+        tube(pose, "M124,150 L134,150 L138,158", 0, 3.5, "#c9d0d6", "#4b535a", "#ffffff"),
+    ]
+    # The chain: sags from the handle to the back of the bag bar.
+    a, b = pose.screen((114, 450, 0)), pose.screen((14, 360, 0))
+    c = pose.screen((60, 380, 0))
+    k = pose.scale_at((60, 380, 0))
+    out.append(f"<path d='M{a[0]:.1f},{a[1]:.1f} Q{c[0]:.1f},{c[1]:.1f} {b[0]:.1f},{b[1]:.1f}' fill='none' stroke='#5b6066' "
+               f"stroke-width='{3.4 * k:.1f}' stroke-dasharray='{3 * k:.1f} {1.6 * k:.1f}' stroke-linecap='round'/>"
+               f"<path d='M{a[0]:.1f},{a[1]:.1f} Q{c[0]:.1f},{c[1]:.1f} {b[0]:.1f},{b[1]:.1f}' fill='none' stroke='#dfe3e6' "
+               f"stroke-width='{1.6 * k:.1f}' stroke-dasharray='{3 * k:.1f} {1.6 * k:.1f}' stroke-linecap='round'/>")
+    if coiled:
+        for dx, z in ((0, 10), (5, 13), (10, 16)):
+            out.append(tube(pose, f"M124,150 C{146 + dx},152 {150 + dx},420 {132 + dx},432 C{114 + dx},444 {108 + dx},170 124,150",
+                            z, 4.5, "#1d1d1d", "#000000", "#5e5e5e"))
+    return "".join(out)
+
+
+def bag_bar(pose):
+    return tube(pose, "M6,240 L130,240", 0, 9, "#c3cad0", "#2f363c", "#ffffff")
+
+
+def nozzle_bumper(pose, x, y, half):
+    """A black rubber strip along the nozzle's front edge, running across (z)."""
+    a, b = pose.screen((x, y, -half)), pose.screen((x, y, half))
+    k = pose.scale_at((x, y, 0))
+    return f"<path d='M{a[0]:.1f},{a[1]:.1f} L{b[0]:.1f},{b[1]:.1f}' stroke='#111' stroke-width='{6 * k:.1f}' stroke-linecap='round'/>"
+
+
+def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=False, flame=1.0, wave=0.0):
+    """The chrome-and-tartan machine, drawn back to front. Same options as vacuum_1950s; wave is the cord's phase."""
+    housing_art, nozzle_art = group("hood-1940s", "hood-1940s-housing"), group("hood-1940s", "hood-1940s-nozzle")
+    cloth_art = group("bag-1940s", "bag-1940s-cloth")
+    bag_half = 74 if puffed else 64
+    lamp = (306, 26)
+    out = []
+    if not flying:
+        out.append(shadow(pose))
+    if flying:
+        out.append(cord_wave(pose, (34, 22, 20), wave, length=230))  # from the back of the motor housing
+    if wings:
+        out.append(wing(pose, (66, 300, -bag_half + 6), -1, 30 + flap, 1.1, far=True))
+    if jets:
+        out.append(jet_flame(pose, -1, flame))
+        out.append(jet_pod(pose, -1))
+    out.append(wheel(pose, -50, -62))
+    out.append(bag_bar(pose))
+    out.append(pillow(pose, flatten(first_path(cloth_art)),
+                      bag_half, 68, "#7a1820", cloth_art, pattern="url(#b40-plaid)"))
+    out.append(tube(pose, "M104,500 C108,516 118,522 132,524", 0, 22, "#c3cad0", "#2f363c", "#ffffff"))  # the throat
+    out.append(handle_1940s(pose, coiled=not flying))
+    out.append(pillow(pose, flatten(first_path(housing_art)), 58, 100, "#aab3bb", housing_art, front_width=0.8))
+    out.append(wheel(pose, 62, 50))
+    out.append(slab(pose, flatten(first_path(nozzle_art)), 110, -110, "#c9d0d6", nozzle_art))
+    out.append(nozzle_bumper(pose, 307, 5, 110))
+    out.append(nozzle_bumper(pose, 307, 13, 110))
+    out.append(headlamp(pose, lamp))
+    if flying:
+        out.append(beam(pose, 1.2, (lamp[0] + 2, lamp[1])))
+    if jets:
+        out.append(jet_flame(pose, 1, flame * 1.08))
+        out.append(jet_pod(pose, 1))
+    if wings:
+        out.append(wing(pose, (66, 300, bag_half - 6), 1, 18 + flap, 1.2, far=False))
+    return "".join(out)
 
 
 def shadow(pose):
@@ -430,7 +530,7 @@ def jet_trail(pose, phase=0.0):
 
 def isometric_sheet():
     s = Sheet(1800, 1240)
-    for pid in ("hood-1950s", "bag-1950s", "handle-1950s", "wheel", "cord-coil-1950s", "wing-fabric", "exhaust-puff",
+    for pid in ("hood-1950s", "hood-1940s", "bag-1940s", "wheel", "wing-fabric", "exhaust-puff",
                 "headlight-glow", "speed-streak", "jet-flame"):
         s.defs[pid] = Part(pid).defs
     s.extra_defs.append(
@@ -445,7 +545,7 @@ def isometric_sheet():
     s.add("".join(f"<circle cx='{rng.uniform(0, 1800):.0f}' cy='{rng.uniform(0, 1240):.0f}' r='{rng.choice([0.7, 1, 1.4])}' "
                   f"fill='#fff' opacity='{rng.uniform(0.25, 0.8):.2f}'/>" for _ in range(360)))
     s.add(text(48, 64, f"{TITLE}: isometric view", 32, weight="600"))
-    s.add(text(48, 96, "The 1950s machine in true isometric (parallel projection, fixed 30-degree axes), flying down to "
+    s.add(text(48, 96, "The chrome-and-tartan machine in true isometric (parallel projection, fixed 30-degree axes), flying down to "
                "the lower right. The bag is a deep, rounded cloth body.", 16, "#9aa6c4"))
 
     rows = [
@@ -458,33 +558,31 @@ def isometric_sheet():
         s.add(text(48, top + 48, note, 15, "#9aa6c4"))
         k = 0.62
         standing = Pose(cam, 330, top + 450, k)
-        s.add(vacuum_1950s(standing))
+        s.add(vacuum_1940s(standing))
         s.add(text(200, top + 600, "Standing", 18, weight="600"))
         flying = Pose(cam, 930, top + 400, k, tilt=30)
-        s.add(vacuum_1950s(flying, flying=True, wings=True))
-        s.add(cord(flying, (143, 452, 6), 8))
+        s.add(vacuum_1940s(flying, flying=True, wings=True, wave=0.1))
         s.add(text(760, top + 600, "Bag-wings, flying", 18, weight="600"))
         jet = Pose(cam, 1500, top + 400, k, tilt=38)
         s.add(jet_trail(jet))
-        s.add(vacuum_1950s(jet, flying=True, puffed=True, jets=True))
-        s.add(cord(jet, (143, 452, 6), 0))
+        s.add(vacuum_1940s(jet, flying=True, puffed=True, jets=True, wave=0.6))
         s.add(text(1330, top + 600, "Jet glide, twin jets", 18, weight="600"))
 
     top = 790
     s.add(f"<line x1='40' y1='{top - 14}' x2='1760' y2='{top - 14}' stroke='#2e3a64'/>")
     s.add(text(48, top + 22, "Animation", 26, weight="600"))
-    s.add(text(48, top + 48, "Frames left to right, looping. Wings beat about their root; the two jet flames flicker by "
-               "stretching and the smoke slides back. All of it is done on the GPU from the same parts.", 15, "#9aa6c4"))
+    s.add(text(48, top + 48, "Frames left to right, looping. Wings beat about their root; the cord and plug wave in the wind; "
+               "the two jet flames flicker by stretching and the smoke slides back. All of it is done on the GPU from the same parts.", 15, "#9aa6c4"))
     k = 0.36
     beats = [("up", 40), ("level", 0), ("down", -40), ("level", 0)]
     for i, (name, flap) in enumerate(beats):
         pose = Pose(ISOMETRIC, 170 + i * 205, top + 300, k, tilt=30)
-        s.add(vacuum_1950s(pose, flying=True, wings=True, flap=flap))
+        s.add(vacuum_1940s(pose, flying=True, wings=True, flap=flap, wave=i / 4))
         s.add(text(110 + i * 205, top + 400, f"Wing beat: {name}", 14, "#c9d2ea"))
     for i, (flame, phase) in enumerate([(1.0, 0.0), (0.78, 0.25), (1.15, 0.5), (0.86, 0.75)]):
         pose = Pose(ISOMETRIC, 1000 + i * 200, top + 290, k, tilt=38)
         s.add(jet_trail(pose, phase))
-        s.add(vacuum_1950s(pose, flying=True, puffed=True, jets=True, flame=flame))
+        s.add(vacuum_1940s(pose, flying=True, puffed=True, jets=True, flame=flame, wave=i / 4))
         s.add(text(950 + i * 200, top + 400, f"Jets, frame {i + 1}", 14, "#c9d2ea"))
     s.write("isometric.svg")
 

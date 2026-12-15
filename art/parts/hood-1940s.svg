@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 500 296 104" data-part="hood-1940s">
+  <defs>
+    <linearGradient id="h40-chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.18" stop-color="#d6dce1"/>
+      <stop offset="0.42" stop-color="#7d8790"/>
+      <stop offset="0.55" stop-color="#eef2f5"/>
+      <stop offset="0.8" stop-color="#9aa4ad"/>
+      <stop offset="1" stop-color="#4c545b"/>
+    </linearGradient>
+    <linearGradient id="h40-nozzle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f9fa"/>
+      <stop offset="0.3" stop-color="#b9c1c8"/>
+      <stop offset="0.6" stop-color="#e8ecef"/>
+      <stop offset="1" stop-color="#6a737b"/>
+    </linearGradient>
+    <radialGradient id="h40-medal" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#e0503c"/>
+      <stop offset="0.7" stop-color="#9c1f16"/>
+      <stop offset="1" stop-color="#5a0f0a"/>
+    </radialGradient>
+    <radialGradient id="h40-lens" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.6" stop-color="#f6cf6a"/>
+      <stop offset="1" stop-color="#b98522"/>
+    </radialGradient>
+  </defs>
+  <g id="hood-1940s" stroke-linejoin="round">
+    <g id="hood-1940s-housing">
+    <!-- Motor housing: a polished, bulbous chrome casting behind the nozzle. -->
+    <path d="M30,598 L30,566 C30,532 56,512 94,510 C130,508 160,520 170,548 L172,598 Z"
+          fill="url(#h40-chrome)" stroke="#2f363c" stroke-width="2"/>
+    <!-- Reflections that sell the polish. -->
+    <path d="M48,556 C56,536 76,524 100,522" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/>
+    <path d="M40,582 L166,582" stroke="#3d454c" stroke-width="2" fill="none" opacity="0.6"/>
+    <!-- Neck socket where the handle and the bag's throat enter. -->
+    <path d="M96,514 C96,500 144,500 144,514 Z" fill="#a9b2ba" stroke="#2f363c" stroke-width="2"/>
+    </g>
+    <g id="hood-1940s-nozzle">
+    <!-- Nozzle: long, wide and flat, rounded over the top. -->
+    <path d="M168,554 L288,550 C300,550 306,558 306,570 L306,590 C306,597 301,600 294,600 L168,600 Z"
+          fill="url(#h40-nozzle)" stroke="#2f363c" stroke-width="2"/>
+    <path d="M174,559 L290,555" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <!-- Two black rubber bumper strips along the foot. -->
+    <path d="M170,589 L302,589" stroke="#161616" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M170,597 L300,597" stroke="#161616" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <!-- A plain red medallion on a chrome boss (no lettering). -->
+    <circle cx="258" cy="574" r="12" fill="#cfd5da" stroke="#2f363c" stroke-width="1.5"/>
+    <circle cx="258" cy="574" r="9" fill="url(#h40-medal)"/>
+    <circle cx="255" cy="571" r="2.5" fill="#ffd0c8" opacity="0.8"/>
+    </g>
+  </g>
+</svg>
