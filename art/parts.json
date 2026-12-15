@@ -18,7 +18,10 @@
     { "id": "exhaust-puff",    "file": "parts/exhaust-puff.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Jet glide: a soft puff behind each jet. Scaled and faded along the trail." },
     { "id": "jet-flame",       "file": "parts/jet-flame.svg",       "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Jet glide: flame from each of the two jet pods; additive, flickers by stretching." },
     { "id": "headlight-glow",  "file": "parts/headlight-glow.svg",  "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Warm beam ahead of the headlamp; additive." },
-    { "id": "speed-streak",    "file": "parts/speed-streak.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Thin tapered streak behind fast flyers." }
+    { "id": "speed-streak",    "file": "parts/speed-streak.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Thin tapered streak behind fast flyers." },
+    { "id": "cord",            "file": "parts/cord.svg",            "kind": "curve",      "era": "both",  "pivot": [0, 0],     "note": "A length of round black cord, stretched along the waving cord curve." },
+    { "id": "cord-plug",       "file": "parts/cord-plug.svg",       "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "The plug at the end of the cord, turned along the cord's last direction." },
+    { "id": "star",            "file": "parts/star.svg",            "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "A soft point of light; three depths of stars give parallax." }
   ],
   "cord": { "kind": "curve", "colour": "#7b5a2b", "highlight": "#c8a25a", "width": 5, "note": "In flight the cord trails from the upper hook as a curve with a twisted highlight." },
   "layers": {

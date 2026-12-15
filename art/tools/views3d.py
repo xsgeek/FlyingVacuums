@@ -768,7 +768,8 @@ def isometric_sheet():
 # Atlas export: the engine bakes these sprites once and animates the moving parts with one 2x3 matrix each.
 
 ATLAS = ART / "atlas"
-MOVING_PARTS = ("wing-metal", "jet-flame", "exhaust-puff", "headlight-glow", "speed-streak")
+MOVING_PARTS = ("wing-metal", "jet-flame", "exhaust-puff", "headlight-glow", "speed-streak", "cord", "cord-plug",
+                "star")
 BODY_DEFS = ("hood-1950s", "hood-1940s", "bag-1940s", "wheel")
 
 

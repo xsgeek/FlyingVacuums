@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -10 34 20" data-part="cord-plug">
+  <defs>
+    <linearGradient id="cp-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3a"/>
+      <stop offset="0.45" stop-color="#1d1d1d"/>
+      <stop offset="1" stop-color="#080808"/>
+    </linearGradient>
+  </defs>
+  <!-- The plug at the end of the cord, pointing along +x from where the cord joins it (the pivot). -->
+  <g id="cord-plug">
+    <rect x="0" y="-8" width="20" height="16" rx="4" fill="url(#cp-body)" stroke="#000" stroke-width="1"/>
+    <path d="M20,-4 L30,-4 M20,4 L30,4" stroke="#d8c27a" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

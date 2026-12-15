@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32" data-part="star">
+  <defs>
+    <radialGradient id="st-soft" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- A soft point of light for the night sky. Drawn in three depths for parallax. -->
+  <g id="star">
+    <circle cx="0" cy="0" r="16" fill="url(#st-soft)"/>
+  </g>
+</svg>

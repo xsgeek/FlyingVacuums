@@ -97,7 +97,10 @@
     "jet-flame": "parts/jet-flame.svg",
     "exhaust-puff": "parts/exhaust-puff.svg",
     "headlight-glow": "parts/headlight-glow.svg",
-    "speed-streak": "parts/speed-streak.svg"
+    "speed-streak": "parts/speed-streak.svg",
+    "cord": "parts/cord.svg",
+    "cord-plug": "parts/cord-plug.svg",
+    "star": "parts/star.svg"
   },
   "wings": {
     "near": {

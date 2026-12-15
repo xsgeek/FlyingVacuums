@@ -18,6 +18,9 @@ enum Sprite : unsigned short {
     exhaust_puff,
     headlight_glow,
     speed_streak,
+    cord,
+    cord_plug,
+    star,
     sprite_count,
 };
 
@@ -30,6 +33,9 @@ inline constexpr SpriteDef sprites[sprite_count] = {
     {"EXHAUST_PUFF", {-44.0000f, -40.0000f, 88.0000f, 76.0000f}},
     {"HEADLIGHT_GLOW", {-14.0000f, -40.0000f, 196.0000f, 80.0000f}},
     {"SPEED_STREAK", {-130.0000f, -4.0000f, 134.0000f, 8.0000f}},
+    {"CORD", {0.0000f, -3.0000f, 32.0000f, 6.0000f}},
+    {"CORD_PLUG", {-2.0000f, -10.0000f, 34.0000f, 20.0000f}},
+    {"STAR", {-16.0000f, -16.0000f, 32.0000f, 32.0000f}},
 };
 
 struct Vec2 {
