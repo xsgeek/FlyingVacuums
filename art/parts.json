@@ -7,12 +7,13 @@
     { "id": "cord-coil-1950s", "file": "parts/cord-coil-1950s.svg", "kind": "sprite",     "era": "1950s", "pivot": [140, 142], "note": "Cord looped on the hooks; shown when parked. In flight the cord is a curve." },
     { "id": "bag-1940s",       "file": "parts/bag-1940s.svg",       "kind": "bend-strip", "era": "1940s", "pivot": [68, 244],  "note": "Red tartan cloth bag with a stitched light band, hung from a chrome bar. Deep and rounded." },
     { "id": "handle-1940s",    "file": "parts/handle-1940s.svg",    "kind": "sprite",     "era": "1940s", "pivot": [120, 512], "note": "Chrome and black tube, bent back at the top, black rubber grip, bag bar and chain." },
-    { "id": "hood-1940s",      "file": "parts/hood-1940s.svg",      "kind": "sprite",     "era": "1940s", "pivot": [150, 560], "note": "Polished chrome motor housing; long, wide nozzle with rubber bumpers and a plain red medallion." },
+    { "id": "hood-1940s",      "file": "parts/hood-1940s.svg",      "kind": "sprite",     "era": "1940s", "pivot": [150, 560], "note": "Side reference only. The isometric head is a 3D chrome casting built in tools/views3d.py (head_1950s): rounded motor housing, flared nozzle, badge plate, red bumper." },
     { "id": "bag-1930s",       "file": "parts/bag-1930s.svg",       "kind": "bend-strip", "era": "1930s", "pivot": [72, 172],  "note": "Navy pinstripe canvas bag with leather collar and cuff." },
     { "id": "handle-1930s",    "file": "parts/handle-1930s.svg",    "kind": "sprite",     "era": "1930s", "pivot": [120, 502], "note": "Chrome tube, straight walnut grip with a knob, brass hooks." },
     { "id": "hood-1930s",      "file": "parts/hood-1930s.svg",      "kind": "sprite",     "era": "1930s", "pivot": [150, 560], "note": "Streamline teardrop hood with speed lines and a round headlamp." },
     { "id": "wheel",           "file": "parts/wheel.svg",           "kind": "sprite",     "era": "both",  "pivot": [64, 582],  "note": "Rear wheel; spins about its hub." },
     { "id": "wing-fabric",     "file": "parts/wing-fabric.svg",     "kind": "bend-strip", "era": "both",  "pivot": [0, 0],     "note": "Bag-wings: plaid fabric wing with a scalloped trailing edge." },
+    { "id": "wing-metal",      "file": "parts/wing-metal.svg",      "kind": "bend-strip", "era": "both",  "pivot": [0, 0],     "note": "Bird wing in satin metal (not mirror chrome): coverts, secondaries and fanned primaries. Beats in flight." },
     { "id": "wing-chrome",     "file": "parts/wing-chrome.svg",     "kind": "bend-strip", "era": "both",  "pivot": [0, 0],     "note": "Chrome wings: riveted aluminium, streamline grooves. Bolted to the handle, mid-body." },
     { "id": "exhaust-puff",    "file": "parts/exhaust-puff.svg",    "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Jet glide: a soft puff behind each jet. Scaled and faded along the trail." },
     { "id": "jet-flame",       "file": "parts/jet-flame.svg",       "kind": "sprite",     "era": "both",  "pivot": [0, 0],     "note": "Jet glide: flame from each of the two jet pods; additive, flickers by stretching." },
@@ -26,6 +27,6 @@
     "1930s": ["bag-1930s", "handle-1930s", "hood-1930s", "wheel"]
   },
   "lamps": { "1950s": [246, 566], "1930s": [258, 567] },
-  "jets": { "note": "Two chrome pods just outside the back corners of the nozzle head, one each side, firing backward.", "x": [130, 206], "y": 570, "z": 118 },
+  "jets": { "note": "Two chrome pods just outside the back corners of the nozzle head, one each side, firing backward.", "x": [150, 226], "y": 570, "z": 128 },
   "hooks": { "1950s": [[142, 142], [142, 378]], "1930s": [[142, 142], [142, 378]] }
 }

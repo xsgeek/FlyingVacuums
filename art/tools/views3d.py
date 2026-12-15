@@ -268,6 +268,125 @@ def pillow(pose, outline, depth, cx, colour, art="", pattern=None, front_width=0
     return "".join(q[1] for q in quads) + face
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Solid meshes: lists of faces, each a polygon in model space with a finish. Used for the cast-chrome head.
+
+def chrome_colour(n):
+    """Polished metal: bright where a face looks up at the sky or catches the key light, dark where it looks down."""
+    up = max(0.0, n[1])
+    key = max(0.0, dot(n, LIGHT)) ** 8
+    side = max(0.0, n[0])  # faces looking forward reflect the dark floor ahead
+    b = max(0.0, min(1.0, 0.16 + 0.55 * up ** 1.4 + 0.12 * (1 - abs(n[1])) - 0.1 * side + 0.55 * key))
+    lo, hi = (34, 40, 48), (238, 243, 248)
+    return "#{:02x}{:02x}{:02x}".format(*(int(lo[i] + (hi[i] - lo[i]) * b) for i in range(3)))
+
+
+def finish_colour(finish, n):
+    if finish == "chrome":
+        return chrome_colour(n)
+    return shade(finish, 0.45 + 0.6 * max(0.0, dot(n, LIGHT)))
+
+
+def loft(slices, finish):
+    """Faces joining same-length rings (lists of model points), plus end caps. Rings run back to front."""
+    faces = []
+    cents = [mul(tuple(map(sum, zip(*r))), 1 / len(r)) for r in slices]
+    for i in range(len(slices) - 1):
+        a, b = slices[i], slices[i + 1]
+        inside = mul(add(cents[i], cents[i + 1]), 0.5)
+        for j in range(len(a)):
+            k = (j + 1) % len(a)
+            faces.append(([a[j], a[k], b[k], b[j]], inside, finish))
+    faces.append((list(slices[0]), cents[1], finish))
+    faces.append((list(slices[-1]), cents[-2], finish))
+    return faces
+
+
+def draw_faces(pose, faces):
+    out = []
+    for poly, inside, finish in faces:
+        # Newell's normal, turned to point away from the inside point.
+        n = [0.0, 0.0, 0.0]
+        for i in range(len(poly)):
+            a, b = poly[i], poly[(i + 1) % len(poly)]
+            n[0] += (a[1] - b[1]) * (a[2] + b[2])
+            n[1] += (a[2] - b[2]) * (a[0] + b[0])
+            n[2] += (a[0] - b[0]) * (a[1] + b[1])
+        if dot(n, n) < 1e-9:
+            continue
+        n = norm(tuple(n))
+        c = mul(tuple(map(sum, zip(*poly))), 1 / len(poly))
+        if dot(n, sub(c, inside)) < 0:
+            n = mul(n, -1)
+        n = pose.direction(n)
+        w = pose.world(c)
+        if dot(n, pose.camera.to_camera(w)) <= 0:
+            continue
+        col = finish_colour(finish, n)
+        scr = [pose.screen(q) for q in poly]
+        d = "M" + " L".join(f"{q[0]:.1f},{q[1]:.1f}" for q in scr) + " Z"
+        out.append((pose.screen_world(w)[1], f"<path d='{d}' fill='{col}' stroke='{col}' stroke-width='0.7' stroke-linejoin='round'/>"))
+    out.sort(key=lambda q: q[0])
+    return "".join(q[1] for q in out)
+
+
+def nozzle_ring(x, w, t, h, he, lift):
+    """Cross-section of the head at x: a wide, low skirt rising in a concave flare to a narrow raised crown."""
+    zs = [(-w, 0), (-w, he), (-(t + 0.55 * (w - t)), he + 0.12 * (h - he)), (-(t + 0.25 * (w - t)), he + 0.36 * (h - he)),
+          (-(t + 0.07 * (w - t)), he + 0.75 * (h - he)), (-t, h)]
+    half = zs + [(-z, y) for z, y in reversed(zs)]
+    return [(x, y + lift, z) for z, y in half]
+
+
+def oval_ring(x, rz, ry, cy, n=18):
+    return [(x, max(1.0, cy + ry * math.sin(2 * math.pi * k / n)), rz * math.cos(2 * math.pi * k / n)) for k in range(n)]
+
+
+def head_1950s(pose):
+    """The cast-chrome head shared by many 1950s uprights: a rounded motor housing behind, and in front a wide
+    nozzle whose skirt flares up to a narrow crown, with a raised badge plate, all on a red rubber bumper."""
+    # Red rubber bumper round the foot of the nozzle.
+    foot = [(196, -118), (296, -118), (308, -110), (310, 0), (308, 110), (296, 118), (196, 118)]
+    bottom = [(x, 0.0, z) for x, z in foot]
+    top = [(x, 7.0, z) for x, z in foot]
+    bump = []
+    for i in range(len(foot)):
+        j = (i + 1) % len(foot)
+        bump.append(([bottom[i], bottom[j], top[j], top[i]], (250, 3.5, 0), "#a3202a"))
+    bump.append((top, (250, 0, 0), "#a3202a"))
+    housing = loft([oval_ring(34, 20, 22, 42), oval_ring(46, 40, 36, 44), oval_ring(70, 50, 42, 46),
+                    oval_ring(150, 52, 44, 46), oval_ring(188, 46, 40, 44), oval_ring(202, 30, 30, 40)], "chrome")
+    nozzle = loft([nozzle_ring(186, 46, 34, 64, 20, 6), nozzle_ring(200, 72, 36, 70, 14, 6),
+                   nozzle_ring(214, 112, 36, 68, 10, 6), nozzle_ring(250, 114, 34, 58, 10, 6),
+                   nozzle_ring(298, 114, 32, 46, 10, 6), nozzle_ring(306, 108, 30, 40, 8, 6)], "chrome")
+    rect = lambda x: [(x, 10, -24), (x, 44, -24), (x, 44, 24), (x, 10, 24)]
+    plate = loft([rect(296), rect(311)], "chrome")
+    medal = pose.plane_matrix((311.5, 27, 0), (0, 0, -1), (0, -1, 0))
+    return (draw_faces(pose, bump) + draw_faces(pose, housing) + draw_faces(pose, nozzle) + draw_faces(pose, plate)
+            + f"<g transform='{medal}'><circle r='13' fill='#e8ecef' stroke='#3b4248' stroke-width='1.5'/>"
+              f"<circle r='10' fill='url(#h40-medal)'/><circle cx='-3' cy='-3' r='2.5' fill='#ffd0c8' opacity='0.8'/></g>")
+
+
+def red_wheel(pose, z):
+    m = pose.plane_matrix((206, 13, z), (1, 0, 0), (0, -1, 0))
+    return (f"<g transform='{m}'><circle r='13' fill='#9b1c25' stroke='#4a0c10' stroke-width='2'/>"
+            f"<circle r='5' fill='#d7dde2' stroke='#4b535a'/></g>")
+
+
+def tube3d(pose, points, width, base, edge, light):
+    """A round tube through model points (a smooth curve through them on screen)."""
+    scr = [pose.screen(p) for p in points]
+    k = pose.scale_at(points[0])
+    d = f"M{scr[0][0]:.1f},{scr[0][1]:.1f}" + "".join(
+        f" Q{scr[i][0]:.1f},{scr[i][1]:.1f} {(scr[i][0] + scr[i + 1][0]) / 2:.1f},{(scr[i][1] + scr[i + 1][1]) / 2:.1f}"
+        for i in range(1, len(scr) - 1)) + f" L{scr[-1][0]:.1f},{scr[-1][1]:.1f}"
+    hl = d  # highlight follows the same line, offset up and left
+    return (f"<path d='{d}' fill='none' stroke='{edge}' stroke-width='{(width + 3) * k:.1f}' stroke-linecap='round'/>"
+            f"<path d='{d}' fill='none' stroke='{base}' stroke-width='{width * k:.1f}' stroke-linecap='round'/>"
+            f"<g transform='translate({-width * k * 0.2:.1f},{-width * k * 0.18:.1f})'><path d='{hl}' fill='none' stroke='{light}' "
+            f"stroke-width='{width * k * 0.25:.1f}' stroke-linecap='round' opacity='0.85'/></g>")
+
+
 def tube(pose, d, z, width, base, edge, light):
     """A round tube along a path at depth z: outline, body and a highlight toward the light."""
     pts = flatten(d, 12)
@@ -315,10 +434,10 @@ def wing(pose, root, side, lift, scale, far):
     out = (0.0, math.sin(a), side * math.cos(a))
     m = pose.plane_matrix_world(pose.world(root), (scale, 0, 0), mul(out, -scale), at=(0, -90))
     f = " filter='url(#vc-far)'" if far else ""
-    return f"<g transform='{m}'{f}>{group('wing-fabric')}</g>"
+    return f"<g transform='{m}'{f}>{group('wing-metal')}</g>"
 
 
-JET_X, JET_Y, JET_Z = (130, 206), 570, 118  # parts.json "jets": art x span, art y, and +/- z
+JET_X, JET_Y, JET_Z = (150, 226), 570, 128  # parts.json "jets": art x span, art y, and +/- z
 
 
 def jet_pod(pose, side):
@@ -435,31 +554,28 @@ def nozzle_bumper(pose, x, y, half):
 
 def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=False, flame=1.0, wave=0.0):
     """The chrome-and-tartan machine, drawn back to front. Same options as vacuum_1950s; wave is the cord's phase."""
-    housing_art, nozzle_art = group("hood-1940s", "hood-1940s-housing"), group("hood-1940s", "hood-1940s-nozzle")
     cloth_art = group("bag-1940s", "bag-1940s-cloth")
     bag_half = 74 if puffed else 64
-    lamp = (306, 26)
+    lamp = (300, 58)
     out = []
     if not flying:
         out.append(shadow(pose))
     if flying:
         out.append(cord_wave(pose, (34, 22, 20), wave, length=230))  # from the back of the motor housing
     if wings:
-        out.append(wing(pose, (66, 300, -bag_half + 6), -1, 30 + flap, 1.1, far=True))
+        out.append(wing(pose, (66, 300, -bag_half + 6), -1, 30 + flap, 0.95, far=True))
     if jets:
         out.append(jet_flame(pose, -1, flame))
         out.append(jet_pod(pose, -1))
-    out.append(wheel(pose, -50, -62))
+    out.append(red_wheel(pose, -122))
     out.append(bag_bar(pose))
     out.append(pillow(pose, flatten(first_path(cloth_art)),
                       bag_half, 68, "#7a1820", cloth_art, pattern="url(#b40-plaid)"))
-    out.append(tube(pose, "M104,500 C108,516 118,522 132,524", 0, 22, "#c3cad0", "#2f363c", "#ffffff"))  # the throat
     out.append(handle_1940s(pose, coiled=not flying))
-    out.append(pillow(pose, flatten(first_path(housing_art)), 58, 100, "#aab3bb", housing_art, front_width=0.8))
-    out.append(wheel(pose, 62, 50))
-    out.append(slab(pose, flatten(first_path(nozzle_art)), 110, -110, "#c9d0d6", nozzle_art))
-    out.append(nozzle_bumper(pose, 307, 5, 110))
-    out.append(nozzle_bumper(pose, 307, 13, 110))
+    out.append(head_1950s(pose))
+    # The fan elbow: a big chrome bend on the near side, from the foot of the bag down into the motor housing.
+    out.append(tube3d(pose, [(80, 96, 18), (92, 94, 42), (112, 76, 56), (128, 50, 56)], 30, "#c9d0d6", "#3b4248", "#ffffff"))
+    out.append(red_wheel(pose, 122))
     out.append(headlamp(pose, lamp))
     if flying:
         out.append(beam(pose, 1.2, (lamp[0] + 2, lamp[1])))
@@ -467,7 +583,7 @@ def vacuum_1940s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=F
         out.append(jet_flame(pose, 1, flame * 1.08))
         out.append(jet_pod(pose, 1))
     if wings:
-        out.append(wing(pose, (66, 300, bag_half - 6), 1, 18 + flap, 1.2, far=False))
+        out.append(wing(pose, (66, 300, bag_half - 6), 1, 18 + flap, 1.0, far=False))
     return "".join(out)
 
 
@@ -530,7 +646,7 @@ def jet_trail(pose, phase=0.0):
 
 def isometric_sheet():
     s = Sheet(1800, 1240)
-    for pid in ("hood-1950s", "hood-1940s", "bag-1940s", "wheel", "wing-fabric", "exhaust-puff",
+    for pid in ("hood-1950s", "hood-1940s", "bag-1940s", "wheel", "wing-metal", "exhaust-puff",
                 "headlight-glow", "speed-streak", "jet-flame"):
         s.defs[pid] = Part(pid).defs
     s.extra_defs.append(
@@ -562,7 +678,7 @@ def isometric_sheet():
         s.add(text(200, top + 600, "Standing", 18, weight="600"))
         flying = Pose(cam, 930, top + 400, k, tilt=30)
         s.add(vacuum_1940s(flying, flying=True, wings=True, wave=0.1))
-        s.add(text(760, top + 600, "Bag-wings, flying", 18, weight="600"))
+        s.add(text(760, top + 600, "Metal bird wings, flying", 18, weight="600"))
         jet = Pose(cam, 1500, top + 400, k, tilt=38)
         s.add(jet_trail(jet))
         s.add(vacuum_1940s(jet, flying=True, puffed=True, jets=True, wave=0.6))
