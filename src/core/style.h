@@ -11,7 +11,20 @@
 extern "C" {
 #endif
 
-#define FV_STYLE_ABI 2
+#define FV_STYLE_ABI 3
+
+// One setting a module takes through apply(). The settings window, saved settings and the MCP all come from this list.
+enum fv_option_kind { FV_OPTION_CHOICE = 0, FV_OPTION_NUMBER = 1 };
+
+typedef struct fv_option {
+    const char* key;           // as given to apply(), e.g. "speed"
+    const char* label;         // shown to people, e.g. "Speed"
+    int kind;                  // FV_OPTION_CHOICE or FV_OPTION_NUMBER
+    const char* choices;       // CHOICE: the values, separated by '|', e.g. "wings|jets|mix"
+    const char* choice_labels; // CHOICE: what people see, in the same order, e.g. "Wings|Jets|Mix"
+    float min, max, step;      // NUMBER: the range, and the step a value snaps to
+    float initial;             // NUMBER: the default value; CHOICE: the index of the default choice
+} fv_option;
 
 typedef struct fv_style_info {
     const char* id;          // e.g. "vacuums"
@@ -22,6 +35,8 @@ typedef struct fv_style_info {
     const fv_sprite_def* sprites;
     float bake_scale_per_height; // the largest sprite scale the style uses, per pixel of screen height
     uint32_t max_instances;      // the most instances one frame can hold
+    uint32_t option_count;
+    const fv_option* options;
 } fv_style_info;
 
 enum fv_quality { FV_QUALITY_LOW = 0, FV_QUALITY_FULL = 1 };

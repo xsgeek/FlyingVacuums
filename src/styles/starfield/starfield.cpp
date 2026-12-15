@@ -26,6 +26,11 @@ const fv_sprite_def sprites[sprite_count] = {
     {"WARP_STREAK", {-100, -4, 100, 8}},
 };
 
+const fv_option options[] = {
+    {"speed", "Speed", FV_OPTION_NUMBER, nullptr, nullptr, 0.25f, 4, 0.05f, 1},
+    {"density", "Density", FV_OPTION_NUMBER, nullptr, nullptr, 0.25f, 4, 0.05f, 1},
+};
+
 fv_style_info make_info(bool warp) {
     fv_style_info s{};
     s.id = warp ? "starfield-warp" : "starfield";
@@ -39,6 +44,8 @@ fv_style_info make_info(bool warp) {
     s.sprites = sprites;
     s.bake_scale_per_height = 0.45f / 900.0f;
     s.max_instances = max_stars * 2;
+    s.option_count = sizeof options / sizeof options[0];
+    s.options = options;
     return s;
 }
 

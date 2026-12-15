@@ -11,6 +11,8 @@
 
 #include "log.h"
 #include "renderer.h"
+#include "core/settings_model.h"
+#include "settings.h"
 #include "styles/registry.h"
 
 namespace fv::win {
@@ -182,14 +184,22 @@ int run_saver(const SaverCommand& command) {
     App app;
     g_app = &app;
     app.mode = command.mode;
-    app.api = fv::styles::default_style();
-    if (!command.module.empty()) {
-        app.api = fv::styles::find(utf8(command.module).c_str());
-        if (!app.api) {
-            log_line(L"there is no module called %ls", command.module.c_str());
-            return 1;
-        }
+    // The saved module and options (none for snapshots, which must not depend on this machine), then any /module
+    // and /set given for development.
+    const json::Value saved = command.mode == SaverMode::Snapshot ? json::Value::object() : load_settings();
+    std::vector<std::string> ids;
+    std::size_t module_count = 0;
+    const fv_style_api* const* modules = fv::styles::all(module_count);
+    for (std::size_t i = 0; i < module_count; ++i) ids.push_back(modules[i]->describe()->id);
+    const std::string id = command.module.empty()
+                               ? settings::module_id(saved, ids, fv::styles::default_style()->describe()->id)
+                               : utf8(command.module);
+    app.api = fv::styles::find(id.c_str());
+    if (!app.api) {
+        log_line(L"there is no module called %hs", id.c_str());
+        return 1;
     }
+    app.options = settings::options_for(saved, *app.api->describe());
     for (const auto& [key, value] : command.options) app.options.emplace_back(utf8(key), utf8(value));
     const fv_style_info* info = app.api->describe();
     log_line(L"module %hs", info->id);

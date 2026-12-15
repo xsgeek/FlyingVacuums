@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "core/json.h"
+#include "core/settings_model.h"
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
 #include "styles/registry.h"
@@ -75,6 +77,75 @@ bool frames_are_sound(const fv_style_api* api, void* style, std::vector<fv_insta
         }
     }
     return sound;
+}
+
+void json_tests() {
+    using fv::json::Value;
+    Value v;
+    check(fv::json::parse("{\"a\": [1, 2.5, -3e2, true, false, null], \"b\": {\"c\": \"x\\u00e9\\ud83d\\ude00\\n\"}}", v) &&
+              v.find("a")->items.size() == 6 && v.find("a")->items[2].number == -300 &&
+              v.find("b")->find("c")->text == "x\xc3\xa9\xf0\x9f\x98\x80\n",
+          "json: reads arrays, numbers, escapes and surrogate pairs");
+    Value again;
+    check(fv::json::parse(fv::json::dump(v), again) && fv::json::dump(again) == fv::json::dump(v), "json: writes what it reads");
+    const char* bad[] = {"", "{", "{\"a\" 1}", "[1,]", "01", "\"\\x\"", "{} x", "tru", "1.", "\"\\udc00\""};
+    bool refused = true;
+    for (const char* text : bad) {
+        Value w = Value::of(7.0);
+        refused = refused && !fv::json::parse(text, w) && w.number == 7.0;
+    }
+    check(refused, "json: refuses broken text and leaves the value alone");
+    std::string deep(200, '[');
+    check(!fv::json::parse(deep + std::string(200, ']'), v), "json: refuses nesting deeper than 64");
+}
+
+void saved_settings_tests() {
+    using fv::json::Value;
+    const fv_style_info& vac = *fv::styles::vacuums()->describe();
+    const std::vector<std::string> ids = {"vacuums", "starfield", "starfield-warp"};
+    Value doc;
+    check(fv::json::parse("{\"module\": \"starfield\", \"host\": {\"token\": \"keep\"}, \"modules\": {\"vacuums\": "
+                          "{\"style\": \"jets\", \"count\": 99, \"speed\": \"fast\"}}}",
+                          doc),
+          "settings: a sample file reads");
+    check(fv::settings::module_id(doc, ids, "vacuums") == "starfield", "settings: the saved module is used");
+    Value unknown = doc;
+    unknown.at("module") = Value::of(std::string("rockets"));
+    check(fv::settings::module_id(unknown, ids, "vacuums") == "vacuums", "settings: an unknown module falls back");
+    const auto options = fv::settings::options_for(doc, vac);
+    check(options.size() == 3 && options[0].second == "jets" && options[1].second == "11" && options[2].second == "1",
+          "settings: good values are kept, bad ones fall back to defaults");
+    fv::settings::set_option(doc, "vacuums", vac.options[2], "0.3");
+    fv::settings::set_option(doc, "vacuums", vac.options[1], "7.4");
+    fv::settings::set_module_id(doc, "vacuums");
+    const std::string text = fv::json::dump(doc);
+    check(text.find("\"speed\": 0.3\n") != std::string::npos && text.find("\"count\": 7,\n") != std::string::npos,
+          "settings: numbers are saved snapped and tidy");
+    check(text.find("\"token\": \"keep\"") != std::string::npos, "settings: keys from other programs are kept");
+
+    // Every module accepts its own defaults, and every choice.
+    std::size_t count = 0;
+    const fv_style_api* const* list = fv::styles::all(count);
+    bool accepted = true;
+    for (std::size_t i = 0; i < count; ++i) {
+        const fv_style_info& info = *list[i]->describe();
+        void* s = list[i]->create(1);
+        accepted = accepted && info.option_count > 0;
+        for (uint32_t k = 0; k < info.option_count; ++k) {
+            const fv_option& o = info.options[k];
+            accepted = accepted && list[i]->apply(s, o.key, fv::settings::default_text(o).c_str()) == 1;
+            if (o.kind == FV_OPTION_CHOICE) {
+                const auto choices = fv::settings::split_choices(o.choices);
+                accepted = accepted && choices.size() == fv::settings::split_choices(o.choice_labels).size();
+                for (const auto& c : choices) accepted = accepted && list[i]->apply(s, o.key, c.c_str()) == 1;
+            } else {
+                accepted = accepted && list[i]->apply(s, o.key, fv::settings::format_number(o.min).c_str()) == 1 &&
+                           list[i]->apply(s, o.key, fv::settings::format_number(o.max).c_str()) == 1;
+            }
+        }
+        list[i]->destroy(s);
+    }
+    check(accepted, "settings: every module accepts its defaults, its choices and its ranges");
 }
 
 void settings_tests() {
@@ -226,6 +297,8 @@ void warp_tests() {
 
 int main() {
     command_line_tests();
+    json_tests();
+    saved_settings_tests();
     settings_tests();
     starfield_tests();
     warp_tests();

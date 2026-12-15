@@ -25,6 +25,12 @@ enum class Fleet { wings, jets, mix };
 
 fv_sprite_def g_sprites[art::sprite_count];
 
+const fv_option options[] = {
+    {"style", "Flight", FV_OPTION_CHOICE, "wings|jets|mix", "Wings|Jets|Mix", 0, 0, 0, 2},
+    {"count", "Vacuums", FV_OPTION_NUMBER, nullptr, nullptr, 1, max_vacuums, 1, default_count},
+    {"speed", "Speed", FV_OPTION_NUMBER, nullptr, nullptr, 0.25f, 3, 0.05f, 1},
+};
+
 const fv_style_info* describe() {
     static fv_style_info info = [] {
         for (int i = 0; i < art::sprite_count; ++i) {
@@ -42,6 +48,8 @@ const fv_style_info* describe() {
         s.sprites = g_sprites;
         s.bake_scale_per_height = 0.44f / 900.0f;
         s.max_instances = max_vacuums * instances_per_vacuum + star_layers * stars_per_layer;
+        s.option_count = sizeof options / sizeof options[0];
+        s.options = options;
         return s;
     }();
     return &info;
