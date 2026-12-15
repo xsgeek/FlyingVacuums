@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-part="icon-small">
+  <!-- The app icon at 16 to 24 px: the same vacuum with fewer, bolder shapes so it reads when tiny. -->
+  <defs>
+    <linearGradient id="s-chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#b9c2ca"/>
+      <stop offset="1" stop-color="#5e6870"/>
+    </linearGradient>
+    <linearGradient id="s-bag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0484b"/>
+      <stop offset="1" stop-color="#9a1c24"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(116 102) rotate(-30) scale(0.92) translate(-141 -99)" stroke-linejoin="round">
+    <path d="M24,130 L60,130" stroke="#22272b" stroke-width="22" stroke-linecap="round"/>
+    <rect x="52" y="98" width="116" height="64" rx="32" fill="url(#s-bag)" stroke="#3a0b0e" stroke-width="10"/>
+    <rect x="96" y="98" width="20" height="64" fill="#173d2b" opacity="0.8"/>
+    <path d="M166,166 L166,124 C168,104 186,92 206,92 C226,92 238,106 240,126 L242,166 Z"
+          fill="url(#s-chrome)" stroke="#2f363b" stroke-width="10"/>
+    <path d="M196,140 L250,138 C260,138 264,148 264,158 L264,172 L196,172 Z" fill="url(#s-chrome)" stroke="#2f363b"
+          stroke-width="10"/>
+    <path d="M132,104 C112,70 82,44 36,26 C58,52 66,74 70,100 Z" fill="#eef2f5" stroke="#4a545d" stroke-width="10"/>
+  </g>
+</svg>

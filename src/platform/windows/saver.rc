@@ -8,6 +8,9 @@ BEGIN
     1 "Before Light Flying Vacuums"
 END
 
+// The app icon: the first icon group is the one Explorer, Start and Settings show. Built by art/tools/make_icon.py.
+1 ICON "../../../art/icon/flying-vacuums.ico"
+
 // The art, as SVG, baked into the texture atlas at start-up.
 #include "../../styles/art/sprites.rc"
 #include "../../styles/starfield/starfield.rc"

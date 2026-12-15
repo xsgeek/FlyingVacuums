@@ -117,6 +117,10 @@
     <ResourceCompile Include="saver.rc" />
   </ItemGroup>
   <ItemGroup>
+    <Manifest Include="saver.manifest" />
+    <Image Include="..\..\..\art\icon\flying-vacuums.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="command_line.h" />
     <ClInclude Include="log.h" />
     <ClInclude Include="renderer.h" />
