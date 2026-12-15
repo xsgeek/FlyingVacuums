@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -16 132 32" data-part="jet-flame">
+  <defs>
+    <linearGradient id="jf-outer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="1"/>
+      <stop offset="0.35" stop-color="#ff8a2a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#d8401a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="jf-core" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#fff1b8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Flame from a jet pod's nozzle, pivot at the nozzle, pointing +x (away from the pod). Additive.
+       Stretched along x and swapped between two shapes to flicker. -->
+  <g id="jet-flame">
+    <path d="M0,-11 C24,-14 64,-8 120,0 C64,8 24,14 0,11 Z" fill="url(#jf-outer)"/>
+    <path d="M0,-6 C18,-7 40,-4 70,0 C40,4 18,7 0,6 Z" fill="url(#jf-core)"/>
+  </g>
+</svg>

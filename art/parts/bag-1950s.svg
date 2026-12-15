@@ -27,6 +27,7 @@
     </linearGradient>
   </defs>
   <g id="bag-1950s" stroke-linejoin="round">
+    <g id="bag-1950s-cloth">
     <!-- Hose elbow from the bag's foot into the hood. -->
     <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
     <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
@@ -43,11 +44,14 @@
     <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
           fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
     <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
+    <g id="bag-1950s-board">
     <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
     <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
           fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
     <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
-    <!-- Stitched hem under the board. -->
-    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
   </g>
 </svg>

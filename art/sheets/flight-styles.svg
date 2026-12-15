@@ -185,6 +185,7 @@
     <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
     <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
   </g></g></g><g><g id="bag-1950s" stroke-linejoin="round">
+    <g id="bag-1950s-cloth">
     <!-- Hose elbow from the bag's foot into the hood. -->
     <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
     <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
@@ -201,12 +202,15 @@
     <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
           fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
     <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
+    <g id="bag-1950s-board">
     <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
     <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
           fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
     <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
-    <!-- Stitched hem under the board. -->
-    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
   </g></g><g><g id="handle-1950s" stroke-linejoin="round">
     <!-- Cast neck that swivels in the hood socket. -->
     <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
@@ -227,15 +231,18 @@
     <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   </g></g><g><g id="hood-1950s" stroke-linejoin="round">
+    <g id="hood-1950s-nozzle">
     <!-- Nozzle: the low head that runs forward of the motor. -->
-    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+    <path d="M176,555 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L176,601 Z"
           fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
     <!-- Nozzle top ridge and the seam along its side. -->
-    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
-    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M182,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M178,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
     <!-- Rubber bumper on the front edge. -->
     <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
           stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="hood-1950s-housing">
     <!-- Motor housing: a cast dome over the rear of the head. -->
     <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
           fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
@@ -250,9 +257,12 @@
     <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
     <!-- A plain round medallion (no lettering). -->
     <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    </g>
+    <g id="hood-1950s-lamp">
     <!-- Small headlamp at the top front of the nozzle. -->
     <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
     <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+    </g>
   </g></g><g><g id="wheel">
     <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
     <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>
@@ -438,6 +448,7 @@
     <path d="M-4,-4 L170,-34 C182,-20 182,20 170,34 L-4,4 Z" fill="url(#hg-beam)"/>
     <circle cx="0" cy="0" r="10" fill="url(#hg-beam)"/>
   </g></g></g><g transform="translate(96,176) scale(1.08,1.03) translate(-96,-176)"><g id="bag-1950s" stroke-linejoin="round">
+    <g id="bag-1950s-cloth">
     <!-- Hose elbow from the bag's foot into the hood. -->
     <path d="M74,468 L98,466 L116,500 L94,508 Z" fill="#45463f" stroke="#1f201c" stroke-width="1.5"/>
     <path d="M80,478 L100,476 M86,490 L106,487" stroke="#2c2d28" stroke-width="2"/>
@@ -454,12 +465,15 @@
     <path d="M40,404 C66,396 100,398 119,406 L116,448 C112,470 99,479 84,479 C64,479 48,471 42,452 Z"
           fill="url(#b50-patch)" stroke="#2f311a" stroke-width="1.5"/>
     <path d="M43,410 C68,403 98,405 115,412" stroke="#d9cfa0" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <!-- Stitched hem under the board. -->
+    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
+    <g id="bag-1950s-board">
     <!-- Plain wooden top board that hangs the bag on the handle. No lettering. -->
     <path d="M14,152 L128,146 C133,146 135,149 135,153 L135,171 C135,175 132,178 128,178 L18,179 C14,179 12,176 12,172 L12,156 C12,153 13,152 14,152 Z"
           fill="url(#b50-wood)" stroke="#3a1608" stroke-width="2"/>
     <path d="M18,155 L128,150" stroke="#d7865a" stroke-width="1.5" fill="none" opacity="0.7" stroke-linecap="round"/>
-    <!-- Stitched hem under the board. -->
-    <path d="M24,184 L119,184" stroke="#f0c9a0" stroke-width="1.2" stroke-dasharray="4 3" fill="none" opacity="0.8"/>
+    </g>
   </g></g><g><g id="handle-1950s" stroke-linejoin="round">
     <!-- Cast neck that swivels in the hood socket. -->
     <path d="M107,508 L110,398 L130,398 L133,508 Z" fill="url(#hd50-cast)" stroke="#3b4248" stroke-width="1.5"/>
@@ -480,15 +494,18 @@
     <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#5b636a" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M126,370 L137,370 C142,370 143,373 143,377 L143,384" stroke="#c9d0d6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   </g></g><g><g id="hood-1950s" stroke-linejoin="round">
+    <g id="hood-1950s-nozzle">
     <!-- Nozzle: the low head that runs forward of the motor. -->
-    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+    <path d="M176,555 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L176,601 Z"
           fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
     <!-- Nozzle top ridge and the seam along its side. -->
-    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
-    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M182,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M178,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
     <!-- Rubber bumper on the front edge. -->
     <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
           stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="hood-1950s-housing">
     <!-- Motor housing: a cast dome over the rear of the head. -->
     <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
           fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
@@ -503,9 +520,12 @@
     <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
     <!-- A plain round medallion (no lettering). -->
     <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    </g>
+    <g id="hood-1950s-lamp">
     <!-- Small headlamp at the top front of the nozzle. -->
     <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
     <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+    </g>
   </g></g><g><g id="wheel">
     <circle cx="64" cy="582" r="18" fill="#1b1c1e" stroke="#000" stroke-width="1.5"/>
     <circle cx="64" cy="582" r="14" fill="none" stroke="#35383b" stroke-width="2"/>

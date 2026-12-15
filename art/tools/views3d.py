@@ -1,0 +1,442 @@
+"""Angled views of the vacuums, built from the flat part art.
+
+    python art/tools/views3d.py
+
+Each part's side drawing becomes a slab with a thickness: the drawing goes on the near face, and the edge band between
+the near and far outlines is shaded by how it faces the light. Tubes are drawn as round strokes along their centre
+line, the wheels as discs, and the wings as flat sheets turned out from the body. Two cameras look at the same
+layout:
+
+- isometric: parallel projection with fixed 30-degree axes;
+- three-quarter: mild perspective from the front left, close to a photo.
+
+Writes art/sheets/view-compare.svg. Standard library only.
+"""
+
+import math
+import random
+import re
+
+from compose import CATALOGUE, SHEETS, TITLE, Part, Sheet, text
+
+# ---------------------------------------------------------------------------------------------------------------
+# Vectors and cameras. Model space: x forward (the nozzle), y up, z toward the viewer's side of the vacuum, in art
+# units. The art's own y runs down with the floor at 600, so a point (x, y) on a drawing is (x, 600 - y) here.
+
+
+def add(a, b): return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+def sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+def mul(a, k): return (a[0] * k, a[1] * k, a[2] * k)
+def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def norm(a):
+    n = math.sqrt(dot(a, a))
+    return (a[0] / n, a[1] / n, a[2] / n)
+
+
+class Camera:
+    """Looks at `target` from direction (yaw, pitch). distance=None is a parallel (orthographic) projection."""
+
+    def __init__(self, yaw, pitch, distance=None):
+        t, p = math.radians(yaw), math.radians(pitch)
+        self.back = (math.cos(p) * math.sin(t), math.sin(p), math.cos(p) * math.cos(t))
+        self.right = norm((self.back[2], 0.0, -self.back[0]))
+        self.up = cross(self.back, self.right)
+        self.distance = distance
+
+    def project(self, w):
+        """World point to screen (x right, y down), and its depth (larger is nearer the camera)."""
+        if self.distance is None:
+            return (dot(w, self.right), -dot(w, self.up)), dot(w, self.back)
+        v = sub(w, mul(self.back, self.distance))
+        forward = -dot(v, self.back)
+        f = self.distance / forward
+        return (dot(v, self.right) * f, -dot(v, self.up) * f), -forward
+
+    def to_camera(self, w):
+        return self.back if self.distance is None else norm(sub(mul(self.back, self.distance), w))
+
+
+ISOMETRIC = Camera(45, math.degrees(math.atan(1 / math.sqrt(2))))  # the classic 35.26-degree pitch
+THREE_QUARTER = Camera(40, 17, distance=1500)
+LIGHT = norm((0.25, 1.0, 0.55))
+
+
+class Pose:
+    """Places the vacuum: tilt back about the hood pivot, then a camera, then onto the sheet at (ox, oy) scale k."""
+
+    PIVOT = (150, 40, 0)  # the hood pivot (art 150, 560)
+
+    def __init__(self, camera, ox, oy, k, tilt=0.0):
+        self.camera, self.ox, self.oy, self.k = camera, ox, oy, k
+        self.tilt = math.radians(tilt)
+        self.centre, _ = camera.project((0, 0, 0))
+
+    def world(self, m):
+        x, y, z = sub(m, self.PIVOT)
+        c, s = math.cos(self.tilt), math.sin(self.tilt)
+        return (x * c - y * s, x * s + y * c, z)  # positive tilt leans the handle back (+y toward -x)
+
+    def direction(self, d):
+        c, s = math.cos(self.tilt), math.sin(self.tilt)
+        return (d[0] * c - d[1] * s, d[0] * s + d[1] * c, d[2])
+
+    def screen_world(self, w):
+        (sx, sy), depth = self.camera.project(w)
+        return (self.ox + self.k * sx, self.oy + self.k * sy), depth
+
+    def screen(self, m):
+        return self.screen_world(self.world(m))[0]
+
+    def scale_at(self, m):
+        """Sheet pixels per model unit near point m (for stroke widths under perspective)."""
+        a, b = self.screen(m), self.screen(add(m, (0, 0, 1)))
+        c = self.screen(add(m, (1, 0, 0)))
+        return max(math.dist(a, c), math.dist(a, b) * 0.5, 0.01) if self.camera.distance else self.k * 0.8165
+
+    def plane_matrix(self, origin, eu, ev, at=(0.0, 0.0)):
+        """SVG matrix mapping 2D (u, v) to the screen through the model plane origin + u*eu + v*ev.
+
+        Exact for the parallel camera; for perspective it is the tangent at (u, v) = at, which is close enough for
+        parts this size.
+        """
+        def s(u, v):
+            return self.screen(add(origin, add(mul(eu, u), mul(ev, v))))
+        u0, v0 = at
+        p0, pu, pv = s(u0, v0), s(u0 + 1, v0), s(u0, v0 + 1)
+        a, b = pu[0] - p0[0], pu[1] - p0[1]
+        c, d = pv[0] - p0[0], pv[1] - p0[1]
+        e, f = p0[0] - a * u0 - c * v0, p0[1] - b * u0 - d * v0
+        return f"matrix({a:.5f},{b:.5f},{c:.5f},{d:.5f},{e:.2f},{f:.2f})"
+
+    def plane_matrix_world(self, origin, eu, ev, at=(0.0, 0.0)):
+        """As plane_matrix, but the plane is given in world space (after the tilt), for things that stay level."""
+        def s(u, v):
+            return self.screen_world(add(origin, add(mul(eu, u), mul(ev, v))))[0]
+        u0, v0 = at
+        p0, pu, pv = s(u0, v0), s(u0 + 1, v0), s(u0, v0 + 1)
+        a, b = pu[0] - p0[0], pu[1] - p0[1]
+        c, d = pv[0] - p0[0], pv[1] - p0[1]
+        e, f = p0[0] - a * u0 - c * v0, p0[1] - b * u0 - d * v0
+        return f"matrix({a:.5f},{b:.5f},{c:.5f},{d:.5f},{e:.2f},{f:.2f})"
+
+    def art_face(self, z, at):
+        """Matrix that draws flat art (art coordinates, y down) on the model plane at depth z."""
+        return self.plane_matrix((0, 600, z), (1, 0, 0), (0, -1, 0), at)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Outlines: flatten an SVG path (absolute M, L, C, Q, Z) into points.
+
+def flatten(d, steps=10):
+    tokens = re.findall(r"[MLCQZ]|-?\d+(?:\.\d+)?", d)
+    pts, i, cur, cmd = [], 0, (0.0, 0.0), None
+    while i < len(tokens):
+        if tokens[i] in "MLCQZ":
+            cmd = tokens[i]
+            i += 1
+            if cmd == "Z":
+                continue
+        n = {"M": 2, "L": 2, "C": 6, "Q": 4}[cmd]
+        v = [float(t) for t in tokens[i:i + n]]
+        i += n
+        if cmd in "ML":
+            cur = (v[0], v[1])
+            pts.append(cur)
+        elif cmd == "C":
+            p0, p1, p2, p3 = cur, (v[0], v[1]), (v[2], v[3]), (v[4], v[5])
+            for k in range(1, steps + 1):
+                t = k / steps
+                mt = 1 - t
+                pts.append(tuple(mt ** 3 * p0[j] + 3 * mt * mt * t * p1[j] + 3 * mt * t * t * p2[j] + t ** 3 * p3[j] for j in range(2)))
+            cur = p3
+        elif cmd == "Q":
+            p0, p1, p2 = cur, (v[0], v[1]), (v[2], v[3])
+            for k in range(1, steps + 1):
+                t = k / steps
+                mt = 1 - t
+                pts.append(tuple(mt * mt * p0[j] + 2 * mt * t * p1[j] + t * t * p2[j] for j in range(2)))
+            cur = p2
+    return pts
+
+
+def circle(cx, cy, r, n=28):
+    return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def group(part_id, group_id=None):
+    p = Part(part_id)
+    if group_id is None:
+        return p.body
+    return re.search(rf'<g id="{group_id}"[^>]*>(.*?)</g>', p.body, flags=re.S).group(1)
+
+
+def first_path(svg):
+    return re.search(r'<path[^>]* d="([^"]+)"', svg).group(1)
+
+
+def shade(hex_colour, f):
+    r, g, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#{:02x}{:02x}{:02x}".format(*(max(0, min(255, int(c * f))) for c in (r, g, b)))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Drawing primitives in a pose.
+
+def slab(pose, outline, z_near, z_far, colour, art=""):
+    """An extruded outline: the shaded edge band, then the flat art on the near face."""
+    area = sum(outline[i][0] * outline[(i + 1) % len(outline)][1] - outline[(i + 1) % len(outline)][0] * outline[i][1]
+               for i in range(len(outline)))
+    sign = 1 if area > 0 else -1  # art coordinates (y down): positive area is clockwise on screen
+    quads = []
+    for i in range(len(outline)):
+        (x0, y0), (x1, y1) = outline[i], outline[(i + 1) % len(outline)]
+        if (x0, y0) == (x1, y1):
+            continue
+        # Outward normal in model space (y up).
+        ex, ey = x1 - x0, -(y1 - y0)
+        n = norm((ey * sign, -ex * sign, 0.0)) if (ex or ey) else (0, 0, 1)
+        n = pose.direction(n)
+        mid = pose.world(((x0 + x1) / 2, 600 - (y0 + y1) / 2, (z_near + z_far) / 2))
+        if dot(n, pose.camera.to_camera(mid)) <= 0:
+            continue
+        corners = [(x0, y0, z_near), (x1, y1, z_near), (x1, y1, z_far), (x0, y0, z_far)]
+        pts = [pose.screen((x, 600 - y, z)) for x, y, z in corners]
+        depth = pose.screen_world(mid)[1]
+        f = 0.42 + 0.58 * max(0.0, dot(n, LIGHT))
+        c = shade(colour, f)
+        d = "M" + " L".join(f"{p[0]:.1f},{p[1]:.1f}" for p in pts) + " Z"
+        quads.append((depth, f"<path d='{d}' fill='{c}' stroke='{c}' stroke-width='0.8'/>"))
+    quads.sort(key=lambda q: q[0])
+    xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+    at = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+    face = f"<g transform='{pose.art_face(z_near, at)}'>{art}</g>" if art else ""
+    return "".join(q[1] for q in quads) + face
+
+
+def tube(pose, d, z, width, base, edge, light):
+    """A round tube along a path at depth z: outline, body and a highlight toward the light."""
+    pts = flatten(d, 12)
+    scr = [pose.screen((x, 600 - y, z)) for x, y in pts]
+    k = pose.scale_at((pts[0][0], 600 - pts[0][1], z))
+    path = "M" + " L".join(f"{p[0]:.1f},{p[1]:.1f}" for p in scr)
+    hl = "M" + " L".join(f"{p[0] - width * k * 0.22:.1f},{p[1] - width * k * 0.05:.1f}" for p in scr)
+    return (f"<path d='{path}' fill='none' stroke='{edge}' stroke-width='{(width + 3) * k:.1f}' stroke-linecap='round' stroke-linejoin='round'/>"
+            f"<path d='{path}' fill='none' stroke='{base}' stroke-width='{width * k:.1f}' stroke-linecap='round' stroke-linejoin='round'/>"
+            f"<path d='{hl}' fill='none' stroke='{light}' stroke-width='{width * k * 0.28:.1f}' stroke-linecap='round' opacity='0.85'/>")
+
+
+def handle_1950s(pose):
+    return "".join([
+        tube(pose, "M120,505 L120,400", 0, 20, "#a7afb6", "#3b4248", "#e3e8ec"),
+        tube(pose, "M120,400 L120,112", 0, 12, "#c3cad0", "#3b4248", "#ffffff"),
+        tube(pose, "M120,122 L120,98", 0, 19, "#9aa3ab", "#3b4248", "#dfe4e8"),
+        tube(pose, "M120,104 C120,80 121,61 128,47 C134,35 145,26 158,22", 0, 16, "#7b3a1b", "#3a1a0b", "#c4773f"),
+        tube(pose, "M124,134 L137,134 L143,141 L143,148", 0, 3.5, "#c9d0d6", "#4b535a", "#ffffff"),
+        tube(pose, "M124,370 L137,370 L143,377 L143,384", 0, 3.5, "#c9d0d6", "#4b535a", "#ffffff"),
+    ])
+
+
+def wheel(pose, z_near, z_far):
+    return slab(pose, circle(64, 582, 18), z_near, z_far, "#1b1c1e", group("wheel"))
+
+
+def headlamp(pose):
+    """A round lamp on the front face of the nozzle, facing forward (+x)."""
+    m = pose.plane_matrix((266, 34, 0), (0, 0, -1), (0, -1, 0))
+    return (f"<g transform='{m}'><circle r='12' fill='#d9dfe3' stroke='#3b4248' stroke-width='2'/>"
+            f"<circle r='8' fill='url(#h50-lens)'/><path d='M-4,-5 C-2,-7 1,-8 4,-7' stroke='#fff' stroke-width='2' fill='none'/></g>")
+
+
+def beam(pose, scale):
+    """The headlamp beam: level, pointing the way it flies (world +x), whatever the body's tilt."""
+    m = pose.plane_matrix_world(pose.world((268, 34, 0)), mul((1, 0, 0), scale), mul((0, 0, 1), scale))
+    return f"<g style='mix-blend-mode:screen' transform='{m}'>{group('headlight-glow')}</g>"
+
+
+def wing(pose, root, side, lift, scale, far):
+    """A wing as a flat sheet: root along the line of flight, spread out from the body (side = +1 near, -1 far) and
+    raised by lift. Wings stay level with the flight path rather than tilting with the body."""
+    a = math.radians(lift)
+    out = (0.0, math.sin(a), side * math.cos(a))
+    m = pose.plane_matrix_world(pose.world(root), (scale, 0, 0), mul(out, -scale), at=(0, -90))
+    f = " filter='url(#vc-far)'" if far else ""
+    return f"<g transform='{m}'{f}>{group('wing-fabric')}</g>"
+
+
+JET_X, JET_Y, JET_Z = (138, 214), 566, 106  # parts.json "jets": art x span, art y, and +/- z
+
+
+def jet_pod(pose, side):
+    """A chrome jet pod on one back corner of the nozzle head, its nozzle facing backward (-x)."""
+    z = side * JET_Z
+    x0, x1 = JET_X
+    return "".join([
+        tube(pose, f"M{x1},{JET_Y} L{x0 + 12},{JET_Y}", z, 24, "#b9c1c8", "#3b4248", "#f2f5f7"),
+        tube(pose, f"M{x0 + 12},{JET_Y} L{x0},{JET_Y}", z, 28, "#5d656c", "#23282c", "#9aa3ab"),
+        tube(pose, f"M{x1 - 16},{JET_Y} L{x1 - 26},{JET_Y}", z, 26, "#8f2a24", "#3d0a10", "#d5675c"),
+        # A short strut tying the pod to the nozzle's side.
+        tube(pose, f"M{x1 - 40},{JET_Y + 6} L{x1 - 40},{JET_Y + 6}", z - side * 12, 10, "#7d868e", "#2c3237", "#c9d0d6"),
+    ])
+
+
+def jet_flame(pose, side, length):
+    """The flame from one pod: level, firing straight back (world -x), stretched by `length` to flicker."""
+    z = side * JET_Z
+    m = pose.plane_matrix_world(pose.world((JET_X[0], 600 - JET_Y, z)), (-length, 0, 0), (0, 0, 1))
+    return f"<g style='mix-blend-mode:screen' transform='{m}'>{group('jet-flame')}</g>"
+
+
+def jet_smoke(pose, side, phase):
+    """Puffs drifting back from one jet; `phase` (0..1) slides them along the trail."""
+    z = side * JET_Z
+    start = pose.world((JET_X[0], 600 - JET_Y, z))
+    k = pose.scale_at((JET_X[0], 600 - JET_Y, z))
+    out = []
+    for i in range(4):
+        f = (i + phase) / 4
+        p, _ = pose.screen_world(add(start, (-150 - f * 260, 10 + f * 30, 0)))
+        out.append(f"<g transform='translate({p[0]:.1f},{p[1]:.1f}) scale({(0.35 + f * 0.6) * k:.3f})' opacity='{0.8 - f * 0.65:.2f}'>"
+                   f"{group('exhaust-puff')}</g>")
+    return "".join(out)
+
+
+def cord(pose, start, sway):
+    """The cord trailing behind in world space (-x), ending in a plug."""
+    w0 = pose.world(start)
+    pts = [w0, add(w0, (-70, 18 + sway, 30)), add(w0, (-150, -10 + sway, 55)), add(w0, (-230, 24 - sway, 70))]
+    s = [pose.screen_world(p)[0] for p in pts]
+    k = pose.scale_at(start)
+    d = (f"M{s[0][0]:.1f},{s[0][1]:.1f} C{s[1][0]:.1f},{s[1][1]:.1f} {s[1][0] - 20 * k:.1f},{s[2][1]:.1f} {s[2][0]:.1f},{s[2][1]:.1f} "
+         f"S{s[3][0] + 25 * k:.1f},{s[3][1]:.1f} {s[3][0]:.1f},{s[3][1]:.1f}")
+    return (f"<path d='{d}' fill='none' stroke='#5c4120' stroke-width='{7 * k:.1f}' stroke-linecap='round'/>"
+            f"<path d='{d}' fill='none' stroke='#7b5a2b' stroke-width='{5 * k:.1f}' stroke-linecap='round'/>"
+            f"<path d='{d}' fill='none' stroke='#c8a25a' stroke-width='{1.6 * k:.1f}' stroke-dasharray='{3 * k:.1f} {5 * k:.1f}'/>"
+            f"<g transform='translate({s[3][0]:.1f},{s[3][1]:.1f}) scale({k:.3f})'>"
+            f"<rect x='-22' y='-8' width='20' height='16' rx='4' fill='#2b2b2b' stroke='#111'/>"
+            f"<path d='M-22,-4 L-31,-4 M-22,4 L-31,4' stroke='#d8c27a' stroke-width='2.5' stroke-linecap='round'/></g>")
+
+
+def shadow(pose):
+    m = pose.plane_matrix((150, 0, 0), (1, 0, 0), (0, 0, 1))
+    return f"<g transform='{m}'><ellipse rx='170' ry='120' fill='url(#vc-floor)'/></g>"
+
+
+def vacuum_1950s(pose, flying=False, wings=False, puffed=False, flap=0.0, jets=False, flame=1.0):
+    """Draws the 1950s machine back to front. The camera is always on the +x, +y, +z side.
+
+    flap: wing-beat angle in degrees added to both wings' rest lift (+ up, - down). jets: twin pods with flames
+    whose length is scaled by `flame`.
+    """
+    nozzle_art, housing_art = group("hood-1950s", "hood-1950s-nozzle"), group("hood-1950s", "hood-1950s-housing")
+    cloth_art, board_art = group("bag-1950s", "bag-1950s-cloth"), group("bag-1950s", "bag-1950s-board")
+    bag_half = 54 if puffed else 46
+    out = []
+    if not flying:
+        out.append(shadow(pose))
+    if wings:
+        out.append(wing(pose, (70, 280, -bag_half), -1, 30 + flap, 1.1, far=True))
+    if jets:
+        out.append(jet_flame(pose, -1, flame))
+        out.append(jet_pod(pose, -1))
+    out.append(wheel(pose, -60, -72))
+    out.append(slab(pose, flatten(first_path(cloth_art.split("<!-- The cloth bag")[1])), bag_half, -bag_half, "#7a1820", cloth_art))
+    out.append(slab(pose, flatten(first_path(board_art)), 50, -50, "#6a2c14", board_art))
+    out.append(handle_1950s(pose))
+    if not flying:
+        out.append(f"<g transform='{pose.art_face(10, (145, 300))}'>{group('cord-coil-1950s')}</g>")
+    out.append(slab(pose, flatten(first_path(housing_art)), 60, -60, "#9aa3ab", housing_art))
+    out.append(wheel(pose, 72, 60))
+    out.append(slab(pose, flatten(first_path(nozzle_art)), 92, -92, "#a3acb4", nozzle_art))
+    if jets:
+        out.append(jet_flame(pose, 1, flame * 1.08))
+        out.append(jet_pod(pose, 1))
+    out.append(headlamp(pose))
+    if flying:
+        out.append(beam(pose, 1.2))
+    if wings:
+        out.append(wing(pose, (70, 280, bag_half), 1, 18 + flap, 1.2, far=False))
+    return "".join(out)
+
+
+def jet_trail(pose, phase=0.0):
+    """Smoke from both jets, and speed streaks along the line of flight."""
+    out = [jet_smoke(pose, -1, phase), jet_smoke(pose, 1, (phase + 0.5) % 1)]
+    a0, _ = pose.screen_world((0, 0, 0))
+    a1, _ = pose.screen_world((-100, 0, 0))
+    ang = math.degrees(math.atan2(a1[1] - a0[1], a1[0] - a0[0])) + 180  # streaks point back along the flight line
+    for dy, length, o in [(-120, 1.3, 0.5), (-30, 0.9, 0.4), (70, 1.4, 0.45), (150, 1.0, 0.3)]:
+        p, _ = pose.screen_world((-140, dy, 0))
+        out.append(f"<g transform='translate({p[0]:.1f},{p[1]:.1f}) rotate({ang:.1f}) scale({length})' opacity='{o}'>{group('speed-streak')}</g>")
+    return "".join(out)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+def view_compare():
+    s = Sheet(1800, 1880)
+    for pid in ("hood-1950s", "bag-1950s", "handle-1950s", "wheel", "cord-coil-1950s", "wing-fabric", "exhaust-puff",
+                "headlight-glow", "speed-streak", "jet-flame"):
+        s.defs[pid] = Part(pid).defs
+    s.extra_defs.append(
+        "<linearGradient id='vc-sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#050816'/>"
+        "<stop offset='0.6' stop-color='#141d42'/><stop offset='1' stop-color='#2a2a52'/></linearGradient>"
+        "<radialGradient id='vc-floor'><stop offset='0' stop-color='#000' stop-opacity='0.5'/>"
+        "<stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient>"
+        "<filter id='vc-far'><feComponentTransfer><feFuncR type='linear' slope='0.55'/><feFuncG type='linear' slope='0.55'/>"
+        "<feFuncB type='linear' slope='0.6'/></feComponentTransfer></filter>")
+    s.add("<rect width='1800' height='1880' fill='url(#vc-sky)'/>")
+    rng = random.Random(1950)
+    s.add("".join(f"<circle cx='{rng.uniform(0, 1800):.0f}' cy='{rng.uniform(0, 1880):.0f}' r='{rng.choice([0.7, 1, 1.4])}' "
+                  f"fill='#fff' opacity='{rng.uniform(0.25, 0.8):.2f}'/>" for _ in range(360)))
+    s.add(text(48, 64, f"{TITLE}: view comparison", 32, weight="600"))
+    s.add(text(48, 96, "The same 3D layout of the 1950s machine through two cameras. Both fly down to the lower right. "
+               "Pick one; the other parts follow.", 16, "#9aa6c4"))
+
+    rows = [
+        ("A. True isometric", "Parallel projection, fixed 30-degree axes, no perspective: every vacuum is the same "
+         "drawing wherever it is on screen.", ISOMETRIC, 140),
+        ("B. Three-quarter", "Mild perspective from the front left, like your photo: more natural, but tied to one "
+         "camera angle.", THREE_QUARTER, 790),
+    ]
+    for title, note, cam, top in rows:
+        s.add(f"<line x1='40' y1='{top - 14}' x2='1760' y2='{top - 14}' stroke='#2e3a64'/>")
+        s.add(text(48, top + 22, title, 26, weight="600"))
+        s.add(text(48, top + 48, note, 15, "#9aa6c4"))
+        k = 0.62
+        standing = Pose(cam, 330, top + 450, k)
+        s.add(vacuum_1950s(standing))
+        s.add(text(200, top + 600, "Standing", 18, weight="600"))
+        flying = Pose(cam, 930, top + 400, k, tilt=30)
+        s.add(vacuum_1950s(flying, flying=True, wings=True))
+        s.add(cord(flying, (143, 452, 6), 8))
+        s.add(text(760, top + 600, "Bag-wings, flying", 18, weight="600"))
+        jet = Pose(cam, 1500, top + 400, k, tilt=38)
+        s.add(jet_trail(jet))
+        s.add(vacuum_1950s(jet, flying=True, puffed=True, jets=True))
+        s.add(cord(jet, (143, 452, 6), 0))
+        s.add(text(1330, top + 600, "Jet glide, twin jets", 18, weight="600"))
+
+    top = 1440
+    s.add(f"<line x1='40' y1='{top - 14}' x2='1760' y2='{top - 14}' stroke='#2e3a64'/>")
+    s.add(text(48, top + 22, "Animation (shown in A; B moves the same way)", 26, weight="600"))
+    s.add(text(48, top + 48, "Frames left to right, looping. Wings beat about their root; the two jet flames flicker by "
+               "stretching and the smoke slides back. All of it is done on the GPU from the same parts.", 15, "#9aa6c4"))
+    k = 0.36
+    beats = [("up", 40), ("level", 0), ("down", -40), ("level", 0)]
+    for i, (name, flap) in enumerate(beats):
+        pose = Pose(ISOMETRIC, 170 + i * 205, top + 300, k, tilt=30)
+        s.add(vacuum_1950s(pose, flying=True, wings=True, flap=flap))
+        s.add(text(110 + i * 205, top + 400, f"Wing beat: {name}", 14, "#c9d2ea"))
+    for i, (flame, phase) in enumerate([(1.0, 0.0), (0.78, 0.25), (1.15, 0.5), (0.86, 0.75)]):
+        pose = Pose(ISOMETRIC, 1000 + i * 200, top + 290, k, tilt=38)
+        s.add(jet_trail(pose, phase))
+        s.add(vacuum_1950s(pose, flying=True, puffed=True, jets=True, flame=flame))
+        s.add(text(950 + i * 200, top + 400, f"Jets, frame {i + 1}", 14, "#c9d2ea"))
+    s.write("view-compare.svg")
+
+
+if __name__ == "__main__":
+    view_compare()

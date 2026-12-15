@@ -22,15 +22,18 @@
     </radialGradient>
   </defs>
   <g id="hood-1950s" stroke-linejoin="round">
+    <g id="hood-1950s-nozzle">
     <!-- Nozzle: the low head that runs forward of the motor. -->
-    <path d="M140,556 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L144,601 Z"
+    <path d="M176,555 L242,553 C256,553 264,561 265,574 L265,588 C265,597 259,601 250,601 L176,601 Z"
           fill="url(#h50-nozzle)" stroke="#3b4248" stroke-width="2"/>
     <!-- Nozzle top ridge and the seam along its side. -->
-    <path d="M168,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
-    <path d="M150,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
+    <path d="M182,562 L246,559" stroke="#f4f7f9" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+    <path d="M178,584 L260,584" stroke="#4b535a" stroke-width="1.5" fill="none" opacity="0.7"/>
     <!-- Rubber bumper on the front edge. -->
     <path d="M258,560 C266,562 269,570 269,578 L269,590 C269,596 265,599 260,599" stroke="#2a2a2a" stroke-width="6"
           stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="hood-1950s-housing">
     <!-- Motor housing: a cast dome over the rear of the head. -->
     <path d="M40,592 L40,558 C43,528 74,508 112,507 C146,506 168,520 176,546 L178,593 C178,597 174,600 170,600 L46,600 C42,600 40,597 40,592 Z"
           fill="url(#h50-metal)" stroke="#3b4248" stroke-width="2"/>
@@ -45,8 +48,11 @@
     <path d="M98,512 C98,498 142,498 142,512 Z" fill="#8f989f" stroke="#3b4248" stroke-width="2"/>
     <!-- A plain round medallion (no lettering). -->
     <circle cx="154" cy="534" r="8" fill="url(#h50-badge)" stroke="#d8dde1" stroke-width="2.5"/>
+    </g>
+    <g id="hood-1950s-lamp">
     <!-- Small headlamp at the top front of the nozzle. -->
     <circle cx="246" cy="566" r="8.5" fill="#d9dfe3" stroke="#3b4248" stroke-width="1.5"/>
     <circle cx="246" cy="566" r="5.5" fill="url(#h50-lens)"/>
+    </g>
   </g>
 </svg>
