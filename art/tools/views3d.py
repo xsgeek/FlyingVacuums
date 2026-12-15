@@ -231,7 +231,7 @@ def pillow(pose, outline, depth, cx, colour, art="", pattern=None, front_width=0
         ring.append((sx, depth * math.sin(t)))
     pts = [[((x - cx) * sx + cx, 600 - y, z) for x, y in outline] for sx, z in ring]
     centre = (cx, 600 - sum(y for _, y in outline) / len(outline), 0.0)
-    quads = []
+    quads, cloth = [], []
     n_out = len(outline)
     for r in range(rings - 1):
         a, b = pts[r], pts[r + 1]
@@ -252,20 +252,33 @@ def pillow(pose, outline, depth, cx, colour, art="", pattern=None, front_width=0
             scr = [pose.screen(c) for c in c4]
             d = "M" + " L".join(f"{q[0]:.1f},{q[1]:.1f}" for q in scr) + " Z"
             f = 0.42 + 0.58 * max(0.0, dot(n, LIGHT))
-            if pattern:
-                body = (f"<path d='{d}' fill='{pattern}' stroke='{shade(colour, f)}' stroke-width='0.6'/>"
-                        f"<path d='{d}' fill='#000' opacity='{(1 - f) * 0.85:.2f}'/>")
+            if pattern:  # the cloth is one patterned sheet clipped to the visible bands; only the shading is per band
+                cloth.append(d)
+                body = f"<path d='{d}' fill='#000' opacity='{(1 - f) * 0.85:.2f}'/>"
             else:
                 c = shade(colour, f)
                 body = f"<path d='{d}' fill='{c}' stroke='{c}' stroke-width='0.8'/>"
             quads.append((pose.screen_world(w)[1], body))
     quads.sort(key=lambda q: q[0])
+    sheet = ""
+    if cloth:
+        global CLIP_ID
+        CLIP_ID += 1
+        pts = [tuple(map(float, xy.split(","))) for d in cloth for xy in re.findall(r"-?[\d.]+,-?[\d.]+", d)]
+        x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+        x1, y1 = max(p[0] for p in pts), max(p[1] for p in pts)
+        sheet = (f"<defs><clipPath id='cloth{CLIP_ID}'>" + "".join(f"<path d='{d}'/>" for d in cloth) + "</clipPath></defs>"
+                 f"<rect x='{x0:.1f}' y='{y0:.1f}' width='{x1 - x0:.1f}' height='{y1 - y0:.1f}' fill='{pattern}' "
+                 f"clip-path='url(#cloth{CLIP_ID})'/>")
     sx, z = ring[-1]
     xs, ys = [p[0] for p in outline], [p[1] for p in outline]
     at = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
     face = (f"<g transform='{pose.art_face(z, at)} translate({cx},0) scale({sx:.3f},1) translate({-cx},0)'>{art}</g>"
             if art else "")
-    return "".join(q[1] for q in quads) + face
+    return sheet + "".join(q[1] for q in quads) + face
+
+
+CLIP_ID = 0
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -804,6 +817,120 @@ def defs_for(ids, extra=""):
     return "<defs>" + "".join(Part(i).defs for i in ids) + extra + "</defs>"
 
 
+# Direct2D draws a subset of SVG: no <pattern>, filters or blend modes. Bodies are rewritten to that subset: each
+# patterned fill becomes the pattern's tiles, clipped to the shape; a patterned stroke becomes a plain colour.
+
+def patterns_in(defs):
+    out = {}
+    for m in re.finditer(r'<pattern id="([^"]+)"[^>]*?width="([\d.]+)" height="([\d.]+)"[^>]*>(.*?)</pattern>', defs, re.S):
+        out[m.group(1)] = (float(m.group(2)), float(m.group(3)), re.sub(r"\s+", " ", m.group(4)).strip())
+    for m in re.finditer(r'<pattern id="([^"]+)"[^>]*?width="([\d.]+)" height="([\d.]+)"[^>]*>', defs):
+        pass
+    return out
+
+
+PLAIN_STROKE = {"b40-band": "#bdb8b2"}
+
+
+def attrs_of(tag):
+    return {m.group(1): m.group(3) for m in re.finditer(r'([\w:-]+)=([\'"])(.*?)\2', tag)}
+
+
+def tiles(pattern, x0, y0, x1, y1):
+    w, h, inner = pattern
+    out = []
+    ty = math.floor(y0 / h) * h
+    while ty < y1:
+        tx = math.floor(x0 / w) * w
+        while tx < x1:
+            out.append(f"<g transform='translate({tx:g},{ty:g})'>{inner}</g>")
+            tx += w
+        ty += h
+    return "".join(out)
+
+
+def for_direct2d(svg, pats):
+    clip_n = [0]
+
+    def fix(m):
+        tag = m.group(0)
+        a = attrs_of(tag)
+        fill = re.match(r"url\(#([^)]+)\)", a.get("fill", ""))
+        stroke = re.match(r"url\(#([^)]+)\)", a.get("stroke", ""))
+        if stroke and stroke.group(1) in pats:
+            tag = tag.replace(a["stroke"], PLAIN_STROKE.get(stroke.group(1), "#888888"))
+        if not (fill and fill.group(1) in pats):
+            return tag
+        pat = pats[fill.group(1)]
+        if tag.startswith("<rect"):
+            x0, y0 = float(a["x"]), float(a["y"])
+            x1, y1 = x0 + float(a["width"]), y0 + float(a["height"])
+            clip = a.get("clip-path")
+            return f"<g clip-path='{clip}'>{tiles(pat, x0, y0, x1, y1)}</g>" if clip else tiles(pat, x0, y0, x1, y1)
+        pts = flatten(a["d"])
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        clip_n[0] += 1
+        cid = f"d2dclip{clip_n[0]}"
+        out = (f"<defs><clipPath id='{cid}'><path d='{a['d']}'/></clipPath></defs>"
+               f"<g clip-path='url(#{cid})'>{tiles(pat, min(xs), min(ys), max(xs), max(ys))}</g>")
+        if "stroke" in a and a["stroke"] != "none":  # keep the outline as its own stroke-only path
+            keep = " ".join(f"{k}='{v}'" for k, v in a.items() if k.startswith("stroke") or k == "opacity")
+            out += f"<path d='{a['d']}' fill='none' {keep}/>"
+        return out
+
+    svg = re.sub(r"<(?:path|rect)\b[^>]*/>", fix, svg)
+    return re.sub(r"<pattern\b.*?</pattern>", "", svg, flags=re.S)
+
+
+SPRITES = [("body-standing", None), ("body-wings", None), ("body-jets", None)] + [(p, p) for p in MOVING_PARTS]
+
+
+def write_rig_header(manifest):
+    """The anchors and sprite list as C++ constants for the styles, and the resource list for the .scr."""
+    root = ART.parent
+    names = [n.replace("-", "_") for n, _ in SPRITES]
+    boxes = []
+    for n, part in SPRITES:
+        boxes.append(manifest["poses"][n[5:]]["viewBox"] if part is None else Part(part).view_box)
+    f = lambda v: f"{v:.4f}f"
+    lines = ["// Generated by art/tools/views3d.py from the art. Do not edit; run the script.",
+             "#pragma once", "", "namespace fv::art {", "",
+             "// Sprites in atlas order. view_box is the sprite's own coordinates (x, y, width, height).",
+             "struct SpriteDef {", "    const char* resource;", "    float view_box[4];", "};", "",
+             "enum Sprite : unsigned short {"]
+    lines += [f"    {n}," for n in names] + ["    sprite_count,", "};", "",
+                                              "inline constexpr SpriteDef sprites[sprite_count] = {"]
+    for n, b in zip(names, boxes):
+        lines.append(f'    {{"{n.upper()}", {{{", ".join(f(float(v)) for v in b)}}}}},')
+    lines += ["};", "", "struct Vec2 {", "    float x, y;", "};", "",
+              "// Screen pixels per world unit along each world axis: x forward, y up, z toward the near side."]
+    for axis in "xyz":
+        v = manifest["projection"][axis]
+        lines.append(f"inline constexpr Vec2 axis_{axis} = {{{f(v[0])}, {f(v[1])}}};")
+    lines += ["", "// Where moving parts attach, in body-sprite coordinates (origin at the hood pivot)."]
+    for pose, data in manifest["poses"].items():
+        for k, v in data["anchors"].items():
+            lines.append(f"inline constexpr Vec2 {pose}_{k} = {{{f(v[0])}, {f(v[1])}}};")
+    w = manifest["wings"]
+    lines += ["", f"inline constexpr float wing_near_lift_deg = {f(w['near']['lift'])};",
+              f"inline constexpr float wing_near_scale = {f(w['near']['scale'])};",
+              f"inline constexpr float wing_far_lift_deg = {f(w['far']['lift'])};",
+              f"inline constexpr float wing_far_scale = {f(w['far']['scale'])};",
+              f"inline constexpr float wing_beat_deg = {f(w['beat_deg'])};",
+              f"inline constexpr float beam_scale = {f(manifest['beam']['scale'])};",
+              f"inline constexpr float cord_length = {f(manifest['cord']['length'])};",
+              "", "} // namespace fv::art", ""]
+    out = root / "src" / "styles" / "art" / "rig.h"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    rc = ["// Generated by art/tools/views3d.py. The sprites, embedded in the .scr. Paths are from src/platform/windows."]
+    for (n, part), name in zip(SPRITES, names):
+        path = f"../../../art/atlas/{n}.svg" if part is None else f"../../../art/parts/{part}.svg"
+        rc.append(f'{name.upper()} RCDATA "{path}"')
+    (root / "src" / "styles" / "art" / "sprites.rc").write_text("\r\n".join(rc) + "\r\n", encoding="utf-8")
+    print(f"wrote {out}")
+
+
 def export_atlas():
     import json
     ATLAS.mkdir(exist_ok=True)
@@ -812,8 +939,10 @@ def export_atlas():
         art, box = body_svg(name)
         extra = ("<radialGradient id='vc-floor'><stop offset='0' stop-color='#000' stop-opacity='0.5'/>"
                  "<stop offset='1' stop-color='#000' stop-opacity='0'/></radialGradient>")
+        defs = defs_for(BODY_DEFS, extra)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str, box))}" data-sprite="body-{name}">'
-               f"{defs_for(BODY_DEFS, extra)}<g id='body-{name}'>{art}</g></svg>\n")
+               f"{defs}<g id='body-{name}'>{art}</g></svg>\n")
+        svg = for_direct2d(svg, patterns_in(defs))
         (ATLAS / f"body-{name}.svg").write_text(svg, encoding="utf-8")
         poses[name] = {"sprite": f"atlas/body-{name}.svg", "viewBox": box, "tilt_deg": TILT[name], "anchors": rig(name)}
     manifest = {
@@ -954,4 +1083,6 @@ requestAnimationFrame(frame);
 
 if __name__ == "__main__":
     isometric_sheet()
-    flight_preview(export_atlas())
+    manifest = export_atlas()
+    write_rig_header(manifest)
+    flight_preview(manifest)
