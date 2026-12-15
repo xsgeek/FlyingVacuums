@@ -10,6 +10,7 @@ END
 
 // The art, as SVG, baked into the texture atlas at start-up.
 #include "../../styles/art/sprites.rc"
+#include "../../styles/starfield/starfield.rc"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,1,0,0

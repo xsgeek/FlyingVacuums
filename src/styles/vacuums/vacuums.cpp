@@ -34,6 +34,10 @@ const fv_style_info* describe() {
         fv_style_info s{};
         s.id = "vacuums";
         s.name = "Before Light Flying Vacuums";
+        s.description = "A fleet of 1950s vacuum cleaners with satin wings or twin jets, flying over a starry sky.";
+        s.background[0] = 0.031f;
+        s.background[1] = 0.047f;
+        s.background[2] = 0.11f;
         s.sprite_count = art::sprite_count;
         s.sprites = g_sprites;
         s.bake_scale_per_height = 0.44f / 900.0f;

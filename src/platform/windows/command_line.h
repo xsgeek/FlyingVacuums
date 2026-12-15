@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace fv::win {
 
@@ -18,6 +20,8 @@ struct SaverCommand {
     SaverMode mode = SaverMode::Configure;
     std::uintptr_t parent = 0;       // the window handle for Preview and Configure, 0 if none
     float exit_after_seconds = 0;    // "/exit-after <seconds>": stop by itself (testing); 0 means never
+    std::wstring module;             // "/module <id>": which Saver Style Module to run; empty means the default
+    std::vector<std::pair<std::wstring, std::wstring>> options; // "/set key=value", any number of times
     float lose_device_after_seconds = 0; // "/lose-device <seconds>": act as if the GPU reset then (testing)
     std::wstring log_path;           // "/log <file>": also write the timing log to this file (rest of the line)
     std::wstring snapshot_path;      // for Snapshot
@@ -25,7 +29,7 @@ struct SaverCommand {
 };
 
 // Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", and after the
-// mode "/exit-after 10", "/lose-device 5" and "/log <file>". Anything unknown means Configure.
+// mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5" and "/log <file>". Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
 } // namespace fv::win

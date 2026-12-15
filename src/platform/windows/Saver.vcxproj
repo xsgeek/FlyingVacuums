@@ -90,6 +90,8 @@
     <ClCompile Include="saver_app.cpp" />
     <ClCompile Include="..\..\core\svg_recorder.cpp" />
     <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
+    <ClCompile Include="..\..\styles\registry.cpp" />
+    <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="shaders\sprite_vs.hlsl">
@@ -122,6 +124,8 @@
     <ClInclude Include="..\..\core\svg_recorder.h" />
     <ClInclude Include="..\..\styles\art\rig.h" />
     <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
+    <ClInclude Include="..\..\styles\registry.h" />
+    <ClInclude Include="..\..\styles\starfield\starfield.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -77,6 +77,7 @@ private:
     UINT instance_capacity_ = 0;
     UINT atlas_width_ = 0, atlas_height_ = 0;
     float scale_ = 0;
+    float background_[4] = {0, 0, 0, 1};
 };
 
 } // namespace fv::win

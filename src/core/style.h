@@ -11,11 +11,13 @@
 extern "C" {
 #endif
 
-#define FV_STYLE_ABI 1
+#define FV_STYLE_ABI 2
 
 typedef struct fv_style_info {
-    const char* id;   // e.g. "test-flight"
-    const char* name; // shown to people
+    const char* id;          // e.g. "vacuums"
+    const char* name;        // shown to people
+    const char* description; // one sentence, shown to people and AI agents
+    float background[3];     // the sky behind everything: red, green, blue, 0 to 1
     uint32_t sprite_count;
     const fv_sprite_def* sprites;
     float bake_scale_per_height; // the largest sprite scale the style uses, per pixel of screen height

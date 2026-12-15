@@ -5,11 +5,13 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "log.h"
 #include "renderer.h"
-#include "styles/vacuums/vacuums.h"
+#include "styles/registry.h"
 
 namespace fv::win {
 namespace {
@@ -29,6 +31,7 @@ struct Output {
 struct App {
     SaverMode mode = SaverMode::Fullscreen;
     const fv_style_api* api = nullptr;
+    std::vector<std::pair<std::string, std::string>> options; // from /set, given to every output's style
     Renderer renderer;
     std::vector<std::unique_ptr<Output>> outputs;
     POINT first_mouse{};
@@ -36,6 +39,16 @@ struct App {
 };
 
 App* g_app = nullptr;
+
+std::string utf8(const std::wstring& text) {
+    std::string out;
+    const int n = WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+    if (n > 0) {
+        out.resize(static_cast<size_t>(n));
+        WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
+    }
+    return out;
+}
 
 // After the GPU resets or its driver changes, everything made with the old device is gone: make it all again for
 // the same windows. The styles keep their state, so the flight carries on where it was.
@@ -133,6 +146,9 @@ bool add_output(App& app, HWND window, UINT width, UINT height, uint32_t seed) {
     o->style = app.api->create(seed);
     if (!o->style) return false;
     app.api->resize(o->style, static_cast<float>(width), static_cast<float>(height));
+    for (const auto& [key, value] : app.options)
+        if (!app.api->apply(o->style, key.c_str(), value.c_str()))
+            log_line(L"%hs does not take %hs=%hs", info->id, key.c_str(), value.c_str());
     if (window ? !app.renderer.attach(o->target, window, width, height)
                : !app.renderer.create_offscreen(o->target, width, height))
         return false;
@@ -166,8 +182,17 @@ int run_saver(const SaverCommand& command) {
     App app;
     g_app = &app;
     app.mode = command.mode;
-    app.api = fv::styles::vacuums();
+    app.api = fv::styles::default_style();
+    if (!command.module.empty()) {
+        app.api = fv::styles::find(utf8(command.module).c_str());
+        if (!app.api) {
+            log_line(L"there is no module called %ls", command.module.c_str());
+            return 1;
+        }
+    }
+    for (const auto& [key, value] : command.options) app.options.emplace_back(utf8(key), utf8(value));
     const fv_style_info* info = app.api->describe();
+    log_line(L"module %hs", info->id);
     if (!app.renderer.create()) {
         log_line(L"could not create a Direct3D 11 device");
         return 2;

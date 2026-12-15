@@ -16,7 +16,6 @@ namespace {
 
 constexpr UINT atlas_padding = 4;   // keeps neighbours apart in the smaller mip levels
 constexpr UINT strip_vertices = 18; // 8 rows, as in sprite.hlsl
-constexpr FLOAT sky[4] = {0.031f, 0.047f, 0.11f, 1.0f};
 
 bool load_resource(const char* name, const void*& data, DWORD& size) {
     HRSRC found = FindResourceA(nullptr, name, MAKEINTRESOURCEA(10)); // RT_RCDATA
@@ -205,6 +204,7 @@ bool Renderer::bake(const fv_style_info& info, float scale) {
     context_->GenerateMips(atlas_.Get());
     atlas_width_ = width;
     atlas_height_ = height;
+    for (int k = 0; k < 3; ++k) background_[k] = info.background[k];
     scale_ = scale;
     return ensure_instance_buffer(info.max_instances);
 }
@@ -293,7 +293,7 @@ void Renderer::wait(const Target& target) const {
 void Renderer::draw(Target& target, const fv_frame& frame) {
     ID3D11RenderTargetView* view = target.view.Get();
     context_->OMSetRenderTargets(1, &view, nullptr);
-    context_->ClearRenderTargetView(view, sky);
+    context_->ClearRenderTargetView(view, background_);
     const D3D11_VIEWPORT vp = {0, 0, static_cast<float>(target.width), static_cast<float>(target.height), 0, 1};
     context_->RSSetViewports(1, &vp);
     const UINT count = std::min(frame.count, instance_capacity_);

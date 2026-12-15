@@ -12,6 +12,8 @@
 
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
+#include "styles/registry.h"
+#include "styles/starfield/starfield.h"
 #include "styles/vacuums/vacuums.h"
 
 namespace {
@@ -48,6 +50,10 @@ void command_line_tests() {
     check(snap.mode == SaverMode::Snapshot && snap.snapshot_path == L"out.png" && snap.snapshot_seconds == 2.5f,
           "/snapshot path seconds");
     check(parse_command_line(L"/s /lose-device 5").lose_device_after_seconds == 5, "/lose-device seconds");
+    const auto m = parse_command_line(L"/w /module starfield-warp /set speed=2 /set density=0.5");
+    check(m.module == L"starfield-warp" && m.options.size() == 2 && m.options[1].first == L"density" &&
+              m.options[1].second == L"0.5",
+          "/module and /set");
 }
 
 // Runs a style for a number of frames and checks every frame it sends.
@@ -92,11 +98,14 @@ void settings_tests() {
     api->destroy(s);
 }
 
-void style_tests() {
-    const fv_style_api* api = fv::styles::vacuums();
+// Every module: sound frames, the same seed gives the same frame, and frame 300 matches its approved snapshot.
+void style_tests(const fv_style_api* api) {
     const fv_style_info* info = api->describe();
-    check(api->abi == FV_STYLE_ABI, "the vacuums style uses this ABI");
-    check(info->sprite_count > 0 && info->max_instances > 0, "the vacuums style describes its sprites");
+    const std::string id = info->id;
+    auto say = [&](const char* what) { return id + ": " + what; };
+    check(api->abi == FV_STYLE_ABI, say("uses this ABI").c_str());
+    check(info->sprite_count > 0 && info->max_instances > 0 && info->name && info->description,
+          say("describes itself and its sprites").c_str());
 
     std::vector<fv_instance> storage(info->max_instances);
     fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
@@ -120,26 +129,97 @@ void style_tests() {
             known = known && n.sprite < info->sprite_count;
         }
     }
-    check(fits, "every frame fits in max_instances");
-    check(finite, "every matrix is finite");
-    check(known, "every sprite is one the style described");
+    check(fits, say("every frame fits in max_instances").c_str());
+    check(finite, say("every matrix is finite").c_str());
+    check(known, say("every sprite is one the style described").c_str());
 
     const std::string recorded = fv::record_svg(frame, *info);
     frame.count = 0;
     api->emit(b, &frame);
-    check(fv::record_svg(frame, *info) == recorded, "the same seed gives the same frame");
+    check(fv::record_svg(frame, *info) == recorded, say("the same seed gives the same frame").c_str());
     api->destroy(a);
     api->destroy(b);
 
-    const std::wstring dir = snapshot_dir();
-    std::ifstream approved(dir + L"vacuums.approved.svg", std::ios::binary);
+    const std::wstring dir = snapshot_dir(), name(id.begin(), id.end());
+    std::ifstream approved(dir + name + L".approved.svg", std::ios::binary);
     std::stringstream text;
     text << approved.rdbuf();
     std::string expected = text.str();
     for (size_t at; (at = expected.find('\r')) != std::string::npos;) expected.erase(at, 1);
     const bool same = approved && expected == recorded;
-    check(same, "frame 300 matches tests/snapshots/vacuums.approved.svg");
-    if (!same) std::ofstream(dir + L"vacuums.received.svg", std::ios::binary) << recorded;
+    check(same, say("frame 300 matches its approved snapshot in tests/snapshots").c_str());
+    if (!same) std::ofstream(dir + name + L".received.svg", std::ios::binary) << recorded;
+}
+
+void starfield_tests() {
+    const fv_style_api* api = fv::styles::starfield();
+    std::vector<fv_instance> storage(api->describe()->max_instances);
+    fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
+    void* s = api->create(3);
+    api->resize(s, 1600, 900);
+    check(api->apply(s, "speed", "2") == 1 && api->apply(s, "density", "0.5") == 1, "starfield: speed and density are accepted");
+    check(api->apply(s, "speed", "0") == 0 && api->apply(s, "density", "9") == 0 && api->apply(s, "count", "5") == 0,
+          "starfield: bad settings are refused");
+    api->apply(s, "speed", "1");
+
+    // Follow each star: as it moves out it may grow, but never past a third more than when it was first seen.
+    std::vector<float> first, last_r;
+    bool capped = true, grows = true, outward = true;
+    for (int i = 0; i < 400; ++i) {
+        api->update(s, 1.0f / 30);
+        frame.count = 0;
+        api->emit(s, &frame);
+        if (first.empty()) {
+            first.assign(frame.count, 0);
+            last_r.assign(frame.count, 0);
+        }
+        for (uint32_t k = 0; k < frame.count && k < first.size(); ++k) {
+            const fv_instance& n = frame.items[k];
+            const float across = n.m.a, r = std::hypot(n.m.e - 800, n.m.f - 450);
+            if (first[k] == 0 || r < last_r[k]) first[k] = across; // new, or born again at the centre
+            else {
+                grows = grows && across >= first[k] * 0.9999f;
+                outward = outward && r > last_r[k];
+            }
+            capped = capped && across <= first[k] * (4.0f / 3.0f) * 1.0001f;
+            last_r[k] = r;
+        }
+    }
+    check(outward, "starfield: stars only move outward");
+    check(grows, "starfield: stars never shrink as they go");
+    check(capped, "starfield: no star grows more than a third");
+    api->destroy(s);
+}
+
+void warp_tests() {
+    const fv_style_api* api = fv::styles::starfield_warp();
+    std::vector<fv_instance> storage(api->describe()->max_instances);
+    fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
+    void* s = api->create(5);
+    api->resize(s, 1600, 900);
+    const float reach = 0.5f * std::hypot(1600.0f, 900.0f);
+    std::vector<float> last_r, last_length;
+    bool longer = true, blue_inside = true, red_outside = true;
+    for (int i = 0; i < 300; ++i) {
+        api->update(s, 1.0f / 30);
+        frame.count = 0;
+        api->emit(s, &frame);
+        last_r.resize(frame.count, 0);
+        last_length.resize(frame.count, 0);
+        for (uint32_t k = 0; k + 1 < frame.count; k += 2) { // a streak, then its star
+            const fv_instance& n = frame.items[k];
+            const float r = std::hypot(n.m.e - 800, n.m.f - 450), length = std::hypot(n.m.a, n.m.b) * 100;
+            if (r > last_r[k] && last_length[k] > 0) longer = longer && length >= last_length[k] * 0.9999f;
+            if (n.tint[2] > n.tint[0] + 0.05f) blue_inside = blue_inside && r < 0.55f * reach;
+            if (n.tint[0] > n.tint[2] + 0.05f) red_outside = red_outside && r > 0.2f * reach;
+            last_r[k] = r;
+            last_length[k] = length;
+        }
+    }
+    check(longer, "starfield-warp: streaks get longer as they go out");
+    check(blue_inside, "starfield-warp: blue streaks are near the centre");
+    check(red_outside, "starfield-warp: red streaks are near the edges");
+    api->destroy(s);
 }
 
 } // namespace
@@ -147,7 +227,12 @@ void style_tests() {
 int main() {
     command_line_tests();
     settings_tests();
-    style_tests();
+    starfield_tests();
+    warp_tests();
+    std::size_t count = 0;
+    const fv_style_api* const* list = fv::styles::all(count);
+    check(count == 3 && fv::styles::find("starfield-warp") && !fv::styles::find("nope"), "the module list");
+    for (std::size_t i = 0; i < count; ++i) style_tests(list[i]);
     std::printf("%s: %d failure(s)\n", g_failures ? "FAILED" : "ok", g_failures);
     return g_failures ? 1 : 0;
 }

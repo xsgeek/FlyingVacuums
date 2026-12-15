@@ -53,6 +53,13 @@ void read_options(const wchar_t* p, SaverCommand& command) {
         if (word.empty()) return;
         if (is_switch(word, L"exit-after")) {
             command.exit_after_seconds = to_float(read_word(p));
+        } else if (is_switch(word, L"module")) {
+            command.module = read_word(p);
+        } else if (is_switch(word, L"set")) {
+            const std::wstring pair = read_word(p);
+            const size_t equals = pair.find(L'=');
+            if (equals != std::wstring::npos && equals > 0)
+                command.options.emplace_back(pair.substr(0, equals), pair.substr(equals + 1));
         } else if (is_switch(word, L"lose-device")) {
             command.lose_device_after_seconds = to_float(read_word(p));
         } else if (is_switch(word, L"log")) {
