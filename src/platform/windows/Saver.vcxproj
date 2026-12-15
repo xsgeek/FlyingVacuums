@@ -89,7 +89,7 @@
     <ClCompile Include="renderer.cpp" />
     <ClCompile Include="saver_app.cpp" />
     <ClCompile Include="..\..\core\svg_recorder.cpp" />
-    <ClCompile Include="..\..\styles\test_flight\test_flight.cpp" />
+    <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="shaders\sprite_vs.hlsl">
@@ -121,7 +121,7 @@
     <ClInclude Include="..\..\core\affine.h" />
     <ClInclude Include="..\..\core\svg_recorder.h" />
     <ClInclude Include="..\..\styles\art\rig.h" />
-    <ClInclude Include="..\..\styles\test_flight\test_flight.h" />
+    <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

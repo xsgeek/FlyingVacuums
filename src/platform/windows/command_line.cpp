@@ -53,6 +53,8 @@ void read_options(const wchar_t* p, SaverCommand& command) {
         if (word.empty()) return;
         if (is_switch(word, L"exit-after")) {
             command.exit_after_seconds = to_float(read_word(p));
+        } else if (is_switch(word, L"lose-device")) {
+            command.lose_device_after_seconds = to_float(read_word(p));
         } else if (is_switch(word, L"log")) {
             std::wstring rest = skip_spaces(p);
             while (!rest.empty() && (rest.back() == L' ' || rest.back() == L'\t')) rest.pop_back();

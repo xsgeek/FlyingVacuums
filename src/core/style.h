@@ -22,12 +22,14 @@ typedef struct fv_style_info {
     uint32_t max_instances;      // the most instances one frame can hold
 } fv_style_info;
 
+enum fv_quality { FV_QUALITY_LOW = 0, FV_QUALITY_FULL = 1 };
+
 typedef struct fv_style_api {
     uint32_t abi; // FV_STYLE_ABI
     const fv_style_info* (*describe)(void);
     void* (*create)(uint32_t seed); // all memory the style needs is taken here
     void (*resize)(void* style, float width, float height);
-    void (*set_quality)(void* style, int quality); // 0 low, 1 full
+    void (*set_quality)(void* style, int quality); // FV_QUALITY_LOW or FV_QUALITY_FULL
     void (*update)(void* style, float dt);        // the only source of time
     void (*emit)(void* style, fv_frame* frame);   // back to front; never allocates
     int (*apply)(void* style, const char* key, const char* value); // returns 1 if the setting was understood

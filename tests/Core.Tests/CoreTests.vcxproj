@@ -70,7 +70,7 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="..\..\src\core\svg_recorder.cpp" />
-    <ClCompile Include="..\..\src\styles\test_flight\test_flight.cpp" />
+    <ClCompile Include="..\..\src\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\src\platform\windows\command_line.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

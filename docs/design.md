@@ -110,6 +110,21 @@ or nearly blank). If the rules can't be checked, it animates normally. The rules
 
 The server listens on loopback only and needs the token. It has no file or system tools.
 
+## Running it while developing
+
+Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for development and tests:
+
+| Switch | Does |
+|---|---|
+| `/w` | Runs in a normal 1280x720 window. Esc closes it. |
+| `/snapshot <file.png> [seconds]` | Flies for that many seconds (3 by default) off screen, then saves a 1600x900 PNG. |
+| `/exit-after <seconds>` | Stops by itself. |
+| `/lose-device <seconds>` | Acts as if the GPU reset at that time, to test recovery. |
+| `/log <file>` | Also writes the timing log (fps, processor time per frame) to a file. It always goes to the debugger output. |
+
+`CoreTests.exe` checks the portable code and compares a recorded frame with `tests/snapshots/vacuums.approved.svg`.
+When the art or the style changes on purpose, check `vacuums.received.svg` and rename it to the approved file.
+
 ## Milestones
 
 | | Milestone |

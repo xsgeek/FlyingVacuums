@@ -12,7 +12,7 @@
 
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
-#include "styles/test_flight/test_flight.h"
+#include "styles/vacuums/vacuums.h"
 
 namespace {
 
@@ -47,13 +47,56 @@ void command_line_tests() {
     const auto snap = parse_command_line(L"/snapshot out.png 2.5");
     check(snap.mode == SaverMode::Snapshot && snap.snapshot_path == L"out.png" && snap.snapshot_seconds == 2.5f,
           "/snapshot path seconds");
+    check(parse_command_line(L"/s /lose-device 5").lose_device_after_seconds == 5, "/lose-device seconds");
+}
+
+// Runs a style for a number of frames and checks every frame it sends.
+bool frames_are_sound(const fv_style_api* api, void* style, std::vector<fv_instance>& storage, int frames) {
+    const fv_style_info* info = api->describe();
+    fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
+    bool sound = true;
+    for (int i = 0; i < frames; ++i) {
+        api->update(style, 1.0f / 30);
+        frame.count = 0;
+        api->emit(style, &frame);
+        sound = sound && frame.count < frame.capacity; // never full: nothing was dropped
+        for (uint32_t k = 0; k < frame.count; ++k) {
+            const fv_instance& n = frame.items[k];
+            const float v[6] = {n.m.a, n.m.b, n.m.c, n.m.d, n.m.e, n.m.f};
+            for (float x : v) sound = sound && std::isfinite(x);
+            for (float x : n.shape) sound = sound && std::isfinite(x);
+            sound = sound && n.sprite < info->sprite_count;
+        }
+    }
+    return sound;
+}
+
+void settings_tests() {
+    const fv_style_api* api = fv::styles::vacuums();
+    const fv_style_info* info = api->describe();
+    std::vector<fv_instance> storage(info->max_instances);
+    void* s = api->create(7);
+    api->resize(s, 1600, 900);
+    check(api->apply(s, "style", "jets") == 1 && api->apply(s, "count", "24") == 1 && api->apply(s, "speed", "3") == 1,
+          "style, count and speed are accepted");
+    check(frames_are_sound(api, s, storage, 120), "24 jets at full speed fit and stay finite");
+    check(api->apply(s, "style", "rockets") == 0 && api->apply(s, "count", "0") == 0 && api->apply(s, "count", "25") == 0 &&
+              api->apply(s, "count", "3x") == 0 && api->apply(s, "speed", "9") == 0 && api->apply(s, "colour", "red") == 0,
+          "bad settings are refused");
+    api->set_quality(s, FV_QUALITY_LOW);
+    check(frames_are_sound(api, s, storage, 60), "low quality frames are sound");
+    api->apply(s, "style", "wings");
+    api->apply(s, "count", "1");
+    api->set_quality(s, FV_QUALITY_FULL);
+    check(frames_are_sound(api, s, storage, 60), "a single vacuum is sound");
+    api->destroy(s);
 }
 
 void style_tests() {
-    const fv_style_api* api = fv::styles::test_flight();
+    const fv_style_api* api = fv::styles::vacuums();
     const fv_style_info* info = api->describe();
-    check(api->abi == FV_STYLE_ABI, "test flight uses this ABI");
-    check(info->sprite_count > 0 && info->max_instances > 0, "test flight describes its sprites");
+    check(api->abi == FV_STYLE_ABI, "the vacuums style uses this ABI");
+    check(info->sprite_count > 0 && info->max_instances > 0, "the vacuums style describes its sprites");
 
     std::vector<fv_instance> storage(info->max_instances);
     fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
@@ -68,11 +111,12 @@ void style_tests() {
         api->update(b, 1.0f / 30);
         frame.count = 0;
         api->emit(a, &frame);
-        fits = fits && frame.count <= info->max_instances;
+        fits = fits && frame.count < info->max_instances;
         for (uint32_t k = 0; k < frame.count; ++k) {
             const fv_instance& n = frame.items[k];
             const float v[6] = {n.m.a, n.m.b, n.m.c, n.m.d, n.m.e, n.m.f};
             for (float x : v) finite = finite && std::isfinite(x);
+            for (float x : n.shape) finite = finite && std::isfinite(x);
             known = known && n.sprite < info->sprite_count;
         }
     }
@@ -88,20 +132,21 @@ void style_tests() {
     api->destroy(b);
 
     const std::wstring dir = snapshot_dir();
-    std::ifstream approved(dir + L"test-flight.approved.svg", std::ios::binary);
+    std::ifstream approved(dir + L"vacuums.approved.svg", std::ios::binary);
     std::stringstream text;
     text << approved.rdbuf();
     std::string expected = text.str();
     for (size_t at; (at = expected.find('\r')) != std::string::npos;) expected.erase(at, 1);
     const bool same = approved && expected == recorded;
-    check(same, "frame 300 matches tests/snapshots/test-flight.approved.svg");
-    if (!same) std::ofstream(dir + L"test-flight.received.svg", std::ios::binary) << recorded;
+    check(same, "frame 300 matches tests/snapshots/vacuums.approved.svg");
+    if (!same) std::ofstream(dir + L"vacuums.received.svg", std::ios::binary) << recorded;
 }
 
 } // namespace
 
 int main() {
     command_line_tests();
+    settings_tests();
     style_tests();
     std::printf("%s: %d failure(s)\n", g_failures ? "FAILED" : "ok", g_failures);
     return g_failures ? 1 : 0;

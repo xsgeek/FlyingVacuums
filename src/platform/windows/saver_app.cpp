@@ -9,7 +9,7 @@
 
 #include "log.h"
 #include "renderer.h"
-#include "styles/test_flight/test_flight.h"
+#include "styles/vacuums/vacuums.h"
 
 namespace fv::win {
 namespace {
@@ -36,6 +36,23 @@ struct App {
 };
 
 App* g_app = nullptr;
+
+// After the GPU resets or its driver changes, everything made with the old device is gone: make it all again for
+// the same windows. The styles keep their state, so the flight carries on where it was.
+bool recover(App& app, float scale) {
+    for (auto& o : app.outputs) app.renderer.release(o->target);
+    app.renderer.reset();
+    if (!app.renderer.create() || !app.renderer.bake(*app.api->describe(), scale)) return false;
+    for (auto& o : app.outputs) {
+        RECT r;
+        GetClientRect(o->window, &r);
+        if (!app.renderer.attach(o->target, o->window, static_cast<UINT>(std::max(1L, r.right)),
+                                 static_cast<UINT>(std::max(1L, r.bottom))))
+            return false;
+        o->resized = true;
+    }
+    return true;
+}
 
 Output* output_for(HWND window) {
     for (auto& o : g_app->outputs)
@@ -149,7 +166,7 @@ int run_saver(const SaverCommand& command) {
     App app;
     g_app = &app;
     app.mode = command.mode;
-    app.api = fv::styles::test_flight();
+    app.api = fv::styles::vacuums();
     const fv_style_info* info = app.api->describe();
     if (!app.renderer.create()) {
         log_line(L"could not create a Direct3D 11 device");
@@ -246,6 +263,8 @@ int run_saver(const SaverCommand& command) {
     auto ticks = [](const FILETIME& f) { return (static_cast<ULONGLONG>(f.dwHighDateTime) << 32) | f.dwLowDateTime; };
 
     int result = 0;
+    bool recovering = false, simulated_loss = false;
+    double lost_at = 0, retry_at = 0;
     while (!app.quitting) {
         const DWORD woke = MsgWaitForMultipleObjectsEx(1, &timer, INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         MSG msg;
@@ -257,6 +276,22 @@ int run_saver(const SaverCommand& command) {
         if (app.quitting || woke != WAIT_OBJECT_0) continue;
 
         QueryPerformanceCounter(&now);
+        if (recovering) {
+            const double since = (now.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
+            if (since < retry_at) continue;
+            if (recover(app, scale)) {
+                log_line(L"the graphics device is back after %.1f s", since - lost_at);
+                recovering = false;
+                QueryPerformanceCounter(&last);
+            } else if (since - lost_at > 30) {
+                log_line(L"the graphics device did not come back");
+                result = 5;
+                break;
+            } else {
+                retry_at = since + 1; // try again in a second
+            }
+            continue;
+        }
         const float dt = std::min(0.1f, static_cast<float>((now.QuadPart - last.QuadPart) / static_cast<double>(freq.QuadPart)));
         last = now;
         for (auto& o : app.outputs) {
@@ -281,13 +316,18 @@ int run_saver(const SaverCommand& command) {
         work_seconds += (done.QuadPart - now.QuadPart) / static_cast<double>(freq.QuadPart);
         bool lost = false;
         for (auto& o : app.outputs) lost = lost || !app.renderer.present(o->target);
-        if (lost) {
-            result = 5; // recovering from a lost device comes in F3
-            break;
-        }
         ++frames;
 
         const double elapsed = (done.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
+        if (!simulated_loss && command.lose_device_after_seconds > 0 && elapsed >= command.lose_device_after_seconds) {
+            simulated_loss = lost = true;
+            log_line(L"acting as if the graphics device was lost (/lose-device)");
+        }
+        if (lost) {
+            recovering = true;
+            lost_at = retry_at = elapsed;
+            continue;
+        }
         if (elapsed >= report_at) {
             GetThreadTimes(GetCurrentThread(), &created, &ended, &kernel1, &user1);
             const double cpu = ((ticks(kernel1) - ticks(kernel0)) + (ticks(user1) - ticks(user0))) / 1e4; // ms
