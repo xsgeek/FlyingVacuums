@@ -71,6 +71,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="..\..\src\core\svg_recorder.cpp" />
     <ClCompile Include="..\..\src\core\json.cpp" />
+    <ClCompile Include="..\..\src\core\activity.cpp" />
     <ClCompile Include="..\..\src\core\settings_model.cpp" />
     <ClCompile Include="..\..\src\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\src\styles\registry.cpp" />

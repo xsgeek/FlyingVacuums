@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "core/activity.h"
 #include "core/json.h"
 #include "core/settings_model.h"
 #include "core/svg_recorder.h"
@@ -107,6 +108,152 @@ void json_tests() {
     check(refused, "json: refuses broken text and leaves the value alone");
     std::string deep(200, '[');
     check(!fv::json::parse(deep + std::string(200, ']'), v), "json: refuses nesting deeper than 64");
+}
+
+// A pretend machine for the activity rules: files in memory, tasks by name, and a fixed clock.
+struct FakeProbe : fv::activity::Probe {
+    using Answer = fv::activity::Answer;
+    std::vector<std::pair<std::string, std::string>> files;
+    std::vector<std::string> unreadable;
+    std::vector<std::pair<std::string, std::string>> running; // folder, name
+    bool scheduler_broken = false;
+    int64_t local = fv::activity::civil_seconds(2026, 12, 12, 21, 0, 0);
+    int64_t utc = fv::activity::civil_seconds(2026, 12, 13, 5, 0, 0);
+
+    Answer file_exists(const std::string& path) override {
+        for (const auto& u : unreadable)
+            if (u == path) return Answer::yes;
+        for (const auto& [name, text] : files)
+            if (name == path) return Answer::yes;
+        return Answer::no;
+    }
+    Answer read_text(const std::string& path, std::string& text) override {
+        for (const auto& u : unreadable)
+            if (u == path) return Answer::unknown;
+        for (const auto& [name, contents] : files)
+            if (name == path) {
+                text = contents;
+                return Answer::yes;
+            }
+        return Answer::no;
+    }
+    Answer task_running(const std::string& folder, const std::string& contains) override {
+        if (scheduler_broken) return Answer::unknown;
+        for (const auto& [f, name] : running)
+            if (f == folder && name.find(contains) != std::string::npos) return Answer::yes;
+        return Answer::no;
+    }
+    int64_t now_local() override { return local; }
+    int64_t now_utc() override { return utc; }
+};
+
+void activity_tests() {
+    using namespace fv::activity;
+    using fv::json::Value;
+    const char* sample = R"({
+  "comment": "keep me",
+  "quietMode": "black",
+  "holdMinutes": 10,
+  "onError": "animate",
+  "rules": [
+    { "name": "benchmark running", "type": "jsonEquals", "path": "C:\\s\\status.json", "field": "phase", "value": "benchmark" },
+    { "name": "benchmark task", "type": "taskRunning", "folder": "\\Example\\", "nameContains": "benchmark", "note": "x" },
+    { "name": "schedule held", "type": "futureTimestamp", "path": "C:\\s\\hold-until" },
+    { "name": "build running", "type": "fileExists", "path": "C:\\s\\busy.flag" }
+  ]
+})";
+    Value doc;
+    check(fv::json::parse(sample, doc), "activity: the sample reads");
+    const Rules rules = read_rules(doc);
+    check(rules.rules.size() == 4 && rules.problems.empty() && rules.quiet == Mode::black && rules.hold_minutes == 10 &&
+              rules.rules[1].type == RuleType::task_running && rules.rules[1].folder == "\\Example\\",
+          "activity: every rule of the sample is understood");
+
+    Value written = doc;
+    write_rules(written, rules);
+    Rules again = read_rules(written);
+    check(written.find("comment") && written.find("onError") && written.find("rules")->items[1].find("note") &&
+              again.rules.size() == 4 && again.rules[0].value.text == "benchmark",
+          "activity: writing the rules back keeps the keys it does not know");
+
+    Value bad;
+    fv::json::parse(R"({"quietMode": "full", "holdMinutes": -1, "rules": [ {"type": "fileExists"},
+        {"name": "x", "type": "guess", "path": "p"}, {"name": "y", "type": "jsonEquals", "path": "p", "field": "f"},
+        {"name": "z", "type": "taskRunning", "folder": "\\A\\", "nameContains": "job"}, 7 ]})", bad);
+    const Rules partial = read_rules(bad);
+    check(partial.rules.size() == 1 && partial.rules[0].name == "z" && partial.problems.size() == 6 &&
+              partial.quiet == Mode::black && partial.hold_minutes == 10,
+          "activity: incomplete rules are skipped and named, bad settings fall back");
+    check(read_rules(Value::of(3.0)).problems.size() == 1 && read_rules(Value::object()).rules.empty(),
+          "activity: a file that is not an object, or has no rules, gives no rules");
+
+    check(civil_seconds(1970, 1, 1, 0, 0, 0) == 0 && civil_seconds(2000, 3, 1, 0, 0, 0) == 951868800,
+          "activity: calendar seconds");
+    int64_t t = 0;
+    bool utc = true;
+    check(parse_iso_time("2026-12-13T07:00:00", t, utc) && !utc && t == civil_seconds(2026, 12, 13, 7, 0, 0),
+          "activity: a local ISO time");
+    check(parse_iso_time("\xEF\xBB\xBF" "2026-12-13T07:00:00.125\r\n", t, utc) && t == civil_seconds(2026, 12, 13, 7, 0, 0),
+          "activity: a byte-order mark, fractions and a line break are fine");
+    check(parse_iso_time("2026-12-13", t, utc) && t == civil_seconds(2026, 12, 13, 0, 0, 0), "activity: a date alone");
+    check(parse_iso_time("2026-12-13T07:00Z", t, utc) && utc && t == civil_seconds(2026, 12, 13, 7, 0, 0),
+          "activity: a UTC time");
+    check(parse_iso_time("2026-12-13T07:00:00+01:00", t, utc) && utc && t == civil_seconds(2026, 12, 13, 6, 0, 0) &&
+              parse_iso_time("2026-12-13T07:00:00-0130", t, utc) && t == civil_seconds(2026, 12, 13, 8, 30, 0),
+          "activity: a time with an offset");
+    bool refused = true;
+    for (const char* text : {"", "tomorrow", "2026-02-30", "2026-12-13T25:00", "2026-12-13T07", "2026-12-13x",
+                             "2026-12-13T07:00+5", "12/13/2026"})
+        refused = refused && !parse_iso_time(text, t, utc);
+    check(refused, "activity: things that are not ISO times are refused");
+
+    FakeProbe probe;
+    probe.files = {{"C:\\s\\status.json", R"({"phase": "day"})"}};
+    Check c = check(rules, probe);
+    check(c.matched < 0 && c.results.size() == 4 && c.results[0].answer == Answer::no, "activity: nothing running");
+
+    probe.files = {{"C:\\s\\status.json", "\xEF\xBB\xBF{\"phase\": \"benchmark\"}"}};
+    check(check(rules, probe).matched == 0, "activity: a JSON field match");
+    probe.files = {{"C:\\s\\hold-until", "2026-12-13T07:00:00"}};
+    check(check(rules, probe).matched == 2, "activity: a time still ahead matches");
+    probe.files = {{"C:\\s\\hold-until", "2026-12-12T07:00:00"}};
+    check(check(rules, probe).matched < 0, "activity: a time that has passed does not");
+    probe.files = {{"C:\\s\\hold-until", "2026-12-13T04:00:00Z"}};
+    check(check(rules, probe).matched < 0, "activity: a UTC time is compared with UTC");
+    probe.files = {{"C:\\s\\busy.flag", ""}};
+    check(check(rules, probe).matched == 3, "activity: a file that exists");
+    probe.files.clear();
+    probe.running = {{"\\Example\\", "nightly benchmark v3"}};
+    check(check(rules, probe).matched == 1, "activity: a running task");
+
+    probe.running.clear();
+    probe.scheduler_broken = true;
+    probe.files = {{"C:\\s\\status.json", "{not json"}, {"C:\\s\\hold-until", "soon"}};
+    c = check(rules, probe);
+    check(c.matched < 0 && c.results[0].answer == Answer::unknown && c.results[1].answer == Answer::unknown &&
+              c.results[2].answer == Answer::unknown && !c.results[0].note.empty(),
+          "activity: rules that can't be checked are unknown, not matches");
+    probe.files.push_back({"C:\\s\\busy.flag", ""});
+    check(check(rules, probe).matched == 3, "activity: a match wins over rules that can't be checked");
+
+    Monitor monitor;
+    Check none, first;
+    first.matched = 0;
+    check(monitor.update(rules, none, 0) == Mode::full && monitor.reason().empty(), "activity: full when nothing matches");
+    check(monitor.update(rules, first, 10) == Mode::black && monitor.reason() == "benchmark running",
+          "activity: quiet while a rule matches");
+    check(monitor.update(rules, none, 20) == Mode::black && monitor.reason() == "benchmark running (held)" &&
+              monitor.update(rules, none, 609) == Mode::black,
+          "activity: still quiet during the hold");
+    check(monitor.update(rules, none, 610) == Mode::full && monitor.reason().empty(), "activity: full after the hold");
+    Rules low = rules;
+    low.quiet = Mode::low;
+    low.hold_minutes = 0;
+    check(monitor.update(low, first, 700) == Mode::low && monitor.update(low, none, 701) == Mode::full,
+          "activity: low mode, and no hold");
+    Mode m = Mode::full;
+    check(parse_mode("black", m) && m == Mode::black && !parse_mode("dark", m) && std::string(mode_name(Mode::low)) == "low",
+          "activity: mode names");
 }
 
 void saved_settings_tests() {
@@ -308,6 +455,7 @@ void warp_tests() {
 int main() {
     command_line_tests();
     json_tests();
+    activity_tests();
     saved_settings_tests();
     settings_tests();
     starfield_tests();
