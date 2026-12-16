@@ -33,6 +33,17 @@ if (-not $program) {
 }
 $program = (Resolve-Path $program).Path
 
+# In a repository build, the host (the tray app that serves MCP) is published next to the screen saver first.
+$project = Join-Path $PSScriptRoot '..\src\Host\FlyingVacuums.Host.csproj'
+if ((Test-Path $project) -and -not (Test-Path (Join-Path $PSScriptRoot 'FlyingVacuums.scr'))) {
+    if (Get-Command dotnet -ErrorAction SilentlyContinue) {
+        & dotnet publish $project -c $Configuration -r "win-$($arch.ToLower())" "-p:Platform=$arch" -nologo -v:q
+        if ($LASTEXITCODE -ne 0) { throw 'The host did not build.' }
+    } else {
+        Write-Warning 'dotnet was not found, so the host (MCP) is not installed. The screen saver works without it.'
+    }
+}
+
 $arguments = @('/install')
 if ($SetDefault) { $arguments += '/set-default' }
 if ($Quiet) { $arguments += '/quiet' }

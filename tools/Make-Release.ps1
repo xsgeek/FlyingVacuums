@@ -4,7 +4,8 @@
     release: out\release\BeforeLightFlyingVacuums-<version>-<arch>.zip.
 
 .DESCRIPTION
-    Each zip holds FlyingVacuums.scr, Install.ps1, Uninstall.ps1, README.md and LICENSE. Nothing is uploaded.
+    Each zip holds FlyingVacuums.scr, FlyingVacuums.Host.exe (the tray app that serves MCP, self-contained),
+    Install.ps1, Uninstall.ps1, README.md and LICENSE. Nothing is uploaded.
 #>
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
@@ -29,11 +30,13 @@ foreach ($arch in 'ARM64', 'x64') {
     $out = Join-Path $root "out\$arch\Release"
     & (Join-Path $out 'CoreTests.exe') | Select-Object -Last 1
     if ($LASTEXITCODE -ne 0) { throw "The $arch tests failed." }
+    & dotnet publish (Join-Path $root 'src\Host\FlyingVacuums.Host.csproj') -c Release -r "win-$($arch.ToLower())" "-p:Platform=$arch" -nologo -v:q
+    if ($LASTEXITCODE -ne 0) { throw "The $arch host did not publish." }
 
     $stage = Join-Path $release "stage-$arch"
     Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
     New-Item -ItemType Directory $stage | Out-Null
-    Copy-Item (Join-Path $out 'FlyingVacuums.scr'), (Join-Path $root 'install\Install.ps1'), (Join-Path $root 'install\Uninstall.ps1'),
+    Copy-Item (Join-Path $out 'FlyingVacuums.scr'), (Join-Path $out 'FlyingVacuums.Host.exe'), (Join-Path $root 'install\Install.ps1'), (Join-Path $root 'install\Uninstall.ps1'),
         (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') $stage
     $zip = Join-Path $release "BeforeLightFlyingVacuums-$version-$($arch.ToLower()).zip"
     Remove-Item $zip -ErrorAction SilentlyContinue

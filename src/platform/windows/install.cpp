@@ -24,12 +24,18 @@ constexpr wchar_t program_name[] = L"FlyingVacuums.scr";
 // The same program under an .exe name, for the Start menu entry: Windows opens every .scr with '"%1" /S', which
 // drops a shortcut's own arguments, so a shortcut to the .scr always starts the saver instead of its settings.
 constexpr wchar_t settings_name[] = L"FlyingVacuums.exe";
+// The tray host that serves MCP (src/Host). Optional: a build without it installs the screen saver alone.
+constexpr wchar_t host_name[] = L"FlyingVacuums.Host.exe";
+constexpr wchar_t host_run_value[] = L"Before Light Flying Vacuums host";
+constexpr wchar_t run_key[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t host_exit_event[] = L"Local\\FlyingVacuums.Host.Exit"; // the host closes when this is set
+constexpr wchar_t host_mutex[] = L"Local\\FlyingVacuums.Host";           // held while a host runs
 constexpr wchar_t shortcut_name[] = L"Before Light Flying Vacuums settings.lnk";
 constexpr wchar_t uninstall_key[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\FlyingVacuums";
 constexpr wchar_t repo_url[] = L"https://github.com/xsgeek/FlyingVacuums";
 
-// Everything that is installed, from the folder the installing program is in. The host's files (F5) join this list.
-const wchar_t* const program_files[] = {program_name, settings_name};
+// Everything that is installed, from the folder the installing program is in.
+const wchar_t* const program_files[] = {program_name, settings_name, host_name};
 
 std::wstring known_folder(REFKNOWNFOLDERID id) {
     PWSTR path = nullptr;
@@ -71,6 +77,32 @@ bool copy_in(const std::wstring& from, const std::wstring& to, const wchar_t* na
     }
     // A copy of a download keeps the "came from the internet" mark, which would ask for permission at every start.
     DeleteFileW((to + L":Zone.Identifier").c_str());
+    return true;
+}
+
+// Asks a running host to close (it holds its program file open), and waits up to 5 seconds for it.
+void close_host() {
+    HANDLE exit = OpenEventW(EVENT_MODIFY_STATE, FALSE, host_exit_event);
+    if (!exit) return;
+    SetEvent(exit);
+    CloseHandle(exit);
+    for (int i = 0; i < 50; ++i) {
+        HANDLE running = OpenMutexW(SYNCHRONIZE, FALSE, host_mutex);
+        if (!running) return;
+        CloseHandle(running);
+        Sleep(100);
+    }
+    log_line(L"the host did not close");
+}
+
+bool start_program(const std::wstring& program, const wchar_t* arguments) {
+    std::wstring line = L"\"" + program + L"\"" + arguments;
+    STARTUPINFOW si{sizeof si};
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, folder_of(program).c_str(), &si, &pi))
+        return false;
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
     return true;
 }
 
@@ -156,11 +188,18 @@ int run_install(const SaverCommand& command) {
         say(command, L"The install folder could not be made.", MB_ICONERROR);
         result = 3;
     }
+    const std::wstring host = folder + L"\\" + host_name;
+    const bool have_host = GetFileAttributesW((source + L"\\" + host_name).c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!result && have_host) close_host();
     for (const wchar_t* name : program_files) {
         if (result) break;
         // The program itself may have any name (a download, a build); everything else keeps its own.
         const bool is_this_program = name == program_name || name == settings_name;
         const std::wstring from = is_this_program ? self : source + L"\\" + name;
+        if (name == host_name && !have_host) {
+            log_line(L"no %ls next to this program: installing the screen saver without it", host_name);
+            continue;
+        }
         if (!copy_in(from, folder + L"\\" + name, name)) {
             say(command, std::wstring(L"Could not copy ") + name + L". Is the screen saver running?", MB_ICONERROR);
             result = 3;
@@ -171,6 +210,15 @@ int run_install(const SaverCommand& command) {
         result = 3;
     }
     if (!result && !make_shortcut(folder + L"\\" + settings_name)) log_line(L"could not make the Start menu shortcut"); // not fatal
+    // The host starts at sign-in, and now.
+    if (!result && have_host) {
+        HKEY run = nullptr;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, run_key, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &run, nullptr) == ERROR_SUCCESS) {
+            if (!set_string(run, host_run_value, L"\"" + host + L"\"")) log_line(L"could not make the host start at sign-in");
+            RegCloseKey(run);
+        }
+        if (!start_program(host, L"")) log_line(L"could not start the host");
+    }
     if (!result && command.set_default) {
         WindowsSaver before = read_windows_saver(program), after = before;
         after.ours = true;
@@ -184,13 +232,7 @@ int run_install(const SaverCommand& command) {
                         L"Before Light Flying Vacuums is installed. You will find its settings in the Start menu.\n\n"
                         L"Open the settings now?",
                         product, MB_YESNO | MB_ICONINFORMATION) == IDYES) {
-            std::wstring line = L"\"" + program + L"\" /c";
-            STARTUPINFOW si{sizeof si};
-            PROCESS_INFORMATION pi{};
-            if (CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, folder.c_str(), &si, &pi)) {
-                CloseHandle(pi.hThread);
-                CloseHandle(pi.hProcess);
-            }
+            start_program(program, L" /c");
         }
     }
     if (SUCCEEDED(com)) CoUninitialize();
@@ -209,6 +251,8 @@ int run_uninstall(const SaverCommand& command) {
     const std::wstring self = this_program_path(), folder = install_folder();
     const std::wstring program = folder + L"\\" + program_name;
 
+    close_host();
+    RegDeleteKeyValueW(HKEY_CURRENT_USER, run_key, host_run_value);
     stop_being_the_saver(program);
     stop_being_the_saver(folder + L"\\" + settings_name); // set by an older settings window run from the Start menu
     stop_being_the_saver(self);
@@ -217,6 +261,8 @@ int run_uninstall(const SaverCommand& command) {
     RegDeleteKeyW(HKEY_CURRENT_USER, uninstall_key);
     if (remove_settings) {
         DeleteFileW(settings_path().c_str());
+        DeleteFileW((settings_folder() + L"\\token").c_str());    // the host's MCP token
+        DeleteFileW((settings_folder() + L"\\host.log").c_str());
         RemoveDirectoryW(settings_folder().c_str()); // only if nothing else is in it
     }
 
