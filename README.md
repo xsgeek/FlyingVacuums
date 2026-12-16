@@ -91,8 +91,8 @@ More detail, and the plans for a setup program, winget and the Microsoft Store, 
 | F0–F3 | The art, the Direct3D 11 renderer, the `.scr`, and the vacuums | Done |
 | | Star Field and Star Field Warp | Done |
 | F8 | The settings window, the icon, install and uninstall | Done |
-| F4 | **Activity modes**: stay out of the way of heavy work | Next |
-| F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Planned |
+| F4 | **Activity modes**: stay out of the way of heavy work | Done |
+| F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Next |
 | F6 | **Scenes**: new modules an AI can write, which you approve on screen | Planned |
 | F7 | **Measuring**: processor, memory and GPU use in each mode | Planned |
 
@@ -104,6 +104,10 @@ matches, and for 10 minutes after, it drops to:
 
 - **Low**: a few vacuums, about 2 frames a second, on the main monitor only.
 - **Black**: the screen stays saved but shows nothing, and the GPU is released. Any key or mouse move still ends it.
+
+To use it, copy [docs/activity-rules.sample.json](docs/activity-rules.sample.json) to
+`%LOCALAPPDATA%\FlyingVacuums\activity-rules.json` and change the paths and names to your own. The settings window
+shows what the rules find right now.
 
 ### F5: the MCP host
 

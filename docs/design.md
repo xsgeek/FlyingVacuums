@@ -126,14 +126,24 @@ The saver checks a set of **activity rules** every 10 seconds:
 - a scheduled task whose name matches is running.
 
 While any rule matches, and for 10 minutes after the last match clears, the saver drops to the mode you chose (low
-or black). If the rules can't be checked, it animates normally. The rules are kept in local settings; see
-[activity-rules.sample.json](activity-rules.sample.json).
+or black). A rule that can't be checked (a file that isn't JSON, a Task Scheduler error) counts as not matching, so
+any rule that does match still wins; if nothing can be checked, it animates normally.
+
+- The rules are kept in `%LOCALAPPDATA%\FlyingVacuums\activity-rules.json`, apart from `settings.json`; see
+  [activity-rules.sample.json](activity-rules.sample.json). Paths may use environment variables such as `%TEMP%`.
+  With no rules file, the saver always plays in full.
+- They apply to the full-screen saver (`/s`). The Settings preview and `/w` play in full unless given `/rules` or
+  `/mode`.
+- The first check is made before the first frame, so a quiet saver never flashes the fleet. Later checks run on a
+  thread-pool timer, so a slow check never holds up a frame. Files and Task Scheduler are only read.
+- The settings window has an **Activity** section that shows the mode the rules ask for now and what each rule
+  found. Editing the rules there will come later; the rules code already writes them back with unknown keys kept.
 
 | Mode | What it draws |
 |---|---|
 | Full | The whole fleet on every monitor, capped at 30 fps. |
-| Low | 3 vacuums at about 2 fps, on the primary monitor only. |
-| Black | The screen stays saved but shows nothing: every monitor is plain black and the GPU device is released. A mouse move or key press still ends the saver. Black pixels can't burn in, so nothing moves. |
+| Low | 3 vacuums at about 2 fps, on the primary monitor only. The other monitors show one black frame, then their swap chains are released. |
+| Black | The screen stays saved but shows nothing: every monitor shows one black frame and the GPU device is released (no GPU memory). The saver wakes once a second. A mouse move or key press still ends it. Black pixels can't burn in, so nothing moves. |
 
 ## MCP tools
 
@@ -188,6 +198,8 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | `/lose-device <seconds>` | Acts as if the GPU reset at that time, to test recovery. |
 | `/log <file>` | Also writes the timing log (fps, processor time per frame, working set) to a file. It always goes to the debugger output. |
 | `/theme light\|dark` | With `/c`: the settings window in that look, whatever Windows uses. |
+| `/rules <file>` | Uses that activity rules file, also with `/w`, `/p` and `/c`. |
+| `/mode full\|low\|black` | Draws in that mode and ignores the activity rules. |
 
 `/module` and `/set` override the saved settings. `/snapshot` ignores the saved settings, so a snapshot is the same
 on every machine.
