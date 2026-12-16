@@ -1,6 +1,7 @@
 #include "saver_app.h"
 
 #include <windows.h>
+#include <psapi.h>
 
 #include <algorithm>
 #include <cmath>
@@ -32,6 +33,19 @@ struct App {
 };
 
 App* g_app = nullptr;
+
+double working_set_mb() {
+    PROCESS_MEMORY_COUNTERS counters{sizeof counters};
+    return GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof counters) ? counters.WorkingSetSize / 1048576.0 : 0;
+}
+
+// Start-up touches many pages once (the graphics driver, the bake, the settings) and never again. Handing them back
+// to Windows takes the working set from about 58 MB to under 10 MB; the pages the frame loop uses come back at once.
+void trim_working_set() {
+    const double before = working_set_mb();
+    SetProcessWorkingSetSize(GetCurrentProcess(), static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
+    log_line(L"trimmed the working set from %.1f MB to %.1f MB", before, working_set_mb());
+}
 
 // After the GPU resets or its driver changes, everything made with the old device is gone: make it all again for
 // the same windows. The styles keep their state, so the flight carries on where it was.
@@ -243,6 +257,7 @@ int run_saver(const SaverCommand& command) {
     QueryPerformanceCounter(&start);
     last = start;
     double report_at = 10.0, work_seconds = 0;
+    double trim_at = 2.0; // once the first frames are drawn; again after the device comes back
     unsigned frames = 0, instances = 0;
     FILETIME created, ended, kernel0, user0, kernel1, user1;
     GetThreadTimes(GetCurrentThread(), &created, &ended, &kernel0, &user0);
@@ -268,6 +283,7 @@ int run_saver(const SaverCommand& command) {
             if (recover(app, scale)) {
                 log_line(L"the graphics device is back after %.1f s", since - lost_at);
                 recovering = false;
+                trim_at = since + 2;
                 QueryPerformanceCounter(&last);
             } else if (since - lost_at > 30) {
                 log_line(L"the graphics device did not come back");
@@ -301,12 +317,17 @@ int run_saver(const SaverCommand& command) {
             lost_at = retry_at = elapsed;
             continue;
         }
+        if (trim_at > 0 && elapsed >= trim_at) {
+            trim_working_set();
+            trim_at = 0;
+        }
         if (elapsed >= report_at) {
             GetThreadTimes(GetCurrentThread(), &created, &ended, &kernel1, &user1);
             const double cpu = ((ticks(kernel1) - ticks(kernel0)) + (ticks(user1) - ticks(user0))) / 1e4; // ms
-            log_line(L"%.1f fps, frame work %.3f ms, processor %.3f ms a frame, %u instances a frame, %zu output(s)",
+            log_line(L"%.1f fps, frame work %.3f ms, processor %.3f ms a frame, %u instances a frame, %zu output(s), "
+                     L"working set %.1f MB",
                      frames / 10.0, work_seconds * 1000.0 / std::max(1u, frames), cpu / std::max(1u, frames),
-                     instances / std::max(1u, frames), app.outputs.size());
+                     instances / std::max(1u, frames), app.outputs.size(), working_set_mb());
             kernel0 = kernel1;
             user0 = user1;
             frames = instances = 0;

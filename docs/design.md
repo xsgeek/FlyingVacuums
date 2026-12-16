@@ -84,6 +84,8 @@ Before Light Flying Vacuums draws its art as vectors, but turns them into GPU te
    - the thread sleeps between frames;
    - no allocations in the frame loop;
    - one device shared by all monitors.
+   - two seconds in, and again after the device comes back, the saver hands its start-up pages back to Windows
+     (the driver, the bake): its working set drops from about 58 MB to about 10 MB, at no cost per frame.
 
 ## Saver Style Modules
 
@@ -184,7 +186,7 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | `/snapshot <file.png> [seconds]` | Flies for that many seconds (3 by default) off screen, then saves a 1600x900 PNG. |
 | `/exit-after <seconds>` | Stops by itself. |
 | `/lose-device <seconds>` | Acts as if the GPU reset at that time, to test recovery. |
-| `/log <file>` | Also writes the timing log (fps, processor time per frame) to a file. It always goes to the debugger output. |
+| `/log <file>` | Also writes the timing log (fps, processor time per frame, working set) to a file. It always goes to the debugger output. |
 | `/theme light\|dark` | With `/c`: the settings window in that look, whatever Windows uses. |
 
 `/module` and `/set` override the saved settings. `/snapshot` ignores the saved settings, so a snapshot is the same
