@@ -1,8 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -10,6 +11,7 @@
     <Product>Before Light Flying Vacuums</Product>
     <AssemblyTitle>Before Light Flying Vacuums host</AssemblyTitle>
     <Version>0.1.0</Version>
+    <ApplicationIcon>..\..\art\icon\flying-vacuums.ico</ApplicationIcon>
     <Platforms>ARM64;x64</Platforms>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
     <SelfContained>false</SelfContained>
@@ -22,6 +24,22 @@
   <PropertyGroup Condition="'$(Platform)' == 'x64'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
+
+  <!-- "dotnet publish": one self-contained file, next to FlyingVacuums.scr in out\<platform>\<configuration>, so
+       nothing else (not even .NET) needs installing. /install copies it from there. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\out\$(Platform)\$(Configuration)\</PublishDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="FlyingVacuums.Host.Tests" />
