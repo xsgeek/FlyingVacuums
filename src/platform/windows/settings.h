@@ -17,4 +17,9 @@ json::Value load_settings();
 // Saves them: written to a temporary file next to it, then moved over the old one.
 bool save_settings(const json::Value& doc);
 
+// The same for any JSON file the saver keeps (the activity rules). load_json_file: true only if the file was there
+// and held JSON; save_json_file makes the folder if needed.
+bool load_json_file(const std::wstring& path, json::Value& doc);
+bool save_json_file(const std::wstring& path, const json::Value& doc);
+
 } // namespace fv::win
