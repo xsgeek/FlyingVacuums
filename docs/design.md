@@ -18,10 +18,13 @@ Builds: ARM64 and x64, with a static CRT. It draws with Direct3D 11.
 
 **`FlyingVacuums.Host.exe`** is a .NET 10 tray app that starts at sign-in. It serves MCP in two ways:
 
-- Streamable HTTP on `127.0.0.1` only, with a bearer token kept in the user's local app data.
-- A stdio entry, `FlyingVacuums.Host.exe mcp`, which relays to the running host.
+- Streamable HTTP at `http://127.0.0.1:5077/mcp` only, with a bearer token kept in
+  `%LOCALAPPDATA%\FlyingVacuums\token` (32 random bytes, made on first run).
+- A stdio entry, `FlyingVacuums.Host.exe mcp`, which relays each message to the running host with the token. If the
+  host isn't running, it starts it and waits, so an MCP client may start first.
 
-Builds: `win-arm64` and `win-x64`.
+Builds: `win-arm64` and `win-x64`, published as one self-contained file (no .NET install needed) next to the `.scr`.
+See [The host](#the-host) below.
 
 Both programs share their settings through `%LOCALAPPDATA%\FlyingVacuums\settings.json`:
 
@@ -160,7 +163,40 @@ any rule that does match still wins; if nothing can be checked, it animates norm
 | `snapshot` | Returns a PNG of the current frame. |
 
 The server listens on loopback only and needs the token. It has no file or system tools. No tool can approve a
-module: only the user can, on screen.
+module: only the user can, on screen. F5 has the first six tools; the module tools come with F6.
+
+## The host
+
+- **Single instance:** one host for each signed-in user (a named mutex). `/install` and `/uninstall` ask a running
+  host to close through a named event, so its file can be replaced.
+- **Tray menu:** the saver's state, Start, Black screen for an hour, Stop, Settings, Copy the Claude Code setup
+  command, Exit.
+- **Security:** Kestrel listens on `127.0.0.1` only. Every request needs `Authorization: Bearer <token>` (401
+  without it). The `Host` header, and the `Origin` header when there is one, must name `127.0.0.1:5077` or
+  `localhost:5077` (421 or 403 otherwise), so a web page can't reach it through DNS rebinding. Only the signed-in
+  user can open the pipe.
+- **Starting the saver:** the host runs `FlyingVacuums.scr /s /mode full [/module <id>] [/set k=v]...` with no
+  shell (the shell would drop the switches) and waits for its hello. `black_screen` runs `/s /mode black [/for
+  <minutes>]`. The module and options are checked against `/list-modules` first, so the saver's list is the only one.
+- **Over the rules:** a start from the host holds full until the saver ends, even while the activity rules ask for
+  low or black. `black_screen` holds black for the time given; then the rules decide again.
+- **`remember: default`** writes the module and options into `settings.json` (temporary file, then moved over the
+  old one; unknown keys kept).
+- **Snapshot when not running:** the host runs `/snapshot` with the saved module and returns that picture.
+- **Log:** `%LOCALAPPDATA%\FlyingVacuums\host.log`, started again past 1 MB.
+
+### The pipe
+
+`\\.\pipe\FlyingVacuums`, one JSON object per line each way. The host is the server; the saver (`/s` and `/w`)
+connects when it starts and tries again every 5 seconds, so it plays the same with or without a host.
+
+- Saver to host: `{"event": "hello", ...status}` on connecting, then `{"event": "status", ...}` every 10 seconds and
+  whenever the mode or module changes. The status has the pid, version, module, options, mode, reason, whether a
+  mode is held and for how long, fps, processor time a frame, instances, working set and what each activity rule
+  found.
+- Host to saver: `{"id": n, "cmd": ...}`. Commands: `status`, `stop`, `black` (`minutes`, optional), `resume`,
+  `module` (`module`, `options`), `snapshot`. Each answer is `{"id": n, "ok": true, ...}` or
+  `{"id": n, "ok": false, "error": "..."}`; a snapshot comes back as a base64 PNG of the primary monitor.
 
 ## Added modules (scenes)
 
@@ -200,6 +236,8 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | `/theme light\|dark` | With `/c`: the settings window in that look, whatever Windows uses. |
 | `/rules <file>` | Uses that activity rules file, also with `/w`, `/p` and `/c`. |
 | `/mode full\|low\|black` | Draws in that mode and ignores the activity rules. |
+| `/for <minutes>` | With `/mode`: only that long, then the rules decide. |
+| `/list-modules` | Prints the modules and their options as JSON (what the host's `list_modules` returns). |
 
 `/module` and `/set` override the saved settings. `/snapshot` ignores the saved settings, so a snapshot is the same
 on every machine.

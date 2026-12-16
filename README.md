@@ -92,8 +92,8 @@ More detail, and the plans for a setup program, winget and the Microsoft Store, 
 | | Star Field and Star Field Warp | Done |
 | F8 | The settings window, the icon, install and uninstall | Done |
 | F4 | **Activity modes**: stay out of the way of heavy work | Done |
-| F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Next |
-| F6 | **Scenes**: new modules an AI can write, which you approve on screen | Planned |
+| F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Done |
+| F6 | **Scenes**: new modules an AI can write, which you approve on screen | Next |
 | F7 | **Measuring**: processor, memory and GPU use in each mode | Planned |
 
 ### F4: activity modes
@@ -125,6 +125,15 @@ with a token, and also through stdio. Its tools:
 | `get_module_format`, `submit_module`, `preview_module` | Make a new scene (F6). |
 
 There are no file or system tools, and nothing listens beyond your own machine.
+
+The install starts the host at sign-in. To give Claude Code its tools (the tray menu copies this for you):
+
+```powershell
+claude mcp add --scope user flying-vacuums -- "$env:LOCALAPPDATA\Programs\FlyingVacuums\FlyingVacuums.Host.exe" mcp
+```
+
+Other clients that start a stdio server take the same program and the argument `mcp`. A start from an assistant
+plays in full until the screen saver ends, even while the activity rules would make it quiet.
 
 ### F6: scenes an AI can make
 

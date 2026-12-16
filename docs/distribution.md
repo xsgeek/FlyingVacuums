@@ -9,9 +9,9 @@ The program installs itself, so every way of shipping it does the same thing:
 
 | Command | What it does |
 |---|---|
-| `FlyingVacuums.scr /install` | Copies itself to `%LOCALAPPDATA%\Programs\FlyingVacuums`, adds the Start menu entry "Before Light Flying Vacuums settings" (opens `FlyingVacuums.exe /c`) and the entry in Settings > Apps. |
+| `FlyingVacuums.scr /install` | Copies itself to `%LOCALAPPDATA%\Programs\FlyingVacuums`, adds the Start menu entry "Before Light Flying Vacuums settings" (opens `FlyingVacuums.exe /c`) and the entry in Settings > Apps. If `FlyingVacuums.Host.exe` is next to it, that is copied too, set to start at sign-in (`HKCU\...\Run`, "Before Light Flying Vacuums host") and started. |
 | `... /install /set-default` | Also makes it the screen saver. |
-| `... /uninstall` | Asks first, with "Also remove my settings". Chooses no screen saver if it was this one, and removes the files, the Start menu entry and the Apps entry. |
+| `... /uninstall` | Asks first, with "Also remove my settings" (the settings, the MCP token and the host's log; your activity rules stay). Chooses no screen saver if it was this one, closes the host, and removes the files, the sign-in entry, the Start menu entry and the Apps entry. |
 | `/quiet` | No questions or messages, for installers and winget. A quiet uninstall keeps the settings. |
 
 Exit codes: 0 done, 1 cancelled, 3 failed.
@@ -28,6 +28,10 @@ Notes:
   (`FlyingVacuums-uninstalled.scr`, at most one), where Windows' clean-up removes it.
 - The installed copy has the "downloaded from the internet" mark removed, so starting its settings doesn't ask for
   permission every time.
+- The host is published as one self-contained file (about 63 MB) so nothing else needs installing. `Install.ps1`
+  publishes it next to a repository build first (it needs the .NET 10 SDK); `tools\Make-Release.ps1` puts it in the
+  release zips. Without it, the screen saver installs and works alone.
+- To replace a running host, `/install` asks it to close first (a named event) and waits up to 5 seconds.
 
 ## Channels
 
