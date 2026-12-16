@@ -55,6 +55,14 @@ std::wstring this_program_path() {
     return std::wstring(buffer.data(), n);
 }
 
+std::wstring saver_program_path() {
+    const std::wstring self = this_program_path();
+    const size_t dot = self.find_last_of(L".\\");
+    if (dot == std::wstring::npos || self[dot] != L'.' || _wcsicmp(self.c_str() + dot, L".scr") == 0) return self;
+    const std::wstring scr = self.substr(0, dot) + L".scr";
+    return GetFileAttributesW(scr.c_str()) != INVALID_FILE_ATTRIBUTES ? scr : self;
+}
+
 bool same_file_path(const std::wstring& a, const std::wstring& b) {
     return !a.empty() && !b.empty() && long_lower(a) == long_lower(b);
 }

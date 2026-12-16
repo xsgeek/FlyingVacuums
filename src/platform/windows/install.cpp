@@ -210,6 +210,7 @@ int run_uninstall(const SaverCommand& command) {
     const std::wstring program = folder + L"\\" + program_name;
 
     stop_being_the_saver(program);
+    stop_being_the_saver(folder + L"\\" + settings_name); // set by an older settings window run from the Start menu
     stop_being_the_saver(self);
     const std::wstring shortcut = shortcut_path();
     if (!shortcut.empty()) DeleteFileW(shortcut.c_str());

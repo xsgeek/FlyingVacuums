@@ -18,6 +18,9 @@ struct WindowsSaver {
 };
 
 std::wstring this_program_path();
+// The .scr to name in Windows' screen-saver setting: this program, or, when it runs under another name (the Start menu
+// entry runs a FlyingVacuums.exe copy), the .scr beside it. Windows lists and starts only .scr files.
+std::wstring saver_program_path();
 // True when the two paths name the same file (long or short form, any case).
 bool same_file_path(const std::wstring& a, const std::wstring& b);
 

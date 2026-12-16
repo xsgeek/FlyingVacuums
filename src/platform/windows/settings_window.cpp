@@ -210,7 +210,7 @@ std::wstring window_text(HWND control) {
 
 bool SettingsWindow::create(HWND owner, ThemeChoice theme, const std::wstring& rules_path) {
     theme_ = theme;
-    program_ = this_program_path();
+    program_ = saver_program_path();
     doc_ = load_settings();
     saved_text_ = json::dump(doc_);
     saved_windows_ = windows_ = read_windows_saver(program_);
