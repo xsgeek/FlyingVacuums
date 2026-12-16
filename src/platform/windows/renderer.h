@@ -38,6 +38,8 @@ public:
     void wait(const Target& target) const;
     void draw(Target& target, const fv_frame& frame);
     bool present(Target& target); // false when the device was lost
+    // Shows plain black. Before a swap chain is let go: Windows keeps showing its last frame, and GDI can't paint over it.
+    void present_black(Target& target);
     bool save_png(Target& target, const wchar_t* path);
 
     bool ready() const { return atlas_ != nullptr; }

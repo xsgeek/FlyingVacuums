@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "activity_watch.h"
 #include "log.h"
 #include "player.h"
 #include "renderer.h"
@@ -21,6 +22,9 @@ namespace {
 
 constexpr wchar_t window_class[] = L"FlyingVacuumsSaver";
 constexpr LONG mouse_slack = 8; // pixels the mouse may drift before the saver ends
+constexpr UINT activity_message = WM_APP + 1; // from the ActivityWatch: wParam is the mode the rules ask for
+
+using activity::Mode;
 
 struct App {
     SaverMode mode = SaverMode::Fullscreen;
@@ -30,6 +34,10 @@ struct App {
     std::vector<std::unique_ptr<Player>> outputs;
     POINT first_mouse{};
     bool quitting = false;
+    Mode quiet = Mode::full;  // what is drawn: full everywhere, low on the primary monitor, or black (no device)
+    Mode wanted = Mode::full; // what the activity rules (or /mode) ask for
+    size_t primary = 0;       // the output on the primary monitor
+    float scale = 1;          // the atlas scale
 };
 
 App* g_app = nullptr;
@@ -47,15 +55,53 @@ void trim_working_set() {
     log_line(L"trimmed the working set from %.1f MB to %.1f MB", before, working_set_mb());
 }
 
+// Whether output i is drawn in the current mode. The others show plain black, painted by GDI.
+bool lit(const App& app, size_t i) { return app.quiet == Mode::full || (app.quiet == Mode::low && i == app.primary); }
+
 // After the GPU resets or its driver changes, everything made with the old device is gone: make it all again for
 // the same windows. The styles keep their state, so the flight carries on where it was.
-bool recover(App& app, float scale) {
+bool recover(App& app) {
     for (auto& o : app.outputs) o->detach(app.renderer);
     app.renderer.reset();
-    if (!app.renderer.create() || !app.renderer.bake(*app.api->describe(), scale)) return false;
-    for (auto& o : app.outputs)
-        if (!o->reattach(app.renderer)) return false;
+    if (!app.renderer.create() || !app.renderer.bake(*app.api->describe(), app.scale)) return false;
+    for (size_t i = 0; i < app.outputs.size(); ++i)
+        if (lit(app, i) && !app.outputs[i]->reattach(app.renderer)) return false;
     return true;
+}
+
+// Full: every monitor at 30 fps. Low: 3 vacuums at 2 fps on the primary monitor. Black: every monitor plain black
+// and the graphics device let go, so the saver holds no GPU memory. Returns false if the device could not be made
+// again (then recover() tries, as after a device loss).
+bool set_mode(App& app, Mode next, const char* why) {
+    const Mode before = app.quiet;
+    if (next == before) return true;
+    log_line(L"mode %hs%hs%hs", activity::mode_name(next), *why ? ": " : "", why);
+    std::vector<bool> was(app.outputs.size());
+    for (size_t i = 0; i < app.outputs.size(); ++i) was[i] = lit(app, i);
+    app.quiet = next;
+    for (size_t i = 0; i < app.outputs.size(); ++i)
+        if (was[i] && !lit(app, i)) {
+            app.outputs[i]->present_black(app.renderer);
+            app.outputs[i]->detach(app.renderer);
+        }
+    for (auto& o : app.outputs) o->set_quality(next == Mode::low ? FV_QUALITY_LOW : FV_QUALITY_FULL);
+    if (next == Mode::black) {
+        app.renderer.reset();
+        return true;
+    }
+    if (before == Mode::black && (!app.renderer.create() || !app.renderer.bake(*app.api->describe(), app.scale)))
+        return false;
+    for (size_t i = 0; i < app.outputs.size(); ++i)
+        if (!was[i] && lit(app, i) && !app.outputs[i]->reattach(app.renderer)) return false;
+    return true;
+}
+
+// The frame timer: 30 fps in full, 2 fps in low, and once a second in black (only to look after the clock).
+void pace(HANDLE timer, Mode mode) {
+    const LONG period = mode == Mode::full ? 33 : mode == Mode::low ? 500 : 1000;
+    LARGE_INTEGER due;
+    due.QuadPart = -10000LL * period;
+    SetWaitableTimer(timer, &due, period, nullptr, nullptr, FALSE);
 }
 
 Player* output_for(HWND window) {
@@ -110,8 +156,18 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lp
         return 0;
     case WM_ERASEBKGND:
         return 1;
-    case WM_PAINT:
-        ValidateRect(window, nullptr);
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc = BeginPaint(window, &ps);
+        if (g_app)
+            for (size_t i = 0; i < g_app->outputs.size(); ++i)
+                if (g_app->outputs[i]->window() == window && !lit(*g_app, i))
+                    FillRect(dc, &ps.rcPaint, static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+        EndPaint(window, &ps);
+        return 0;
+    }
+    case activity_message:
+        if (g_app && wparam <= static_cast<WPARAM>(Mode::black)) g_app->wanted = static_cast<Mode>(wparam);
         return 0;
     case WM_CLOSE:
         quit();
@@ -189,8 +245,12 @@ int run_saver(const SaverCommand& command) {
         places.push_back({0, 0, 1600, 900});
     }
     LONG tallest = 1;
-    for (const RECT& r : places) tallest = std::max(tallest, r.bottom - r.top);
+    for (size_t i = 0; i < places.size(); ++i) {
+        tallest = std::max(tallest, places[i].bottom - places[i].top);
+        if (command.mode == SaverMode::Fullscreen && places[i].left == 0 && places[i].top == 0) app.primary = i;
+    }
     const float scale = bake_scale(*info, tallest);
+    app.scale = scale;
     LARGE_INTEGER freq, t0, t1;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&t0);
@@ -246,12 +306,32 @@ int run_saver(const SaverCommand& command) {
         if (!app.outputs.empty()) SetForegroundWindow(app.outputs.front()->window());
     }
 
-    // 30 frames a second from a high-resolution timer; the thread sleeps in between.
+    // The activity rules: for the real saver, or for any mode given /rules. /mode sets the mode and skips the rules.
+    // The first check is made here, so a quiet saver never shows a frame of the fleet.
+    ActivityWatch watch;
+    std::string why;
+    if (!command.forced_mode.empty()) {
+        if (activity::parse_mode(utf8(command.forced_mode), app.wanted)) why = "/mode";
+        else log_line(L"/mode takes full, low or black, not %ls", command.forced_mode.c_str());
+    } else if (command.mode == SaverMode::Fullscreen || !command.rules_path.empty()) {
+        const std::wstring rules = command.rules_path.empty() ? activity_rules_path() : command.rules_path;
+        const ActivityReport first = check_activity_now(rules);
+        app.wanted = first.mode;
+        why = first.reason;
+        log_line(L"activity rules %ls: %hs", rules.c_str(),
+                 first.have_rules_file ? activity::mode_name(first.mode) : "no file, so full");
+        if (!watch.start(rules, app.outputs.front()->window(), activity_message))
+            log_line(L"could not start checking the activity rules");
+    }
+    if (!set_mode(app, app.wanted, why.c_str())) {
+        log_line(L"could not start in mode %hs", activity::mode_name(app.wanted));
+        return 2;
+    }
+
+    // Frames from a high-resolution timer (30 a second in full); the thread sleeps in between.
     HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
     if (!timer) timer = CreateWaitableTimerW(nullptr, FALSE, nullptr);
-    LARGE_INTEGER due;
-    due.QuadPart = -333333;
-    SetWaitableTimer(timer, &due, 33, nullptr, nullptr, FALSE);
+    pace(timer, app.quiet);
 
     LARGE_INTEGER start, last, now;
     QueryPerformanceCounter(&start);
@@ -274,13 +354,32 @@ int run_saver(const SaverCommand& command) {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
-        if (app.quitting || woke != WAIT_OBJECT_0) continue;
+        if (app.quitting) continue;
 
         QueryPerformanceCounter(&now);
+        if (app.wanted != app.quiet && !recovering) {
+            const double since = (now.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
+            const std::string reason = command.forced_mode.empty() ? watch.report().reason : std::string("/mode");
+            if (!set_mode(app, app.wanted, reason.c_str())) {
+                log_line(L"the graphics device could not be made again");
+                recovering = true;
+                lost_at = retry_at = since;
+            }
+            pace(timer, app.quiet);
+            trim_at = since + 2;
+            last = now;
+            // The timing log starts again in the new mode.
+            report_at = since + 10;
+            frames = instances = 0;
+            work_seconds = 0;
+            GetThreadTimes(GetCurrentThread(), &created, &ended, &kernel0, &user0);
+        }
+        if (woke != WAIT_OBJECT_0) continue;
+
         if (recovering) {
             const double since = (now.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
             if (since < retry_at) continue;
-            if (recover(app, scale)) {
+            if (recover(app)) {
                 log_line(L"the graphics device is back after %.1f s", since - lost_at);
                 recovering = false;
                 trim_at = since + 2;
@@ -294,21 +393,26 @@ int run_saver(const SaverCommand& command) {
             }
             continue;
         }
-        const float dt = std::min(0.1f, static_cast<float>((now.QuadPart - last.QuadPart) / static_cast<double>(freq.QuadPart)));
+        // Low draws only twice a second, so a step may be half a second long.
+        const float longest = app.quiet == Mode::low ? 0.6f : 0.1f;
+        const float dt = std::min(longest, static_cast<float>((now.QuadPart - last.QuadPart) / static_cast<double>(freq.QuadPart)));
         last = now;
-        for (auto& o : app.outputs) {
-            o->step(app.renderer, dt);
-            instances += o->instances();
-        }
+        for (size_t i = 0; i < app.outputs.size(); ++i)
+            if (lit(app, i)) {
+                app.outputs[i]->step(app.renderer, dt);
+                instances += app.outputs[i]->instances();
+            }
         LARGE_INTEGER done;
         QueryPerformanceCounter(&done);
         work_seconds += (done.QuadPart - now.QuadPart) / static_cast<double>(freq.QuadPart);
         bool lost = false;
-        for (auto& o : app.outputs) lost = lost || !o->present(app.renderer);
-        ++frames;
+        for (size_t i = 0; i < app.outputs.size(); ++i)
+            if (lit(app, i)) lost = !app.outputs[i]->present(app.renderer) || lost;
+        if (app.quiet != Mode::black) ++frames;
 
         const double elapsed = (done.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
-        if (!simulated_loss && command.lose_device_after_seconds > 0 && elapsed >= command.lose_device_after_seconds) {
+        if (!simulated_loss && command.lose_device_after_seconds > 0 && elapsed >= command.lose_device_after_seconds &&
+            app.quiet != Mode::black) {
             simulated_loss = lost = true;
             log_line(L"acting as if the graphics device was lost (/lose-device)");
         }
@@ -324,10 +428,13 @@ int run_saver(const SaverCommand& command) {
         if (elapsed >= report_at) {
             GetThreadTimes(GetCurrentThread(), &created, &ended, &kernel1, &user1);
             const double cpu = ((ticks(kernel1) - ticks(kernel0)) + (ticks(user1) - ticks(user0))) / 1e4; // ms
-            log_line(L"%.1f fps, frame work %.3f ms, processor %.3f ms a frame, %u instances a frame, %zu output(s), "
-                     L"working set %.1f MB",
-                     frames / 10.0, work_seconds * 1000.0 / std::max(1u, frames), cpu / std::max(1u, frames),
-                     instances / std::max(1u, frames), app.outputs.size(), working_set_mb());
+            if (app.quiet == Mode::black)
+                log_line(L"black: processor %.1f ms in 10 s, working set %.1f MB", cpu, working_set_mb());
+            else
+                log_line(L"%hs: %.1f fps, frame work %.3f ms, processor %.3f ms a frame, %u instances a frame, "
+                         L"%zu output(s), working set %.1f MB",
+                         activity::mode_name(app.quiet), frames / 10.0, work_seconds * 1000.0 / std::max(1u, frames),
+                         cpu / std::max(1u, frames), instances / std::max(1u, frames), app.outputs.size(), working_set_mb());
             kernel0 = kernel1;
             user0 = user1;
             frames = instances = 0;
@@ -337,6 +444,7 @@ int run_saver(const SaverCommand& command) {
         if (command.exit_after_seconds > 0 && elapsed >= command.exit_after_seconds) quit();
     }
 
+    watch.stop();
     CancelWaitableTimer(timer);
     CloseHandle(timer);
     for (auto& o : app.outputs) {

@@ -15,6 +15,7 @@
 #include "core/settings_model.h"
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
+#include "styles/art/rig.h"
 #include "styles/registry.h"
 #include "styles/starfield/starfield.h"
 #include "styles/vacuums/vacuums.h"
@@ -53,6 +54,10 @@ void command_line_tests() {
     check(snap.mode == SaverMode::Snapshot && snap.snapshot_path == L"out.png" && snap.snapshot_seconds == 2.5f,
           "/snapshot path seconds");
     check(parse_command_line(L"/s /lose-device 5").lose_device_after_seconds == 5, "/lose-device seconds");
+    const auto quiet = parse_command_line(L"/w /rules \"C:\\t\\my rules.json\" /mode Black /log x.log");
+    check(quiet.mode == SaverMode::Windowed && quiet.rules_path == L"C:\\t\\my rules.json" && quiet.forced_mode == L"black" &&
+              quiet.log_path == L"x.log",
+          "/rules and /mode");
     check(parse_command_line(L"/c:42 /theme Dark").theme == L"dark" && parse_command_line(L"/c:42 /theme Dark").parent == 42,
           "/c with /theme dark");
     check(parse_command_line(L"/c /theme blue").theme.empty(), "/theme ignores anything but light and dark");
@@ -319,6 +324,13 @@ void settings_tests() {
           "bad settings are refused");
     api->set_quality(s, FV_QUALITY_LOW);
     check(frames_are_sound(api, s, storage, 60), "low quality frames are sound");
+    fv_frame frame{storage.data(), 0, info->max_instances, 1600, 900};
+    api->update(s, 1.0f / 30);
+    api->emit(s, &frame);
+    int bodies = 0;
+    for (uint32_t i = 0; i < frame.count; ++i)
+        if (frame.items[i].sprite == fv::art::body_wings || frame.items[i].sprite == fv::art::body_jets) ++bodies;
+    check(bodies == 3, "low quality shows 3 vacuums");
     api->apply(s, "style", "wings");
     api->apply(s, "count", "1");
     api->set_quality(s, FV_QUALITY_FULL);

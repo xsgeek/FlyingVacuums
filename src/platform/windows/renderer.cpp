@@ -350,6 +350,15 @@ void Renderer::draw(Target& target, const fv_frame& frame) {
     context_->DrawInstanced(strip_vertices, written, 0, 0);
 }
 
+void Renderer::present_black(Target& target) {
+    if (!target.swap_chain || !target.view) return;
+    const float black[4] = {0, 0, 0, 1};
+    ID3D11RenderTargetView* view = target.view.Get();
+    context_->OMSetRenderTargets(1, &view, nullptr);
+    context_->ClearRenderTargetView(view, black);
+    target.swap_chain->Present(0, 0);
+}
+
 bool Renderer::present(Target& target) {
     if (!target.swap_chain) return true;
     const HRESULT hr = target.swap_chain->Present(1, 0);

@@ -31,10 +31,13 @@ struct SaverCommand {
     bool quiet = false;              // "/quiet": install or uninstall with no questions or messages
     bool set_default = false;        // "/set-default": after installing, make it the screen saver
     std::wstring theme;              // "/theme light" or "/theme dark": the settings window's look (testing); empty follows Windows
+    std::wstring rules_path;         // "/rules <file>": use these activity rules (also outside /s); empty means the usual file
+    std::wstring forced_mode;        // "/mode full|low|black": draw in that mode and ignore the activity rules
 };
 
 // Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", "/install", "/uninstall", and after the
-// mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5", "/theme dark" and "/log <file>". Anything unknown means Configure.
+// mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5", "/theme dark", "/rules <file>",
+// "/mode black" and "/log <file>". Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
 } // namespace fv::win

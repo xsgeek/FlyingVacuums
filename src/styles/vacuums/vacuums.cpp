@@ -1,5 +1,6 @@
 #include "vacuums.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -15,6 +16,7 @@ namespace {
 constexpr float pi = 3.14159265f;
 constexpr int max_vacuums = 24;
 constexpr int default_count = 11;
+constexpr int low_count = 3; // the low mode: a few vacuums at a slow frame rate
 constexpr int star_layers = 3;
 constexpr int stars_per_layer = 50;
 constexpr int cord_segments = 6;           // cubic Bezier pieces along the cord
@@ -89,7 +91,7 @@ struct State {
     float unit() const { return height / 900.0f; } // the art is sized for a 900-pixel-high screen
     float size(const Vacuum& v) const { return (0.14f + 0.3f * v.depth) * unit(); }
     float pace(const Vacuum& v) const { return (v.jets ? 260.0f : 140.0f) * (0.5f + v.depth) * speed * unit(); }
-    int active() const { return low ? (count + 1) / 2 : count; }
+    int active() const { return low ? std::min(count, low_count) : count; }
 
     void spawn(Vacuum& v, bool anywhere) {
         // Pick a point on screen; a new arrival starts back along its path, just outside the top or left edge.

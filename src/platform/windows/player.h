@@ -34,12 +34,15 @@ public:
     // Another module (or a fresh start) in the same place, keeping the swap chain. Bake the new module's art first.
     bool restart(const fv_style_api* api, const Options& options, uint32_t seed);
     bool apply(const std::string& key, const std::string& value);
+    void set_quality(int quality) { if (style_) api_->set_quality(style_, quality); } // FV_QUALITY_LOW or FV_QUALITY_FULL
 
     // Follows the window's size, moves time on and draws one frame (not yet presented).
     void step(Renderer& renderer, float dt);
     // Moves time on without drawing.
     void advance(float dt) { api_->update(style_, dt); }
     bool present(Renderer& renderer) { return renderer.present(target_); }
+    // Shows plain black (before detach, when this place goes dark).
+    void present_black(Renderer& renderer) { renderer.present_black(target_); }
     // Before the renderer is made again: lets go of the swap chain (a window may hold only one).
     void detach(Renderer& renderer) { renderer.release(target_); }
     // After the renderer was made again: a new swap chain for the same window.

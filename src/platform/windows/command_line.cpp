@@ -68,6 +68,11 @@ void read_options(const wchar_t* p, SaverCommand& command) {
             std::wstring theme = read_word(p);
             for (auto& c : theme) c = static_cast<wchar_t>(std::towlower(c));
             if (theme == L"light" || theme == L"dark") command.theme = theme;
+        } else if (is_switch(word, L"rules")) {
+            command.rules_path = read_word(p);
+        } else if (is_switch(word, L"mode")) {
+            command.forced_mode = read_word(p);
+            for (auto& c : command.forced_mode) c = static_cast<wchar_t>(std::towlower(c));
         } else if (is_switch(word, L"lose-device")) {
             command.lose_device_after_seconds = to_float(read_word(p));
         } else if (is_switch(word, L"log")) {
