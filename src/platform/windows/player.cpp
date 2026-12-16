@@ -86,6 +86,21 @@ void Player::step(Renderer& renderer, float dt) {
     renderer.draw(target_, frame_);
 }
 
+bool Player::snapshot_png(Renderer& renderer, std::string& png) {
+    if (!style_) return false;
+    Renderer::Target picture;
+    const UINT w = static_cast<UINT>(frame_.width), h = static_cast<UINT>(frame_.height);
+    bool ok = renderer.create_offscreen(picture, std::max(1u, w), std::max(1u, h));
+    if (ok) {
+        frame_.count = 0;
+        api_->emit(style_, &frame_);
+        renderer.draw(picture, frame_);
+        ok = renderer.encode_png(picture, png);
+    }
+    renderer.release(picture);
+    return ok;
+}
+
 bool Player::reattach(Renderer& renderer) {
     RECT r;
     GetClientRect(window_, &r);

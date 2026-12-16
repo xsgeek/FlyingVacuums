@@ -16,5 +16,6 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR command_line,
     if (command.mode == fv::win::SaverMode::Configure) return fv::win::run_settings(command);
     if (command.mode == fv::win::SaverMode::Install) return fv::win::run_install(command);
     if (command.mode == fv::win::SaverMode::Uninstall) return fv::win::run_uninstall(command);
+    if (command.mode == fv::win::SaverMode::ListModules) return fv::win::run_list_modules();
     return fv::win::run_saver(command);
 }

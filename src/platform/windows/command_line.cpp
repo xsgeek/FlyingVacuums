@@ -73,6 +73,8 @@ void read_options(const wchar_t* p, SaverCommand& command) {
         } else if (is_switch(word, L"mode")) {
             command.forced_mode = read_word(p);
             for (auto& c : command.forced_mode) c = static_cast<wchar_t>(std::towlower(c));
+        } else if (is_switch(word, L"for")) {
+            command.forced_minutes = to_float(read_word(p));
         } else if (is_switch(word, L"lose-device")) {
             command.lose_device_after_seconds = to_float(read_word(p));
         } else if (is_switch(word, L"log")) {
@@ -108,6 +110,10 @@ SaverCommand parse_command_line(const wchar_t* command_line) {
     if (is_switch(first, L"install") || is_switch(first, L"uninstall")) {
         command.mode = is_switch(first, L"install") ? SaverMode::Install : SaverMode::Uninstall;
         read_options(p, command);
+        return command;
+    }
+    if (is_switch(first, L"list-modules")) {
+        command.mode = SaverMode::ListModules;
         return command;
     }
     if (is_switch(first, L"w")) {

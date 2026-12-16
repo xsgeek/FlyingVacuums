@@ -6,6 +6,7 @@
 #include <dxgi1_3.h>
 #include <wrl/client.h>
 
+#include <string>
 #include <vector>
 
 #include "core/style.h"
@@ -40,7 +41,8 @@ public:
     bool present(Target& target); // false when the device was lost
     // Shows plain black. Before a swap chain is let go: Windows keeps showing its last frame, and GDI can't paint over it.
     void present_black(Target& target);
-    bool save_png(Target& target, const wchar_t* path);
+    bool save_png(Target& target, const wchar_t* path); // off-screen targets only
+    bool encode_png(Target& target, std::string& png);  // the same, into memory
 
     bool ready() const { return atlas_ != nullptr; }
     float atlas_scale() const { return scale_; }
@@ -62,6 +64,7 @@ private:
     };
 
     bool ensure_instance_buffer(UINT count);
+    bool write_png(Target& target, IStream* out);
 
     ComPtr<ID3D11Device> device_;
     ComPtr<ID3D11DeviceContext> context_;

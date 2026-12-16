@@ -8,4 +8,7 @@ namespace fv::win {
 
 int run_saver(const SaverCommand& command);
 
+// "/list-modules": writes the modules and their options as JSON to standard output.
+int run_list_modules();
+
 } // namespace fv::win

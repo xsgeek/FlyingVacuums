@@ -370,6 +370,27 @@ bool Renderer::present(Target& target) {
 }
 
 bool Renderer::save_png(Target& target, const wchar_t* path) {
+    ComPtr<IWICImagingFactory> wic;
+    ComPtr<IWICStream> stream;
+    return SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic))) &&
+           SUCCEEDED(wic->CreateStream(&stream)) && SUCCEEDED(stream->InitializeFromFilename(path, GENERIC_WRITE)) &&
+           write_png(target, stream.Get());
+}
+
+bool Renderer::encode_png(Target& target, std::string& png) {
+    ComPtr<IStream> stream;
+    if (FAILED(CreateStreamOnHGlobal(nullptr, TRUE, &stream)) || !write_png(target, stream.Get())) return false;
+    HGLOBAL memory = nullptr;
+    STATSTG stat{};
+    if (FAILED(GetHGlobalFromStream(stream.Get(), &memory)) || FAILED(stream->Stat(&stat, STATFLAG_NONAME))) return false;
+    const void* bytes = GlobalLock(memory);
+    if (!bytes) return false;
+    png.assign(static_cast<const char*>(bytes), static_cast<size_t>(stat.cbSize.QuadPart));
+    GlobalUnlock(memory);
+    return true;
+}
+
+bool Renderer::write_png(Target& target, IStream* out) {
     if (!target.texture) return false;
     D3D11_TEXTURE2D_DESC td;
     target.texture->GetDesc(&td);
@@ -384,13 +405,11 @@ bool Renderer::save_png(Target& target, const wchar_t* path) {
 
     bool ok = false;
     ComPtr<IWICImagingFactory> wic;
-    ComPtr<IWICStream> stream;
     ComPtr<IWICBitmapEncoder> encoder;
     ComPtr<IWICBitmapFrameEncode> frame;
     if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wic))) &&
-        SUCCEEDED(wic->CreateStream(&stream)) && SUCCEEDED(stream->InitializeFromFilename(path, GENERIC_WRITE)) &&
         SUCCEEDED(wic->CreateEncoder(GUID_ContainerFormatPng, nullptr, &encoder)) &&
-        SUCCEEDED(encoder->Initialize(stream.Get(), WICBitmapEncoderNoCache)) &&
+        SUCCEEDED(encoder->Initialize(out, WICBitmapEncoderNoCache)) &&
         SUCCEEDED(encoder->CreateNewFrame(&frame, nullptr)) && SUCCEEDED(frame->Initialize(nullptr)) &&
         SUCCEEDED(frame->SetSize(td.Width, td.Height))) {
         WICPixelFormatGUID format = GUID_WICPixelFormat32bppBGRA; // the PNG encoder may answer with another format

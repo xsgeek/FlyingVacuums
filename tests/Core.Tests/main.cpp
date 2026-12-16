@@ -12,6 +12,7 @@
 
 #include "core/activity.h"
 #include "core/json.h"
+#include "core/module_list.h"
 #include "core/settings_model.h"
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
@@ -58,6 +59,9 @@ void command_line_tests() {
     check(quiet.mode == SaverMode::Windowed && quiet.rules_path == L"C:\\t\\my rules.json" && quiet.forced_mode == L"black" &&
               quiet.log_path == L"x.log",
           "/rules and /mode");
+    const auto held = parse_command_line(L"/s /mode black /for 30");
+    check(held.forced_mode == L"black" && held.forced_minutes == 30, "/mode black /for 30");
+    check(parse_command_line(L"/list-modules").mode == SaverMode::ListModules, "/list-modules");
     check(parse_command_line(L"/c:42 /theme Dark").theme == L"dark" && parse_command_line(L"/c:42 /theme Dark").parent == 42,
           "/c with /theme dark");
     check(parse_command_line(L"/c /theme blue").theme.empty(), "/theme ignores anything but light and dark");
@@ -111,6 +115,23 @@ void json_tests() {
         refused = refused && !fv::json::parse(text, w) && w.number == 7.0;
     }
     check(refused, "json: refuses broken text and leaves the value alone");
+    check(fv::json::dump_line(v) == "{\"a\":[1,2.5,-300,true,false,null],\"b\":{\"c\":\"x\xc3\xa9\xf0\x9f\x98\x80\\n\"}}",
+          "json: one line, no spaces");
+    check(fv::json::dump_line(Value::of(std::nan(""))) == "null" && fv::json::dump_line(Value::of(HUGE_VAL)) == "null",
+          "json: no infinity or NaN");
+
+    std::size_t count = 0;
+    const fv_style_api* const* modules = fv::styles::all(count);
+    const Value list = fv::module_list(modules, count, "vacuums");
+    const Value* first = list.find("modules") ? &list.find("modules")->items.front() : nullptr;
+    const Value* option = first && first->find("options") ? &first->find("options")->items.front() : nullptr;
+    Value reread;
+    check(list.find("modules")->items.size() == count && first->find("id")->text == "vacuums" && option &&
+              option->find("kind") && option->find("default") && fv::json::parse(fv::json::dump(list), reread),
+          "module list: every module, with its options and defaults");
+    check(fv::base64("") == "" && fv::base64("f") == "Zg==" && fv::base64("fo") == "Zm8=" && fv::base64("foo") == "Zm9v" &&
+              fv::base64("foob") == "Zm9vYg==" && fv::base64(std::string("\xff\x00\x10", 3)) == "/wAQ",
+          "base64");
     std::string deep(200, '[');
     check(!fv::json::parse(deep + std::string(200, ']'), v), "json: refuses nesting deeper than 64");
 }

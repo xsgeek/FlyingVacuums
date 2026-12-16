@@ -48,6 +48,10 @@ public:
     // After the renderer was made again: a new swap chain for the same window.
     bool reattach(Renderer& renderer);
     bool save_png(Renderer& renderer, const wchar_t* path) { return renderer.save_png(target_, path); }
+    // The current frame as a PNG, drawn again off screen at this place's size (a window's back buffer can't be read
+    // after it is presented). Moves no time on.
+    bool snapshot_png(Renderer& renderer, std::string& png);
+    const fv_style_api* api() const { return api_; }
 
     HWND window() const { return window_; }
     uint32_t instances() const { return frame_.count; }

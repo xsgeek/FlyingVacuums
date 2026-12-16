@@ -23,6 +23,17 @@ struct Value {
         v.kind = Kind::object;
         return v;
     }
+    static Value array() {
+        Value v;
+        v.kind = Kind::array;
+        return v;
+    }
+    static Value flag(bool b) {
+        Value v;
+        v.kind = Kind::boolean;
+        v.boolean = b;
+        return v;
+    }
     static Value of(double n) {
         Value v;
         v.kind = Kind::number;
@@ -46,5 +57,8 @@ bool parse(const std::string& text, Value& value);
 
 // Writes value as indented JSON with a final newline.
 std::string dump(const Value& value);
+
+// Writes value on one line with no spaces and no newline, for messages sent one per line.
+std::string dump_line(const Value& value);
 
 } // namespace fv::json

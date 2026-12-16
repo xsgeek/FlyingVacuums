@@ -227,12 +227,24 @@ void write_string(std::string& out, const std::string& s) {
     out += '"';
 }
 
+// indent < 0 writes everything on one line.
 void write(std::string& out, const Value& v, int indent) {
-    const std::string pad(static_cast<size_t>(indent) * 2, ' '), inner(static_cast<size_t>(indent + 1) * 2, ' ');
+    const bool line = indent < 0;
+    const std::string pad(line ? 0 : static_cast<size_t>(indent) * 2, ' '),
+        inner(line ? 0 : static_cast<size_t>(indent + 1) * 2, ' ');
+    const int next = line ? -1 : indent + 1;
+    const char* const open_array = line ? "[" : "[\n";
+    const char* const open_object = line ? "{" : "{\n";
+    const char* const comma = line ? "," : ",\n";
+    const char* const last = line ? "" : "\n";
     switch (v.kind) {
     case Value::Kind::null: out += "null"; break;
     case Value::Kind::boolean: out += v.boolean ? "true" : "false"; break;
     case Value::Kind::number: {
+        if (!std::isfinite(v.number)) { // JSON has no infinity or NaN
+            out += "null";
+            break;
+        }
         char buffer[32];
         const auto result = std::to_chars(buffer, buffer + sizeof buffer, v.number);
         out.append(buffer, result.ptr);
@@ -244,11 +256,11 @@ void write(std::string& out, const Value& v, int indent) {
             out += "[]";
             break;
         }
-        out += "[\n";
+        out += open_array;
         for (size_t i = 0; i < v.items.size(); ++i) {
             out += inner;
-            write(out, v.items[i], indent + 1);
-            out += i + 1 < v.items.size() ? ",\n" : "\n";
+            write(out, v.items[i], next);
+            out += i + 1 < v.items.size() ? comma : last;
         }
         out += pad + "]";
         break;
@@ -257,13 +269,13 @@ void write(std::string& out, const Value& v, int indent) {
             out += "{}";
             break;
         }
-        out += "{\n";
+        out += open_object;
         for (size_t i = 0; i < v.members.size(); ++i) {
             out += inner;
             write_string(out, v.members[i].first);
-            out += ": ";
-            write(out, v.members[i].second, indent + 1);
-            out += i + 1 < v.members.size() ? ",\n" : "\n";
+            out += line ? ":" : ": ";
+            write(out, v.members[i].second, next);
+            out += i + 1 < v.members.size() ? comma : last;
         }
         out += pad + "}";
         break;
@@ -289,6 +301,12 @@ std::string dump(const Value& value) {
     std::string out;
     write(out, value, 0);
     out += '\n';
+    return out;
+}
+
+std::string dump_line(const Value& value) {
+    std::string out;
+    write(out, value, -1);
     return out;
 }
 

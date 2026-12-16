@@ -11,10 +11,14 @@
 #include <vector>
 
 #include "activity_watch.h"
+#include "core/module_list.h"
+#include "core/version.h"
+#include "host_link.h"
 #include "log.h"
 #include "player.h"
 #include "renderer.h"
 #include "settings.h"
+#include "styles/registry.h"
 #include "text.h"
 
 namespace fv::win {
@@ -23,6 +27,7 @@ namespace {
 constexpr wchar_t window_class[] = L"FlyingVacuumsSaver";
 constexpr LONG mouse_slack = 8; // pixels the mouse may drift before the saver ends
 constexpr UINT activity_message = WM_APP + 1; // from the ActivityWatch: wParam is the mode the rules ask for
+constexpr UINT host_message = WM_APP + 2;     // from the HostLink: lParam is a std::string* holding one line
 
 using activity::Mode;
 
@@ -35,12 +40,33 @@ struct App {
     POINT first_mouse{};
     bool quitting = false;
     Mode quiet = Mode::full;  // what is drawn: full everywhere, low on the primary monitor, or black (no device)
-    Mode wanted = Mode::full; // what the activity rules (or /mode) ask for
-    size_t primary = 0;       // the output on the primary monitor
-    float scale = 1;          // the atlas scale
+    Mode rules = Mode::full;  // what the activity rules ask for
+    // A mode held by /mode or by the host (start_saver, black_screen) wins over the rules, until held_until.
+    bool held = false;
+    Mode held_mode = Mode::full;
+    double held_until = 0; // seconds since start; 0 means until the saver ends
+    std::string held_why;
+    size_t primary = 0;    // the output on the primary monitor
+    float scale = 1;       // the atlas scale
+    long tallest = 1;      // the tallest place, in pixels
+    bool recovering = false;
+    LARGE_INTEGER freq{}, start{};
+    // The last timing report, for the host.
+    double fps = 0, processor_ms = 0, working_set = 0;
+    unsigned instances = 0;
+    const ActivityWatch* watch = nullptr;
+    HostLink* link = nullptr;
 };
 
 App* g_app = nullptr;
+
+double seconds_since_start(const App& app) {
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    return (now.QuadPart - app.start.QuadPart) / static_cast<double>(app.freq.QuadPart);
+}
+
+Mode wanted(const App& app) { return app.held ? app.held_mode : app.rules; }
 
 double working_set_mb() {
     PROCESS_MEMORY_COUNTERS counters{sizeof counters};
@@ -117,6 +143,172 @@ void quit() {
     }
 }
 
+std::string current_reason(const App& app) {
+    if (app.held) return app.held_why;
+    return app.watch ? app.watch->report().reason : std::string();
+}
+
+const char* answer_name(activity::Answer a) {
+    return a == activity::Answer::yes ? "yes" : a == activity::Answer::no ? "no" : "unknown";
+}
+
+// What the host's get_status reports.
+json::Value status(const App& app, const char* event) {
+    using json::Value;
+    Value s = Value::object();
+    if (event) s.at("event") = Value::of(std::string(event));
+    s.at("pid") = Value::of(static_cast<double>(GetCurrentProcessId()));
+    s.at("version") = Value::of(std::to_string(version_major) + "." + std::to_string(version_minor) + "." +
+                                std::to_string(version_patch));
+    s.at("window") = Value::of(std::string(app.mode == SaverMode::Fullscreen ? "fullscreen" : "windowed"));
+    s.at("module") = Value::of(std::string(app.api->describe()->id));
+    Value& options = s.at("options") = Value::object();
+    for (const auto& [key, value] : app.options) options.at(key) = Value::of(value);
+    s.at("mode") = Value::of(std::string(activity::mode_name(app.quiet)));
+    s.at("reason") = Value::of(current_reason(app));
+    s.at("held") = Value::flag(app.held);
+    if (app.held && app.held_until > 0)
+        s.at("held_minutes_left") = Value::of(std::max(0.0, (app.held_until - seconds_since_start(app)) / 60));
+    s.at("rules_mode") = Value::of(std::string(activity::mode_name(app.rules)));
+    s.at("outputs") = Value::of(static_cast<double>(app.outputs.size()));
+    s.at("fps") = Value::of(app.fps);
+    s.at("processor_ms_per_frame") = Value::of(app.processor_ms);
+    s.at("instances") = Value::of(static_cast<double>(app.instances));
+    s.at("working_set_mb") = Value::of(app.working_set);
+    s.at("running_seconds") = Value::of(std::floor(seconds_since_start(app)));
+    if (app.watch) {
+        const ActivityReport report = app.watch->report();
+        Value& activity = s.at("activity") = Value::object();
+        activity.at("rules_file") = Value::flag(report.have_rules_file);
+        Value& rules = activity.at("rules") = Value::array();
+        for (const auto& line : report.rules) {
+            Value r = Value::object();
+            r.at("name") = Value::of(line.name);
+            r.at("matches") = Value::of(std::string(answer_name(line.answer)));
+            if (!line.note.empty()) r.at("note") = Value::of(line.note);
+            rules.items.push_back(std::move(r));
+        }
+        if (!report.problems.empty()) {
+            Value& problems = activity.at("problems") = Value::array();
+            for (const auto& p : report.problems) problems.items.push_back(Value::of(p));
+        }
+    }
+    return s;
+}
+
+// Tells the host what changed at once, rather than at the next 10-second report.
+void report_status(App& app) {
+    if (!app.link) return;
+    app.link->send(json::dump_line(status(app, "status")));
+    app.link->set_hello(json::dump_line(status(app, "hello")));
+}
+
+// Holds a mode over the rules: for `minutes`, or until the saver ends if 0. The loop makes the change.
+void hold(App& app, Mode mode, double minutes, std::string why) {
+    app.held = true;
+    app.held_mode = mode;
+    app.held_until = minutes > 0 ? seconds_since_start(app) + minutes * 60 : 0;
+    app.held_why = std::move(why);
+    log_line(L"holding %hs (%hs)%hs", activity::mode_name(mode), app.held_why.c_str(), minutes > 0 ? " for a while" : "");
+}
+
+// Plays another module everywhere, keeping the windows and swap chains. The art is baked again first, unless the
+// device is let go (Black) or being made again; then it is baked when the device comes back.
+bool switch_module(App& app, const fv_style_api* api, const Options& options) {
+    const fv_style_info& info = *api->describe();
+    const float scale = bake_scale(info, app.tallest);
+    if (app.quiet != Mode::black && !app.recovering && !app.renderer.bake(info, scale)) return false;
+    app.api = api;
+    app.options = options;
+    app.scale = scale;
+    uint32_t seed = 1950;
+    bool ok = true;
+    for (auto& o : app.outputs) {
+        ok = o->restart(api, options, seed) && ok;
+        o->set_quality(app.quiet == Mode::low ? FV_QUALITY_LOW : FV_QUALITY_FULL);
+        seed = seed * 7919 + 17;
+    }
+    log_line(L"module %hs, from the host", info.id);
+    return ok;
+}
+
+// The text apply() takes for a JSON value: strings as they are, numbers in their shortest form.
+bool option_text(const json::Value& v, std::string& text) {
+    if (v.kind == json::Value::Kind::string) text = v.text;
+    else if (v.kind == json::Value::Kind::number && std::isfinite(v.number)) text = json::dump_line(v);
+    else return false;
+    return true;
+}
+
+// One command from the host: {"id": 7, "cmd": "status" | "stop" | "black" | "resume" | "module" | "snapshot", ...}.
+// Every command gets a reply with the same id: {"id": 7, "ok": true, ...} or {"id": 7, "ok": false, "error": "..."}.
+void on_host_line(App& app, const std::string& line) {
+    using json::Value;
+    Value message;
+    if (!json::parse(line, message) || !message.is_object() || !app.link) return;
+    Value reply = Value::object();
+    const Value* id = message.find("id");
+    reply.at("id") = id ? *id : Value{};
+    reply.at("ok") = Value::flag(true);
+    const Value* cmd = message.find("cmd");
+    const std::string command = cmd && cmd->kind == Value::Kind::string ? cmd->text : std::string();
+    auto fail = [&](std::string error) {
+        reply.at("ok") = Value::flag(false);
+        reply.at("error") = Value::of(std::move(error));
+    };
+    if (command == "status") {
+        reply.at("status") = status(app, nullptr);
+    } else if (command == "stop") {
+        log_line(L"stopped by the host");
+        app.link->send(json::dump_line(reply));
+        quit();
+        return;
+    } else if (command == "black") {
+        const Value* minutes = message.find("minutes");
+        const double m = minutes && minutes->kind == Value::Kind::number && minutes->number > 0 ? minutes->number : 0;
+        hold(app, Mode::black, m, "black_screen");
+    } else if (command == "resume") {
+        hold(app, Mode::full, 0, "start_saver");
+    } else if (command == "module") {
+        const Value* module = message.find("module");
+        const std::string name = module && module->kind == Value::Kind::string ? module->text : std::string();
+        const fv_style_api* api = fv::styles::find(name.c_str());
+        if (!api) {
+            fail("there is no module called '" + name + "'");
+        } else {
+            ModuleChoice choice = choose_module(load_settings(), name);
+            const fv_style_info& info = *api->describe();
+            if (const Value* given = message.find("options"); given && given->is_object()) {
+                for (const auto& [key, value] : given->members) {
+                    bool known = false;
+                    for (uint32_t k = 0; k < info.option_count; ++k) known = known || key == info.options[k].key;
+                    std::string text;
+                    if (!known) fail("module '" + name + "' has no option '" + key + "'");
+                    else if (!option_text(value, text)) fail("option '" + key + "' takes a string or a number");
+                    else choice.options.emplace_back(key, text);
+                }
+            }
+            if (reply.find("error")) {
+                // nothing changes
+            } else if (!switch_module(app, api, choice.options)) {
+                fail("could not start module '" + name + "'");
+            } else {
+                hold(app, Mode::full, 0, "start_saver");
+            }
+        }
+    } else if (command == "snapshot") {
+        std::string png;
+        Player* shown = app.primary < app.outputs.size() ? app.outputs[app.primary].get() : nullptr;
+        if (app.quiet == Mode::black || app.recovering || !shown) fail("the screen is black, so there is no picture");
+        else if (!shown->snapshot_png(app.renderer, png)) fail("could not make the picture");
+        else reply.at("png") = Value::of(base64(png));
+    } else {
+        fail("unknown command '" + command + "'");
+    }
+    app.link->send(json::dump_line(reply));
+    if (command == "module") report_status(app);
+}
+
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
     const bool fullscreen = g_app && g_app->mode == SaverMode::Fullscreen;
     switch (message) {
@@ -167,8 +359,13 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lp
         return 0;
     }
     case activity_message:
-        if (g_app && wparam <= static_cast<WPARAM>(Mode::black)) g_app->wanted = static_cast<Mode>(wparam);
+        if (g_app && wparam <= static_cast<WPARAM>(Mode::black)) g_app->rules = static_cast<Mode>(wparam);
         return 0;
+    case host_message: {
+        const std::unique_ptr<std::string> line(reinterpret_cast<std::string*>(lparam));
+        if (g_app && line) on_host_line(*g_app, *line);
+        return 0;
+    }
     case WM_CLOSE:
         quit();
         return 0;
@@ -204,6 +401,17 @@ int snapshot(App& app, const SaverCommand& command) {
 }
 
 } // namespace
+
+int run_list_modules() {
+    std::size_t count = 0;
+    const fv_style_api* const* modules = fv::styles::all(count);
+    const std::string text = json::dump(module_list(modules, count, fv::styles::default_style()->describe()->id));
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD wrote = 0;
+    return out && out != INVALID_HANDLE_VALUE && WriteFile(out, text.data(), static_cast<DWORD>(text.size()), &wrote, nullptr)
+               ? 0
+               : 1;
+}
 
 int run_saver(const SaverCommand& command) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -251,9 +459,12 @@ int run_saver(const SaverCommand& command) {
     }
     const float scale = bake_scale(*info, tallest);
     app.scale = scale;
+    app.tallest = tallest;
     LARGE_INTEGER freq, t0, t1;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&t0);
+    app.freq = freq;
+    app.start = t0;
     if (!app.renderer.bake(*info, scale)) {
         log_line(L"could not bake the art");
         return 2;
@@ -306,26 +517,34 @@ int run_saver(const SaverCommand& command) {
         if (!app.outputs.empty()) SetForegroundWindow(app.outputs.front()->window());
     }
 
-    // The activity rules: for the real saver, or for any mode given /rules. /mode sets the mode and skips the rules.
-    // The first check is made here, so a quiet saver never shows a frame of the fleet.
+    // The activity rules: for the real saver, or for any mode given /rules. The first check is made here, so a quiet
+    // saver never shows a frame of the fleet. /mode holds a mode over the rules (for /for minutes, or always).
     ActivityWatch watch;
-    std::string why;
-    if (!command.forced_mode.empty()) {
-        if (activity::parse_mode(utf8(command.forced_mode), app.wanted)) why = "/mode";
-        else log_line(L"/mode takes full, low or black, not %ls", command.forced_mode.c_str());
-    } else if (command.mode == SaverMode::Fullscreen || !command.rules_path.empty()) {
+    if (command.mode == SaverMode::Fullscreen || !command.rules_path.empty()) {
         const std::wstring rules = command.rules_path.empty() ? activity_rules_path() : command.rules_path;
         const ActivityReport first = check_activity_now(rules);
-        app.wanted = first.mode;
-        why = first.reason;
+        app.rules = first.mode;
         log_line(L"activity rules %ls: %hs", rules.c_str(),
                  first.have_rules_file ? activity::mode_name(first.mode) : "no file, so full");
-        if (!watch.start(rules, app.outputs.front()->window(), activity_message))
-            log_line(L"could not start checking the activity rules");
+        if (watch.start(rules, app.outputs.front()->window(), activity_message)) app.watch = &watch;
+        else log_line(L"could not start checking the activity rules");
     }
-    if (!set_mode(app, app.wanted, why.c_str())) {
-        log_line(L"could not start in mode %hs", activity::mode_name(app.wanted));
+    if (!command.forced_mode.empty()) {
+        Mode forced;
+        if (activity::parse_mode(utf8(command.forced_mode), forced)) hold(app, forced, command.forced_minutes, "/mode");
+        else log_line(L"/mode takes full, low or black, not %ls", command.forced_mode.c_str());
+    }
+    const std::string first_reason = app.held ? app.held_why : current_reason(app);
+    if (!set_mode(app, wanted(app), first_reason.c_str())) {
+        log_line(L"could not start in mode %hs", activity::mode_name(wanted(app)));
         return 2;
+    }
+
+    // The host, if it runs, may watch and steer the real saver and the development window.
+    HostLink link;
+    if (command.mode == SaverMode::Fullscreen || command.mode == SaverMode::Windowed) {
+        if (link.start(app.outputs.front()->window(), host_message, json::dump_line(status(app, "hello"))))
+            app.link = &link;
     }
 
     // Frames from a high-resolution timer (30 a second in full); the thread sleeps in between.
@@ -333,9 +552,9 @@ int run_saver(const SaverCommand& command) {
     if (!timer) timer = CreateWaitableTimerW(nullptr, FALSE, nullptr);
     pace(timer, app.quiet);
 
-    LARGE_INTEGER start, last, now;
-    QueryPerformanceCounter(&start);
-    last = start;
+    LARGE_INTEGER last, now;
+    const LARGE_INTEGER start = app.start;
+    QueryPerformanceCounter(&last);
     double report_at = 10.0, work_seconds = 0;
     double trim_at = 2.0; // once the first frames are drawn; again after the device comes back
     unsigned frames = 0, instances = 0;
@@ -344,7 +563,8 @@ int run_saver(const SaverCommand& command) {
     auto ticks = [](const FILETIME& f) { return (static_cast<ULONGLONG>(f.dwHighDateTime) << 32) | f.dwLowDateTime; };
 
     int result = 0;
-    bool recovering = false, simulated_loss = false;
+    bool& recovering = app.recovering;
+    bool simulated_loss = false;
     double lost_at = 0, retry_at = 0;
     while (!app.quitting) {
         const DWORD woke = MsgWaitForMultipleObjectsEx(1, &timer, INFINITE, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
@@ -357,15 +577,21 @@ int run_saver(const SaverCommand& command) {
         if (app.quitting) continue;
 
         QueryPerformanceCounter(&now);
-        if (app.wanted != app.quiet && !recovering) {
+        if (app.held && app.held_until > 0 &&
+            (now.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart) >= app.held_until) {
+            log_line(L"the hold (%hs) is over: the activity rules decide again", app.held_why.c_str());
+            app.held = false;
+        }
+        if (wanted(app) != app.quiet && !recovering) {
             const double since = (now.QuadPart - start.QuadPart) / static_cast<double>(freq.QuadPart);
-            const std::string reason = command.forced_mode.empty() ? watch.report().reason : std::string("/mode");
-            if (!set_mode(app, app.wanted, reason.c_str())) {
+            const std::string reason = current_reason(app);
+            if (!set_mode(app, wanted(app), reason.c_str())) {
                 log_line(L"the graphics device could not be made again");
                 recovering = true;
                 lost_at = retry_at = since;
             }
             pace(timer, app.quiet);
+            report_status(app);
             trim_at = since + 2;
             last = now;
             // The timing log starts again in the new mode.
@@ -435,6 +661,14 @@ int run_saver(const SaverCommand& command) {
                          L"%zu output(s), working set %.1f MB",
                          activity::mode_name(app.quiet), frames / 10.0, work_seconds * 1000.0 / std::max(1u, frames),
                          cpu / std::max(1u, frames), instances / std::max(1u, frames), app.outputs.size(), working_set_mb());
+            app.fps = app.quiet == Mode::black ? 0 : frames / 10.0;
+            app.processor_ms = app.quiet == Mode::black ? 0 : cpu / std::max(1u, frames);
+            app.instances = instances / std::max(1u, frames);
+            app.working_set = working_set_mb();
+            if (app.link) {
+                app.link->send(json::dump_line(status(app, "status")));
+                app.link->set_hello(json::dump_line(status(app, "hello")));
+            }
             kernel0 = kernel1;
             user0 = user1;
             frames = instances = 0;
@@ -444,7 +678,10 @@ int run_saver(const SaverCommand& command) {
         if (command.exit_after_seconds > 0 && elapsed >= command.exit_after_seconds) quit();
     }
 
+    link.stop();
+    app.link = nullptr;
     watch.stop();
+    app.watch = nullptr;
     CancelWaitableTimer(timer);
     CloseHandle(timer);
     for (auto& o : app.outputs) {

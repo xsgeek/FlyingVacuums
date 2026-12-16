@@ -91,7 +91,9 @@
     <ClCompile Include="..\..\core\svg_recorder.cpp" />
     <ClCompile Include="..\..\core\json.cpp" />
     <ClCompile Include="..\..\core\activity.cpp" />
+    <ClCompile Include="..\..\core\module_list.cpp" />
     <ClCompile Include="activity_watch.cpp" />
+    <ClCompile Include="host_link.cpp" />
     <ClCompile Include="..\..\core\settings_model.cpp" />
     <ClCompile Include="settings.cpp" />
     <ClCompile Include="player.cpp" />
@@ -140,7 +142,9 @@
     <ClInclude Include="..\..\core\svg_recorder.h" />
     <ClInclude Include="..\..\core\json.h" />
     <ClInclude Include="..\..\core\activity.h" />
+    <ClInclude Include="..\..\core\module_list.h" />
     <ClInclude Include="activity_watch.h" />
+    <ClInclude Include="host_link.h" />
     <ClInclude Include="..\..\core\settings_model.h" />
     <ClInclude Include="settings.h" />
     <ClInclude Include="player.h" />
