@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "activity_watch.h"
 #include "core/settings_model.h"
 #include "core/version.h"
 #include "header_view.h"
@@ -53,6 +54,8 @@ enum Id : int {
     id_wait_unit,
     id_secure,
     id_policy,
+    id_activity_heading,
+    id_activity,
     id_version,
     id_link,
     id_apply,
@@ -66,6 +69,8 @@ constexpr int right_x = margin + preview_w + 32, right_w = client_w - right_x - 
 constexpr int options_y = top + 112, row_h = 64;
 constexpr int windows_y = 472, footer_y = 656;
 constexpr int button_w = 96, button_h = 32;
+constexpr int left_w = right_x - margin - 16; // the Windows section, beside the Activity section
+constexpr UINT activity_message = WM_APP + 1;  // from the ActivityWatch: the mode changed
 
 const UINT wait_choices[] = {1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180, 240, 300};
 
@@ -78,7 +83,7 @@ struct OptionRow {
 
 class SettingsWindow {
 public:
-    bool create(HWND owner, ThemeChoice theme);
+    bool create(HWND owner, ThemeChoice theme, const std::wstring& rules_path);
     int run(float exit_after_seconds);
     LRESULT handle(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
     void preview_resized() { player_.resized(); }
@@ -106,6 +111,7 @@ private:
 
     void start_preview();
     void tick();
+    void show_activity();
 
     LRESULT draw_checkbox(const NMCUSTOMDRAW& cd);
     LRESULT draw_disabled_button(const NMCUSTOMDRAW& cd);
@@ -115,7 +121,8 @@ private:
     HWND window_ = nullptr, header_ = nullptr, preview_ = nullptr, fullscreen_ = nullptr, module_label_ = nullptr,
          module_ = nullptr, description_ = nullptr, reset_ = nullptr, windows_heading_ = nullptr, use_ = nullptr,
          wait_label_ = nullptr, wait_ = nullptr, wait_unit_ = nullptr, secure_ = nullptr, policy_ = nullptr,
-         version_ = nullptr, link_ = nullptr, ok_ = nullptr, cancel_ = nullptr, apply_ = nullptr;
+         version_ = nullptr, link_ = nullptr, ok_ = nullptr, cancel_ = nullptr, apply_ = nullptr,
+         activity_heading_ = nullptr, activity_ = nullptr;
     std::vector<OptionRow> rows_;
     ThemeChoice theme_ = ThemeChoice::system;
     Palette colors_ = palette_for(false);
@@ -137,7 +144,38 @@ private:
     bool playing_ = false, lost_ = false, minimized_ = false, dirty_ = false, done_ = false;
     LARGE_INTEGER freq_{}, last_{}, lost_at_{};
     HANDLE child_ = nullptr; // the full-screen preview while it runs
+
+    ActivityWatch watch_;
+    std::wstring activity_text_;
+    LARGE_INTEGER activity_at_{};
 };
+
+// What the activity rules say now, in a few lines for the settings window.
+std::wstring describe_activity(const ActivityReport& r) {
+    if (!r.checked) return L"Checking the activity rules\x2026";
+    if (!r.have_rules_file && r.problems.empty())
+        return L"No activity rules, so it always plays in full. Rules go in "
+               L"%LOCALAPPDATA%\\FlyingVacuums\\activity-rules.json.";
+    std::wstring text;
+    switch (r.mode) {
+    case activity::Mode::full: text = L"Now: full."; break;
+    case activity::Mode::low: text = L"Now: low (3 vacuums at 2 fps), because of " + wide(r.reason) + L"."; break;
+    case activity::Mode::black: text = L"Now: black screen, because of " + wide(r.reason) + L"."; break;
+    }
+    constexpr size_t shown = 3;
+    for (size_t i = 0; i < r.rules.size() && i < shown; ++i) {
+        const auto& rule = r.rules[i];
+        text += L"\n\x2022 " + wide(rule.name) + L": ";
+        if (rule.answer == activity::Answer::yes) text += L"matches";
+        else if (rule.answer == activity::Answer::no) text += L"no";
+        else text += L"can't check (" + wide(rule.note) + L")";
+    }
+    if (r.rules.size() > shown) text += L"\n\x2022 and " + std::to_wstring(r.rules.size() - shown) + L" more";
+    if (!r.problems.empty())
+        text += L"\n\x2022 Skipped: " + wide(r.problems.front()) +
+                (r.problems.size() > 1 ? L" (and " + std::to_wstring(r.problems.size() - 1) + L" more)" : L"");
+    return text;
+}
 
 SettingsWindow* g_settings = nullptr;
 
@@ -170,7 +208,7 @@ std::wstring window_text(HWND control) {
     return text;
 }
 
-bool SettingsWindow::create(HWND owner, ThemeChoice theme) {
+bool SettingsWindow::create(HWND owner, ThemeChoice theme, const std::wstring& rules_path) {
     theme_ = theme;
     program_ = this_program_path();
     doc_ = load_settings();
@@ -242,6 +280,8 @@ bool SettingsWindow::create(HWND owner, ThemeChoice theme) {
     wait_unit_ = make(WC_STATICW, L"minutes", SS_NOPREFIX, id_wait_unit);
     secure_ = make(WC_BUTTONW, L"On resume, &show the sign-in screen", BS_AUTOCHECKBOX | WS_TABSTOP, id_secure);
     policy_ = make(WC_STATICW, L"Some of these are set by your organization.", SS_NOPREFIX, id_policy);
+    activity_heading_ = make(WC_STATICW, L"Activity", SS_NOPREFIX, id_activity_heading);
+    activity_ = make(WC_STATICW, L"", SS_NOPREFIX, id_activity);
     wchar_t version[64];
     swprintf_s(version, L"Version %d.%d.%d \x00B7 MIT-0", fv::version_major, fv::version_minor, fv::version_patch);
     version_ = make(WC_STATICW, version, SS_NOPREFIX, id_version);
@@ -259,6 +299,9 @@ bool SettingsWindow::create(HWND owner, ThemeChoice theme) {
     ShowWindow(window_, SW_SHOW);
     SetFocus(module_);
     start_preview();
+    show_activity();
+    if (!watch_.start(rules_path.empty() ? activity_rules_path() : rules_path, window_, activity_message))
+        log_line(L"could not check the activity rules");
     return true;
 }
 
@@ -282,7 +325,7 @@ void SettingsWindow::make_fonts() {
         [](HWND child, LPARAM self) {
             auto* w = reinterpret_cast<SettingsWindow*>(self);
             const int id = GetDlgCtrlID(child);
-            const HFONT f = id == id_windows_heading ? w->heading_
+            const HFONT f = id == id_windows_heading || id == id_activity_heading ? w->heading_
                             : (id == id_description || id == id_version || id == id_policy) ? w->small_
                                                                                              : w->body_;
             SendMessageW(child, WM_SETFONT, reinterpret_cast<WPARAM>(f), FALSE);
@@ -355,12 +398,14 @@ void SettingsWindow::layout() {
     place(reset_, right_x, y + 6, 160, button_h);
 
     place(windows_heading_, margin, windows_y + 16, 400, 26);
-    place(use_, margin, windows_y + 54, 600, 24);
+    place(use_, margin, windows_y + 54, left_w, 24);
     place(wait_label_, margin, windows_y + 96, 56, 20);
     place(wait_, margin + 60, windows_y + 90, 100, 300);
     place(wait_unit_, margin + 172, windows_y + 96, 120, 20);
-    place(secure_, margin, windows_y + 132, 600, 24);
-    place(policy_, margin, windows_y + 160, 600, 20);
+    place(secure_, margin, windows_y + 132, left_w, 24);
+    place(policy_, margin, windows_y + 160, left_w, 20);
+    place(activity_heading_, right_x, windows_y + 16, right_w, 26);
+    place(activity_, right_x, windows_y + 54, right_w, footer_y - windows_y - 62);
 
     const int by = footer_y + 16;
     place(version_, margin, by + 7, 150, 20);
@@ -548,6 +593,15 @@ void SettingsWindow::start_preview() {
     QueryPerformanceCounter(&last_);
 }
 
+// Shows the latest check at most once a second, and at once when the mode changes.
+void SettingsWindow::show_activity() {
+    QueryPerformanceCounter(&activity_at_);
+    const std::wstring text = describe_activity(watch_.report());
+    if (text == activity_text_) return;
+    activity_text_ = text;
+    SetWindowTextW(activity_, text.c_str());
+}
+
 void SettingsWindow::tick() {
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
@@ -600,13 +654,19 @@ int SettingsWindow::run(float exit_after_seconds) {
             child_ = nullptr;
             QueryPerformanceCounter(&last_);
         }
-        if (woke == WAIT_OBJECT_0) tick();
+        if (woke == WAIT_OBJECT_0) {
+            tick();
+            LARGE_INTEGER now;
+            QueryPerformanceCounter(&now);
+            if (now.QuadPart - activity_at_.QuadPart >= freq_.QuadPart) show_activity();
+        }
         if (exit_after_seconds > 0) {
             LARGE_INTEGER now;
             QueryPerformanceCounter(&now);
             if ((now.QuadPart - start.QuadPart) / static_cast<double>(freq_.QuadPart) >= exit_after_seconds) done_ = true;
         }
     }
+    watch_.stop();
     CancelWaitableTimer(timer);
     CloseHandle(timer);
     if (child_) CloseHandle(child_);
@@ -854,6 +914,9 @@ LRESULT SettingsWindow::handle(HWND window, UINT message, WPARAM wparam, LPARAM 
         }
         return 0;
     }
+    case activity_message:
+        show_activity();
+        return 0;
     case DM_GETDEFID:
         return MAKELRESULT(IDOK, DC_HASDEFID);
     case WM_SIZE:
@@ -893,7 +956,7 @@ int run_settings(const SaverCommand& command) {
     {
         auto window = std::make_unique<SettingsWindow>();
         g_settings = window.get();
-        if (window->create(reinterpret_cast<HWND>(command.parent), theme)) result = window->run(command.exit_after_seconds);
+        if (window->create(reinterpret_cast<HWND>(command.parent), theme, command.rules_path)) result = window->run(command.exit_after_seconds);
         g_settings = nullptr;
     }
     if (SUCCEEDED(com)) CoUninitialize();
