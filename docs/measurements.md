@@ -48,8 +48,33 @@ What it shows:
 
 ## Full screen, and Mystify
 
-Still to run: `-Fullscreen`, on every monitor, with Windows' Mystify next to it. It takes over the screen for the whole
-run, so it is best started before leaving the machine alone.
+2026-12-18. The same machine, with two monitors. Each case for 120 seconds as the real saver (`/s`) on both monitors,
+and Windows' own Mystify (`Mystify.scr /s`) to compare. No case was ended early.
+
+| Case | Processor, % of a core | Working set MB | Private MB | GPU 3D % | GPU dedicated MB | GPU shared MB | Whole GPU 3D % | fps | Processor ms a frame | Instances |
+|---|---|---|---|---|---|---|---|---|---|---|
+| idle (nothing running) | 0 | 0 | 0 | 0 | 0 | 0 | 4.69 |  |  |  |
+| Before Light Flying Vacuums | 3.71 | 9.83 | 68.78 | 4.15 | 98.5 | 1.4 | 7.6 | 30.1 | 0.368 | 862 |
+| Star Field | 3.18 | 9.98 | 57.9 | 4.06 | 89 | 2.3 | 7.11 | 30.1 | 0.286 | 2400 |
+| Star Field Warp | 3.79 | 10.86 | 57.85 | 4.98 | 89 | 2.3 | 8.07 | 30.1 | 0.441 | 4800 |
+| Star Field II (a scene) | 3.56 | 9.84 | 56.9 | 4.28 | 89.4 | 1.2 | 7.23 | 30.1 | 0.351 | 800 |
+| Quiet Snow (a scene) | 3.82 | 9.5 | 57.4 | 5.53 | 90 | 1.1 | 8.62 | 30.1 | 0.368 | 622 |
+| Cycle (1 minute each) | 3.8 | 13.74 | 63.26 | 4.33 | 98.5 | 2.6 | 7.43 | 30.1 | 0.402 | 1630 |
+| Low (the vacuums) | 0.49 | 9.67 | 67.43 | 0.24 | 57.2 | 1.1 | 3.86 | 2 | 0.26 | 37 |
+| Black | 0.03 | 5.06 | 9.21 | 0 | 0 | 0 | 3.63 |  |  |  |
+| Mystify (Windows) | 5.02 | 50.53 | 164.83 | 7.98 | 162.7 | 2.5 | 17.45 |  |  |  |
+
+What it shows:
+
+- **Two big screens cost little more than one window.** The processor stays under 4 % of one core (under 0.4 ms a
+  frame, for both monitors together) and the working set about 10 MB. Instances are counted over both monitors.
+- **GPU memory is what grows with the screen:** about 90 to 100 MB at full, nearly all of it the two swap chains.
+  Black lets it all go.
+- **Against Mystify,** Windows' own lines: the saver uses about three quarters of its processor time, a fifth of its
+  working set, half its GPU 3D time and about 60 % of its GPU memory, while drawing far more.
+- **Low** is about an eighth of full on the processor and a twentieth on the GPU; **black** is nothing on either.
+- The "whole GPU" column is the GPU's 3D engines summed, with the desktop and other programs in it; next to idle it
+  shows what the saver adds.
 
 ## Model speed with the saver on
 
