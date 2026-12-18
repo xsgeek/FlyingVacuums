@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #include "log.h"
 #include "sprite_ps.h"
@@ -17,7 +18,16 @@ namespace {
 constexpr UINT atlas_padding = 4;   // keeps neighbours apart in the smaller mip levels
 constexpr UINT strip_vertices = 18; // 8 rows, as in sprite.hlsl
 
+ArtSource g_art_source = nullptr;
+int g_art_failures = 0;
+
 bool load_resource(const char* name, const void*& data, DWORD& size) {
+    if (g_art_source && std::strncmp(name, "scene:", 6) == 0) {
+        size_t length = 0;
+        if (!g_art_source(name, data, length) || !length || length > 0xffffffffu) return false;
+        size = static_cast<DWORD>(length);
+        return true;
+    }
     HRSRC found = FindResourceA(nullptr, name, MAKEINTRESOURCEA(10)); // RT_RCDATA
     if (!found) return false;
     HGLOBAL loaded = LoadResource(nullptr, found);
@@ -28,6 +38,10 @@ bool load_resource(const char* name, const void*& data, DWORD& size) {
 }
 
 } // namespace
+
+void set_art_source(ArtSource source) { g_art_source = source; }
+
+int art_failures() { return g_art_failures; }
 
 bool Renderer::create() {
     const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_1,
@@ -163,6 +177,7 @@ bool Renderer::bake(const fv_style_info& info, float scale) {
     if (FAILED(dc->CreateBitmapFromDxgiSurface(surface.Get(), &bp, &bitmap))) return false;
 
     dc->SetTarget(bitmap.Get());
+    g_art_failures = 0;
     dc->BeginDraw();
     dc->Clear(D2D1::ColorF(0, 0, 0, 0));
     slots_.assign(info.sprite_count, {});
@@ -182,12 +197,14 @@ bool Renderer::bake(const fv_style_info& info, float scale) {
         ComPtr<ID2D1SvgDocument> document;
         if (!load_resource(sprite.resource, data, size)) {
             log_line(L"missing art resource %hs", sprite.resource);
+            ++g_art_failures;
             continue;
         }
         ComPtr<IStream> stream;
         stream.Attach(SHCreateMemStream(static_cast<const BYTE*>(data), size));
         if (!stream || FAILED(dc5->CreateSvgDocument(stream.Get(), D2D1::SizeF(vb[2], vb[3]), &document))) {
             log_line(L"could not read the art %hs", sprite.resource);
+            ++g_art_failures;
             continue;
         }
         dc->SetTransform(D2D1::Matrix3x2F::Scale(scale, scale) *

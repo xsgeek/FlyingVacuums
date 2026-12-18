@@ -1,0 +1,160 @@
+#include "scene_library.h"
+
+#include <windows.h>
+
+#include <map>
+#include <memory>
+
+#include "log.h"
+#include "renderer.h"
+#include "settings.h"
+#include "styles/scene/scene_player.h"
+#include "styles/scene/scene.h"
+#include "text.h"
+
+namespace fv::win {
+namespace {
+
+std::map<std::string, std::string>& art() { // "scene:<id>:<picture>" -> SVG text
+    static std::map<std::string, std::string> pictures;
+    return pictures;
+}
+
+bool art_source(const char* name, const void*& data, size_t& size) {
+    const auto found = art().find(name);
+    if (found == art().end()) return false;
+    data = found->second.data();
+    size = found->second.size();
+    return true;
+}
+
+// Reads a whole file of at most `limit` bytes. False if it is missing, bigger, or unreadable.
+bool read_file(const std::wstring& path, size_t limit, std::string& text, bool& too_big) {
+    too_big = false;
+    HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                              FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return false;
+    LARGE_INTEGER size{};
+    bool ok = GetFileSizeEx(file, &size) != 0;
+    BY_HANDLE_FILE_INFORMATION about{};
+    ok = ok && GetFileInformationByHandle(file, &about) && !(about.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT);
+    if (ok && static_cast<unsigned long long>(size.QuadPart) > limit) {
+        too_big = true;
+        ok = false;
+    }
+    if (ok) {
+        text.resize(static_cast<size_t>(size.QuadPart));
+        DWORD read = 0;
+        ok = text.empty() || (ReadFile(file, text.data(), static_cast<DWORD>(text.size()), &read, nullptr) && read == text.size());
+    }
+    CloseHandle(file);
+    if (ok && text.compare(0, 3, "\xEF\xBB\xBF") == 0) text.erase(0, 3);
+    return ok;
+}
+
+bool resource_text(const char* name, std::string& text) {
+    HRSRC found = FindResourceA(nullptr, name, MAKEINTRESOURCEA(10)); // RT_RCDATA
+    HGLOBAL loaded = found ? LoadResource(nullptr, found) : nullptr;
+    const void* data = loaded ? LockResource(loaded) : nullptr;
+    if (!data) return false;
+    text.assign(static_cast<const char*>(data), SizeofResource(nullptr, found));
+    return true;
+}
+
+// The scenes embedded in the .scr: scene.json's resource, then each picture's file name and resource.
+struct Bundled {
+    const char* scene;
+    std::initializer_list<std::pair<const char*, const char*>> pictures;
+};
+const Bundled bundled[] = {
+    {"SCENE_STAR_FIELD_II", {{"star.svg", "SCENE_STAR_FIELD_II_STAR"}}},
+};
+
+void load_bundled_scenes() {
+    for (const Bundled& b : bundled) {
+        std::vector<std::string> errors;
+        std::string text;
+        scene::Scene s;
+        if (!resource_text(b.scene, text) || !scene::parse(text, s, errors)) {
+            log_line(L"the bundled scene %hs is not sound", b.scene);
+            continue;
+        }
+        std::map<std::string, std::string> pictures;
+        for (scene::Picture& picture : s.pictures)
+            for (const auto& [file, resource] : b.pictures)
+                if (picture.file == file && resource_text(resource, text) && scene::set_picture(picture, text, errors))
+                    pictures["scene:" + s.id + ":" + picture.id] = text;
+        if (pictures.size() != s.pictures.size() || !scene::add(std::move(s))) {
+            log_line(L"the bundled scene %hs could not be added", b.scene);
+            continue;
+        }
+        for (auto& [name, svg] : pictures) art()[name] = std::move(svg);
+    }
+}
+
+} // namespace
+
+std::wstring scenes_folder() {
+    const std::wstring folder = settings_folder();
+    return folder.empty() ? folder : folder + L"\\modules";
+}
+
+const fv_style_api* load_scene_folder(const std::wstring& folder, std::vector<std::string>& errors,
+                                      const std::string& expected_id) {
+    set_art_source(art_source);
+    std::string text;
+    bool too_big = false;
+    if (!read_file(folder + L"\\scene.json", scene::max_scene_bytes, text, too_big)) {
+        errors.push_back(too_big ? "scene.json: at most 64 KB" : "scene.json: missing or unreadable");
+        return nullptr;
+    }
+    scene::Scene s;
+    if (!scene::parse(text, s, errors)) return nullptr;
+    if (!expected_id.empty() && s.id != expected_id) {
+        errors.push_back("id: the folder is " + expected_id + ", so the id must be too");
+        return nullptr;
+    }
+    std::map<std::string, std::string> pictures;
+    size_t total = 0;
+    for (scene::Picture& picture : s.pictures) {
+        std::string svg;
+        if (!read_file(folder + L"\\" + wide(picture.file), scene::max_picture_bytes, svg, too_big)) {
+            errors.push_back("pictures/" + picture.file + (too_big ? ": at most 64 KB" : ": missing or unreadable"));
+            continue;
+        }
+        total += svg.size();
+        if (scene::set_picture(picture, svg, errors)) pictures["scene:" + s.id + ":" + picture.id] = std::move(svg);
+    }
+    if (total > scene::max_total_picture_bytes) errors.push_back("pictures: at most 512 KB in all");
+    if (!errors.empty()) return nullptr;
+    const std::string id = s.id;
+    const fv_style_api* api = scene::add(std::move(s));
+    if (!api) {
+        errors.push_back("id: '" + id + "' is taken, or 32 scenes are loaded already");
+        return nullptr;
+    }
+    for (auto& [name, svg] : pictures) art()[name] = std::move(svg);
+    return api;
+}
+
+void load_installed_scenes() {
+    set_art_source(art_source);
+    load_bundled_scenes();
+    const std::wstring root = scenes_folder();
+    if (root.empty()) return;
+    WIN32_FIND_DATAW found{};
+    HANDLE find = FindFirstFileW((root + L"\\*").c_str(), &found);
+    if (find == INVALID_HANDLE_VALUE) return;
+    do {
+        const std::wstring name = found.cFileName;
+        if (!(found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
+            name == L"." || name == L"..")
+            continue;
+        std::vector<std::string> errors;
+        load_scene_folder(root + L"\\" + name, errors, utf8(name));
+        for (const std::string& e : errors) log_line(L"scene %ls: %hs", name.c_str(), e.c_str());
+    } while (FindNextFileW(find, &found));
+    FindClose(find);
+}
+
+} // namespace fv::win

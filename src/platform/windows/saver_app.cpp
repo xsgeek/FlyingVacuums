@@ -4,6 +4,7 @@
 #include <psapi.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <memory>
 #include <string>
@@ -17,6 +18,7 @@
 #include "log.h"
 #include "player.h"
 #include "renderer.h"
+#include "scene_library.h"
 #include "settings.h"
 #include "styles/registry.h"
 #include "text.h"
@@ -56,6 +58,7 @@ struct App {
     unsigned instances = 0;
     const ActivityWatch* watch = nullptr;
     HostLink* link = nullptr;
+    int decision = 0; // /preview-scene: preview_approved or preview_rejected
 };
 
 App* g_app = nullptr;
@@ -400,17 +403,136 @@ int snapshot(App& app, const SaverCommand& command) {
     return saved ? 0 : 4;
 }
 
+bool write_stdout(const std::string& text) {
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD wrote = 0;
+    return out && out != INVALID_HANDLE_VALUE && WriteFile(out, text.data(), static_cast<DWORD>(text.size()), &wrote, nullptr);
+}
+
+// /preview-scene: a small window under the preview with Approve and Reject. Only a person can press them.
+constexpr wchar_t decision_class[] = L"FlyingVacuumsDecision";
+constexpr int approve_id = 1, reject_id = 2;
+
+LRESULT CALLBACK decision_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
+    switch (message) {
+    case WM_COMMAND:
+        if (g_app && (LOWORD(wparam) == approve_id || LOWORD(wparam) == reject_id)) {
+            g_app->decision = LOWORD(wparam) == approve_id ? preview_approved : preview_rejected;
+            quit();
+        }
+        return 0;
+    case WM_CLOSE:
+        quit();
+        return 0;
+    }
+    return DefWindowProcW(window, message, wparam, lparam);
+}
+
+HWND open_decision_bar(HWND preview, const char* scene_name) {
+    WNDCLASSEXW wc{sizeof wc};
+    wc.lpfnWndProc = decision_proc;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    wc.lpszClassName = decision_class;
+    RegisterClassExW(&wc);
+    const UINT dpi = GetDpiForWindow(preview);
+    auto px = [&](int v) { return MulDiv(v, static_cast<int>(dpi), 96); };
+    RECT r{};
+    GetWindowRect(preview, &r);
+    const std::wstring title = L"Before Light Flying Vacuums: add " + wide(scene_name) + L"?";
+    RECT outer = {0, 0, px(420), px(64)};
+    AdjustWindowRectExForDpi(&outer, WS_CAPTION | WS_SYSMENU, FALSE, WS_EX_TOOLWINDOW, dpi);
+    HWND bar = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, decision_class, title.c_str(), WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
+                               r.left, r.bottom, outer.right - outer.left, outer.bottom - outer.top, preview, nullptr,
+                               wc.hInstance, nullptr);
+    if (!bar) return nullptr;
+    NONCLIENTMETRICSW metrics{sizeof metrics};
+    SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof metrics, &metrics, 0, dpi);
+    HFONT font = CreateFontIndirectW(&metrics.lfMessageFont);
+    HWND approve = CreateWindowExW(0, L"BUTTON", L"Approve", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
+                                   px(110), px(16), px(96), px(32), bar, reinterpret_cast<HMENU>(static_cast<INT_PTR>(approve_id)), wc.hInstance, nullptr);
+    HWND reject = CreateWindowExW(0, L"BUTTON", L"Reject", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON, px(216),
+                                  px(16), px(96), px(32), bar, reinterpret_cast<HMENU>(static_cast<INT_PTR>(reject_id)), wc.hInstance, nullptr);
+    for (HWND b : {approve, reject}) SendMessageW(b, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
+    return bar;
+}
+
 } // namespace
 
 int run_list_modules() {
     std::size_t count = 0;
     const fv_style_api* const* modules = fv::styles::all(count);
-    const std::string text = json::dump(module_list(modules, count, fv::styles::default_style()->describe()->id));
-    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD wrote = 0;
-    return out && out != INVALID_HANDLE_VALUE && WriteFile(out, text.data(), static_cast<DWORD>(text.size()), &wrote, nullptr)
-               ? 0
-               : 1;
+    return write_stdout(json::dump(module_list(modules, count, fv::styles::default_style()->describe()->id))) ? 0 : 1;
+}
+
+int run_test_scene(const SaverCommand& command) {
+    json::Value report = json::Value::object();
+    json::Value errors = json::Value::array();
+    std::vector<std::string> found;
+    const fv_style_api* api = load_scene_folder(command.scene_folder, found);
+    for (const std::string& e : found) errors.items.push_back(json::Value::of(e));
+    if (api) {
+        // A minute at 30 frames a second on a big screen, then on a small one at low quality: sound frames, and
+        // how long the style's own work takes.
+        const fv_style_info& info = *api->describe();
+        report.at("id") = json::Value::of(std::string(info.id));
+        report.at("name") = json::Value::of(std::string(info.name));
+        std::vector<fv_instance> storage(info.max_instances);
+        bool finite = true;
+        uint32_t most = 0;
+        double seconds = 0;
+        int frames = 0;
+        for (int pass = 0; pass < 2; ++pass) {
+            void* s = api->create(1950 + pass);
+            if (!s) {
+                errors.items.push_back(json::Value::of(std::string("the scene could not be started")));
+                break;
+            }
+            const float w = pass ? 800.0f : 1920.0f, h = pass ? 600.0f : 1080.0f;
+            api->resize(s, w, h);
+            if (pass) api->set_quality(s, FV_QUALITY_LOW);
+            fv_frame frame{storage.data(), 0, info.max_instances, w, h};
+            const auto t0 = std::chrono::steady_clock::now();
+            for (int i = 0; i < 1800; ++i) {
+                api->update(s, 1.0f / 30);
+                frame.count = 0;
+                api->emit(s, &frame);
+                most = std::max(most, frame.count);
+                for (uint32_t k = 0; k < frame.count && finite; ++k) {
+                    const fv_instance& n = frame.items[k];
+                    for (float x : {n.m.a, n.m.b, n.m.c, n.m.d, n.m.e, n.m.f}) finite = finite && std::isfinite(x);
+                }
+            }
+            seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            frames += 1800;
+            api->destroy(s);
+        }
+        if (!finite) errors.items.push_back(json::Value::of(std::string("a frame had a position that is not a number")));
+        report.at("frames") = json::Value::of(static_cast<double>(frames));
+        report.at("ms_per_frame") = json::Value::of(std::round(seconds * 1000.0 / std::max(1, frames) * 1000.0) / 1000.0);
+        report.at("most_instances") = json::Value::of(static_cast<double>(most));
+
+        // Draw it once, as the real saver would: this bakes the pictures with Direct2D.
+        SaverCommand draw;
+        draw.mode = SaverMode::Snapshot;
+        draw.module = wide(info.id);
+        draw.snapshot_seconds = 5;
+        wchar_t temp[MAX_PATH] = {};
+        draw.snapshot_path = command.snapshot_path;
+        if (draw.snapshot_path.empty() && GetTempPathW(MAX_PATH, temp)) draw.snapshot_path = std::wstring(temp) + L"fv-test-scene.png";
+        const int drawn = run_saver(draw);
+        if (drawn != 0) errors.items.push_back(json::Value::of("the scene could not be drawn (code " + std::to_string(drawn) + ")"));
+        if (art_failures() > 0)
+            errors.items.push_back(json::Value::of(std::to_string(art_failures()) + " picture(s) could not be read by Direct2D"));
+        if (command.snapshot_path.empty()) DeleteFileW(draw.snapshot_path.c_str());
+        else if (drawn == 0) report.at("snapshot") = json::Value::of(utf8(command.snapshot_path));
+    }
+    const bool ok = errors.items.empty();
+    report.at("ok") = json::Value::flag(ok);
+    report.at("errors") = std::move(errors);
+    write_stdout(json::dump(report));
+    return ok ? 0 : 1;
 }
 
 int run_saver(const SaverCommand& command) {
@@ -418,13 +540,29 @@ int run_saver(const SaverCommand& command) {
     const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     App app;
     g_app = &app;
-    app.mode = command.mode;
+    const bool preview = command.mode == SaverMode::PreviewScene;
+    app.mode = preview ? SaverMode::Windowed : command.mode;
+    SaverCommand scene_command;
+    if (preview) {
+        // The draft becomes the module to play; nothing else about this machine is used.
+        std::vector<std::string> errors;
+        const fv_style_api* api = load_scene_folder(command.scene_folder, errors);
+        if (!api) {
+            std::wstring text = L"This scene cannot be shown:\n";
+            for (const std::string& e : errors) text += L"\n" + wide(e);
+            MessageBoxW(nullptr, text.c_str(), L"Before Light Flying Vacuums", MB_OK | MB_ICONWARNING);
+            return 2;
+        }
+        scene_command = command;
+        scene_command.module = wide(api->describe()->id);
+    }
+    const SaverCommand& run = preview ? scene_command : command;
     // The saved module and options (none for snapshots, which must not depend on this machine), then any /module
     // and /set given for development.
-    const json::Value saved = command.mode == SaverMode::Snapshot ? json::Value::object() : load_settings();
-    ModuleChoice choice = choose_module(saved, utf8(command.module));
+    const json::Value saved = command.mode == SaverMode::Snapshot || preview ? json::Value::object() : load_settings();
+    ModuleChoice choice = choose_module(saved, utf8(run.module));
     if (!choice.api) {
-        log_line(L"there is no module called %ls", command.module.c_str());
+        log_line(L"there is no module called %ls", run.module.c_str());
         return 1;
     }
     app.api = choice.api;
@@ -447,7 +585,7 @@ int run_saver(const SaverCommand& command) {
         RECT r{};
         if (!IsWindow(parent) || !GetClientRect(parent, &r)) return 0;
         places.push_back(r);
-    } else if (command.mode == SaverMode::Windowed) {
+    } else if (command.mode == SaverMode::Windowed || preview) {
         places.push_back({0, 0, 1280, 720});
     } else {
         places.push_back({0, 0, 1600, 900});
@@ -502,7 +640,10 @@ int run_saver(const SaverCommand& command) {
         } else {
             RECT outer = {0, 0, static_cast<LONG>(w), static_cast<LONG>(h)};
             AdjustWindowRect(&outer, WS_OVERLAPPEDWINDOW, FALSE);
-            window = CreateWindowExW(0, window_class, L"Before Light Flying Vacuums", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+            const std::wstring title = preview ? L"Before Light Flying Vacuums: preview of " + wide(info->name)
+                                               : L"Before Light Flying Vacuums";
+            // A preview is opened by the host, in the background: keep it (and its Approve bar) above other windows.
+            window = CreateWindowExW(preview ? WS_EX_TOPMOST : 0, window_class, title.c_str(), WS_OVERLAPPEDWINDOW | WS_VISIBLE,
                                      CW_USEDEFAULT, CW_USEDEFAULT, outer.right - outer.left, outer.bottom - outer.top,
                                      nullptr, nullptr, wc.hInstance, nullptr);
         }
@@ -515,6 +656,11 @@ int run_saver(const SaverCommand& command) {
     if (command.mode == SaverMode::Fullscreen) {
         ShowCursor(FALSE);
         if (!app.outputs.empty()) SetForegroundWindow(app.outputs.front()->window());
+    }
+    HWND decision_bar = preview ? open_decision_bar(app.outputs.front()->window(), info->name) : nullptr;
+    if (preview && !decision_bar) {
+        log_line(L"could not open the Approve and Reject window");
+        return 2;
     }
 
     // The activity rules: for the real saver, or for any mode given /rules. The first check is made here, so a quiet
@@ -689,6 +835,8 @@ int run_saver(const SaverCommand& command) {
         if (o->window() && IsWindow(o->window())) DestroyWindow(o->window());
     }
     if (command.mode == SaverMode::Fullscreen) ShowCursor(TRUE);
+    if (decision_bar && IsWindow(decision_bar)) DestroyWindow(decision_bar);
+    if (preview && result == 0) result = app.decision == preview_approved ? preview_approved : preview_rejected;
     g_app = nullptr;
     if (SUCCEEDED(com)) CoUninitialize();
     return result;

@@ -15,6 +15,12 @@ namespace fv::win {
 
 using Microsoft::WRL::ComPtr;
 
+// Where art that is not embedded comes from: names like "scene:<id>:<picture>" (scene_library.h).
+using ArtSource = bool (*)(const char* name, const void*& data, size_t& size);
+void set_art_source(ArtSource source);
+// How many sprites the last Renderer::bake could not read or draw.
+int art_failures();
+
 class Renderer {
 public:
     // A place to draw: a window's swap chain, or an off-screen texture for snapshots.

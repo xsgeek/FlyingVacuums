@@ -18,6 +18,8 @@
 #include "platform/windows/command_line.h"
 #include "styles/art/rig.h"
 #include "styles/registry.h"
+#include "styles/scene/scene_player.h"
+#include "styles/scene/scene.h"
 #include "styles/starfield/starfield.h"
 #include "styles/vacuums/vacuums.h"
 
@@ -483,6 +485,105 @@ void warp_tests() {
     api->destroy(s);
 }
 
+std::string read_text(const std::wstring& path) {
+    std::ifstream file(path, std::ios::binary);
+    std::stringstream text;
+    text << file.rdbuf();
+    return text.str();
+}
+
+// The first error for a scene made from a good one with one change, or "" if it parses.
+std::string scene_error(const std::string& from, const std::string& to) {
+    std::string text = R"({"format": 1, "id": "test-scene", "name": "Test", "description": "A test.",
+        "sky": ["#000", "#123456"], "pictures": [{"id": "dot", "file": "dot.svg"}],
+        "options": [{"key": "turn", "label": "Turn", "min": 0, "max": 90, "step": 1, "default": 10}],
+        "groups": [{"picture": "dot", "count": 10, "size": [0.01, 0.02], "motion": {"type": "radiate", "speed": 0.2, "swirl": "$turn"}}]})";
+    if (!from.empty()) {
+        const size_t at = text.find(from);
+        if (at == std::string::npos) return "(test error: '" + from + "' is not in the scene)";
+        text.replace(at, from.size(), to);
+    }
+    fv::scene::Scene s;
+    std::vector<std::string> errors;
+    return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
+}
+
+void scene_tests() {
+    check(scene_error("", "").empty(), "scene: a good scene parses");
+    check(scene_error("\"count\": 10", "\"count\": 1001") == "groups[0].count: must be from 1 to 1000 (it is 1001)",
+          "scene: too many things, with the path");
+    check(scene_error("\"radiate\"", "\"spiral\"") == "groups[0].motion.type: one of still, drift, fall, orbit, wander, path, radiate",
+          "scene: an unknown motion");
+    check(scene_error("\"$turn\"", "\"$spin\"") == "groups[0].motion.swirl: there is no option 'spin'",
+          "scene: a missing option");
+    check(scene_error("\"max\": 90", "\"max\": 900") ==
+              "groups[0].motion.swirl: option 'turn' goes from 0 to 900, but this takes from -360 to 360",
+          "scene: an option out of a value's range");
+    check(scene_error("\"id\": \"test-scene\"", "\"id\": \"starfield\"") == "id: 'starfield' belongs to a built-in module",
+          "scene: a built-in id is refused");
+    check(scene_error("\"size\"", "\"sise\"").rfind("groups[0].sise: not a key here", 0) == 0, "scene: a misspelt key");
+    check(scene_error("\"file\": \"dot.svg\"", "\"file\": \"../dot.svg\"").rfind("pictures[0].file:", 0) == 0,
+          "scene: a picture outside the folder is refused");
+    check(scene_error("\"format\": 1", "\"format\": 2") == "format: must be 1", "scene: another format version");
+
+    fv::scene::Picture picture{"dot", "dot.svg"};
+    std::vector<std::string> errors;
+    check(fv::scene::set_picture(picture, R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8,-8 16 16"></svg>)", errors) &&
+              picture.view_box[0] == -8 && picture.view_box[3] == 16,
+          "scene: a picture's viewBox is read");
+    check(!fv::scene::set_picture(picture, R"(<svg viewBox="0 0 16 16"><script>x()</script></svg>)", errors) &&
+              errors.back() == "pictures/dot.svg: '<script' is not allowed in a scene's pictures",
+          "scene: a picture with a script is refused");
+    check(!fv::scene::set_picture(picture, R"(<svg viewBox="0 0 16 16"><image href="https://example.com/a.png"/></svg>)", errors),
+          "scene: a picture that fetches is refused");
+    check(!fv::scene::set_picture(picture, R"(<svg width="16"></svg>)", errors) &&
+              errors.back() == "pictures/dot.svg: the <svg> element needs a viewBox",
+          "scene: a picture needs a viewBox");
+
+    // Star Field II, from the repository: it parses, plays soundly, and its swirl turns the stars clockwise.
+    std::wstring root = snapshot_dir();
+    root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
+    const std::wstring folder = root + L"scenes\\star-field-ii\\";
+    fv::scene::Scene s;
+    errors.clear();
+    bool ok = fv::scene::parse(read_text(folder + L"scene.json"), s, errors);
+    for (auto& p : s.pictures) ok = ok && fv::scene::set_picture(p, read_text(folder + std::wstring(p.file.begin(), p.file.end())), errors);
+    check(ok && s.id == "star-field-ii" && s.options.size() == 3, "scene: Star Field II parses");
+    const fv_style_api* api = fv::scene::add(s);
+    check(api && fv::styles::find("star-field-ii") == api && !fv::scene::add(s), "scene: it joins the module list once");
+    if (!api) return;
+    const fv_style_info& info = *api->describe();
+    check(info.sprite_count == 2 && std::string(info.sprites[1].resource) == "scene:star-field-ii:star" &&
+              info.option_count == 3 && std::string(info.options[2].key) == "swirl",
+          "scene: its sprites and options");
+    style_tests(api);
+
+    // Swirl: with no outward speed, every star turns clockwise (y points down) at the swirl's rate.
+    void* st = api->create(5);
+    api->resize(st, 1600, 900);
+    api->apply(st, "swirl", "90");
+    std::vector<fv_instance> storage(info.max_instances);
+    fv_frame a{storage.data(), 0, info.max_instances, 1600, 900};
+    api->emit(st, &a);
+    std::vector<fv_instance> before(storage.begin(), storage.begin() + a.count);
+    api->update(st, 0.1f);
+    fv_frame b{storage.data(), 0, info.max_instances, 1600, 900};
+    api->emit(st, &b);
+    int clockwise = 0, counted = 0;
+    for (uint32_t i = 0; i < b.count && i < before.size(); ++i) {
+        const float x0 = before[i].m.e - 800, y0 = before[i].m.f - 450, x1 = b.items[i].m.e - 800, y1 = b.items[i].m.f - 450;
+        if (x0 * x0 + y0 * y0 < 100 || x1 * x1 + y1 * y1 > 1e6f) continue; // near the centre, or newly born
+        ++counted;
+        clockwise += x0 * y1 - y0 * x1 > 0; // the cross product is positive for a clockwise turn on screen
+    }
+    check(counted > 100 && clockwise > counted * 95 / 100, "star-field-ii: the swirl turns the stars clockwise");
+    check(api->apply(st, "swirl", "91") == 0 && api->apply(st, "density", "2") == 1 && api->apply(st, "speed", "0.2") == 0,
+          "star-field-ii: options keep to their ranges");
+    api->destroy(st);
+    fv::scene::clear();
+    check(!fv::styles::find("star-field-ii"), "scene: clear() forgets the scenes");
+}
+
 } // namespace
 
 int main() {
@@ -497,6 +598,7 @@ int main() {
     const fv_style_api* const* list = fv::styles::all(count);
     check(count == 3 && fv::styles::find("starfield-warp") && !fv::styles::find("nope"), "the module list");
     for (std::size_t i = 0; i < count; ++i) style_tests(list[i]);
+    scene_tests();
     std::printf("%s: %d failure(s)\n", g_failures ? "FAILED" : "ok", g_failures);
     return g_failures ? 1 : 0;
 }

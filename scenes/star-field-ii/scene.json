@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "star-field-ii",
+  "name": "Star Field II",
+  "description": "Stars stream out from the centre and turn clockwise around it as they go. The worked example of a scene.",
+  "sky": "#000000",
+  "pictures": [
+    { "id": "star", "file": "star.svg" }
+  ],
+  "options": [
+    { "key": "swirl", "label": "Swirl", "min": 0, "max": 90, "step": 1, "default": 20 }
+  ],
+  "groups": [
+    {
+      "picture": "star",
+      "count": 400,
+      "size": [0.0033, 0.0078],
+      "opacity": [0.5, 1],
+      "additive": true,
+      "motion": { "type": "radiate", "speed": 0.22, "grow": 1.33, "swirl": "$swirl" }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Every built-in Saver Style Module, in the order people see them. Portable C++20, no OS headers.
+// Every Saver Style Module, in the order people see them: the built-in ones, then the scenes that were added. Portable C++20, no OS headers.
 #pragma once
 
 #include <cstddef>

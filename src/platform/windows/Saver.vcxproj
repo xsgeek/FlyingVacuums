@@ -87,6 +87,7 @@
     <ClCompile Include="command_line.cpp" />
     <ClCompile Include="log.cpp" />
     <ClCompile Include="renderer.cpp" />
+    <ClCompile Include="scene_library.cpp" />
     <ClCompile Include="saver_app.cpp" />
     <ClCompile Include="..\..\core\svg_recorder.cpp" />
     <ClCompile Include="..\..\core\json.cpp" />
@@ -105,6 +106,8 @@
     <ClCompile Include="install.cpp" />
     <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\styles\registry.cpp" />
+    <ClCompile Include="..\..\styles\scene\scene_player.cpp" />
+    <ClCompile Include="..\..\styles\scene\scene.cpp" />
     <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -133,6 +136,7 @@
     <ClInclude Include="command_line.h" />
     <ClInclude Include="log.h" />
     <ClInclude Include="renderer.h" />
+    <ClInclude Include="scene_library.h" />
     <ClInclude Include="saver_app.h" />
     <ClInclude Include="..\..\core\version.h" />
     <ClInclude Include="..\..\core\frame.h" />
@@ -157,6 +161,8 @@
     <ClInclude Include="..\..\styles\art\rig.h" />
     <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
     <ClInclude Include="..\..\styles\registry.h" />
+    <ClInclude Include="..\..\styles\scene\scene_player.h" />
+    <ClInclude Include="..\..\styles\scene\scene.h" />
     <ClInclude Include="..\..\styles\starfield\starfield.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -17,6 +17,8 @@ enum class SaverMode {
     Install,    // "/install [/set-default] [/quiet]": install for this user
     Uninstall,  // "/uninstall [/quiet]"
     ListModules, // "/list-modules": print the modules and their options as JSON, for the host
+    TestScene,   // "/test-scene <folder> [<file.png>]": check a scene, play it off screen, print a report as JSON
+    PreviewScene, // "/preview-scene <folder>": play a scene in a window with Approve and Reject (exit code 10 or 11)
 };
 
 struct SaverCommand {
@@ -35,11 +37,13 @@ struct SaverCommand {
     std::wstring rules_path;         // "/rules <file>": use these activity rules (also outside /s); empty means the usual file
     std::wstring forced_mode;        // "/mode full|low|black": draw in that mode and ignore the activity rules
     float forced_minutes = 0;        // "/for <minutes>": /mode lasts that long, then the rules decide; 0 means always
+    std::wstring scene_folder;       // for TestScene and PreviewScene
 };
 
 // Accepts "/s", "-s", "/S", "/p 1234", "/p:1234", "/c", "/c:1234", "/w", "/snapshot out.png 2.5", "/install", "/uninstall", and after the
 // mode "/module starfield", "/set speed=2", "/exit-after 10", "/lose-device 5", "/theme dark", "/rules <file>",
-// "/mode black", "/for 30" and "/log <file>". "/list-modules" prints the modules. Anything unknown means Configure.
+// "/mode black", "/for 30" and "/log <file>". "/list-modules" prints the modules; "/test-scene" and
+// "/preview-scene" take a scene's folder. Anything unknown means Configure.
 SaverCommand parse_command_line(const wchar_t* command_line);
 
 } // namespace fv::win

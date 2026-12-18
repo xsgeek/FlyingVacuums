@@ -112,6 +112,19 @@ SaverCommand parse_command_line(const wchar_t* command_line) {
         read_options(p, command);
         return command;
     }
+    if (is_switch(first, L"test-scene") || is_switch(first, L"preview-scene")) {
+        command.mode = is_switch(first, L"test-scene") ? SaverMode::TestScene : SaverMode::PreviewScene;
+        command.scene_folder = read_word(p);
+        if (command.mode == SaverMode::TestScene) {
+            const wchar_t* before = p;
+            const std::wstring png = read_word(p);
+            if (!png.empty() && png[0] != L'/' && png[0] != L'-') command.snapshot_path = png;
+            else p = before;
+        }
+        if (command.scene_folder.empty()) command.mode = SaverMode::Configure;
+        read_options(p, command);
+        return command;
+    }
     if (is_switch(first, L"list-modules")) {
         command.mode = SaverMode::ListModules;
         return command;

@@ -2,14 +2,20 @@
 
 #include <cstring>
 
+#include "scene/scene_player.h"
 #include "starfield/starfield.h"
 #include "vacuums/vacuums.h"
 
 namespace fv::styles {
 
 const fv_style_api* const* all(std::size_t& count) {
-    static const fv_style_api* const list[] = {vacuums(), starfield(), starfield_warp()};
-    count = sizeof list / sizeof list[0];
+    // The built-in modules, then the scenes that were added (scene/scene_player.h).
+    static const fv_style_api* list[3 + scene::max_loaded];
+    list[0] = vacuums();
+    list[1] = starfield();
+    list[2] = starfield_warp();
+    count = 3;
+    for (std::size_t i = 0; i < scene::loaded(); ++i) list[count++] = scene::loaded_at(i);
     return list;
 }
 
