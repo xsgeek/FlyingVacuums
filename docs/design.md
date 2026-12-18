@@ -156,21 +156,22 @@ any rule that does match still wins; if nothing can be checked, it animates norm
 | `start_saver` | Starts the saver now, or brings the graphics back if it is black. Optional: `module` and its `options` (for Flying Vacuums: style `wings`, `jets` or `mix`, count, speed), and `remember`: `once` (the default: this run only) or `default` (also what Windows starts from now on). |
 | `stop_saver` | Ends the saver, as a mouse move would. |
 | `black_screen` | Keeps the screen saved with no graphics (the black mode), until a given time or until the saver stops. Starts the saver black if it is not running. |
-| `list_modules` | The modules: id, name, description, built in or added, their options, and which one is the default. Drafts waiting for approval are listed apart. |
-| `get_module_format` | How to make a new module: the scene format's JSON schema, the SVG features it accepts, the limits, and a complete example. Written for an AI agent to read. |
-| `submit_module` | Takes a new module (a scene, below), checks it and test-runs it. Returns the exact problems, or a draft id and a test picture. |
-| `preview_module` | Shows a draft on the screen for the user to watch and approve. Returns at once; `list_modules` shows the outcome. |
+| `list_modules` | The modules: id, name, description, their options, and which one is the default. Approved scenes are in the list. |
+| `get_module_format` | How to make a new module: [the scene format](scene-format.md), the SVG features it accepts, the limits, and Star Field II as a complete example. Written for an AI agent to read. |
+| `submit_module` | Takes a new module (a scene, below), checks it and test-runs it. Returns the exact problems, or a report and a test picture. |
+| `preview_module` | Shows a draft on the screen for the user to watch and approve. Returns at once; `list_drafts` shows the outcome. |
+| `list_drafts` | The drafts and their state (ready, previewing, approved, rejected), and the approved scenes. |
 | `snapshot` | Returns a PNG of the current frame. |
 
 The server listens on loopback only and needs the token. It has no file or system tools. No tool can approve a
-module: only the user can, on screen. F5 has the first six tools; the module tools come with F6.
+module: only the user can, on screen.
 
 ## The host
 
 - **Single instance:** one host for each signed-in user (a named mutex). `/install` and `/uninstall` ask a running
   host to close through a named event, so its file can be replaced.
-- **Tray menu:** the saver's state, Start, Black screen for an hour, Stop, Settings, Copy the Claude Code setup
-  command, Exit.
+- **Tray menu:** the saver's state, Start, Black screen for an hour, Stop, Settings, Scene drafts (preview or delete
+  each, and open the approved scenes folder), Copy the Claude Code setup command, Exit.
 - **Security:** Kestrel listens on `127.0.0.1` only. Every request needs `Authorization: Bearer <token>` (401
   without it). The `Host` header, and the `Origin` header when there is one, must name `127.0.0.1:5077` or
   `localhost:5077` (421 or 403 otherwise), so a web page can't reach it through DNS rebinding. Only the signed-in
@@ -203,22 +204,34 @@ connects when it starts and tries again every 5 seconds, so it plays the same wi
 Built-in modules are compiled C++. A module added over MCP is **data, not code**: a *scene*, played by a built-in
 scene player module, so nothing an AI writes ever runs as code inside the saver.
 
-- **A scene** is one JSON file plus its pictures:
-  - the pictures are SVG, limited to what Direct2D draws (no patterns, filters, text or external links) and to a size
-    budget; they are baked into the atlas like the vacuums;
-  - the JSON gives the sky (a colour or gradient) and groups of things: which picture, how many, sizes and depths
-    as random ranges, how they enter and move (drift, fall, orbit, wander, along a path), and how they animate
-    (spin, pulse, bend, fade, twinkle, flap);
-  - every number has a range and every list a limit, so a scene can't be slow or run away.
-- The worked example in the format guide is a scene version of Star Field (the built-in Star Field modules are C++).
+- **A scene** is one JSON file plus its pictures. [scene-format.md](scene-format.md) is the full format; the host
+  hands it to agents through `get_module_format`.
+  - The pictures are SVG, limited to plain shapes Direct2D draws and to a size budget; they are baked into the atlas
+    like the vacuums.
+  - The JSON gives the sky (a colour or gradient), up to 4 number options of its own (besides speed and density), and
+    groups of things: which picture, how many, sizes and depths as random ranges, how they move (still, drift, fall,
+    orbit, wander, path, radiate), and how they animate (spin, pulse, fade, twinkle, bend, flap). A value can name an
+    option (`"$swirl"`), so people change it in the settings.
+  - Every number has a range and every list a limit, so a scene can't be slow or run away.
+- **Code:** the parser and limits are in `src/styles/scene/scene.cpp`; the player (`scene_player.cpp`) gives each
+  loaded scene its own module entry, so the registry, settings and MCP treat it like a built-in one. Picture `i` is
+  sprite `i + 1`, named `scene:<id>:<picture>`; the renderer gets those from the saver's scene library
+  (`scene_library.cpp`) instead of the resources. Up to 32 scenes load.
+- **Star Field II** is the worked example: the stars of Star Field, turning clockwise round the centre as they go out,
+  at an adjustable `swirl`. It is in `scenes/star-field-ii` and comes embedded in the `.scr`, so it is always there;
+  the built-in Star Field modules stay C++.
 - **Getting from a draft to a choice:**
-  1. `submit_module` checks the scene against the schema and the limits.
-  2. A separate test process plays it off screen for a few simulated minutes, watching for errors, counts that grow,
-     and slow frames, and returns a picture.
-  3. `preview_module` plays it in a window on the user's screen with **Approve** and **Reject**. Drafts also wait in
-     the tray app's list, to be watched and approved later.
-  4. Only an approved scene is saved as a module and shows up in `list_modules` and the settings dialog.
-- Added modules live under `%LOCALAPPDATA%\FlyingVacuums\modules`.
+  1. `submit_module` checks the id, the file names and every SVG element and attribute against a list (`SvgCheck.cs`:
+     no scripts, no DTD, no links out of the file), and writes the draft to `%LOCALAPPDATA%\FlyingVacuums\drafts\<id>`.
+  2. The host runs `FlyingVacuums.scr /test-scene <draft>` in a job object (512 MB, one process, one minute). The
+     saver checks the scene again (with a second, simpler SVG fence of its own), plays a minute at 1920 x 1080 and at
+     low quality on 800 x 600, checks every frame, times it, draws it once with Direct2D, and prints a report. A
+     draft that fails is not kept.
+  3. `preview_module` (or the tray's Scene drafts) runs `/preview-scene <draft>`: the scene in a window, with a small
+     **Approve** and **Reject** window under it. The exit code says which (10 or 11).
+  4. Only on Approve does the host move the draft to `%LOCALAPPDATA%\FlyingVacuums\modules\<id>`, where the saver
+     loads it at start; it then shows up in `list_modules` and the settings window.
+- An id that a built-in module or Star Field II has is refused.
 
 ## Running it while developing
 
@@ -238,6 +251,8 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | `/mode full\|low\|black` | Draws in that mode and ignores the activity rules. |
 | `/for <minutes>` | With `/mode`: only that long, then the rules decide. |
 | `/list-modules` | Prints the modules and their options as JSON (what the host's `list_modules` returns). |
+| `/test-scene <folder> [<file.png>]` | Checks the scene in that folder, plays it off screen, draws it once (into the PNG, if given) and prints a report as JSON. Exit code 0 if it is sound. |
+| `/preview-scene <folder>` | Plays that scene in a window with Approve and Reject; exit code 10 for Approve, 11 for Reject or closing. |
 
 `/module` and `/set` override the saved settings. `/snapshot` ignores the saved settings, so a snapshot is the same
 on every machine.

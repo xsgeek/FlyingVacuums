@@ -27,13 +27,14 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Three modules**, each with options:
+- **Four modules**, each with options:
 
   | Module | Options |
   |---|---|
   | **Before Light Flying Vacuums**: the fleet, with beating wings, waving cords, jet flames and smoke, flying over three layers of stars | Flight (Wings, Jets or Mix), number of vacuums, speed |
   | **Star Field**: stars stream out from the centre and grow a little as they near the edge | Speed, density |
   | **Star Field Warp**: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
+  | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
 
 - **Every monitor**, at its own size and scale.
 - **A settings window** with a live preview, a full-screen preview, and Windows' own screen-saver settings in one
@@ -93,8 +94,8 @@ More detail, and the plans for a setup program, winget and the Microsoft Store, 
 | F8 | The settings window, the icon, install and uninstall | Done |
 | F4 | **Activity modes**: stay out of the way of heavy work | Done |
 | F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Done |
-| F6 | **Scenes**: new modules an AI can write, which you approve on screen | Next |
-| F7 | **Measuring**: processor, memory and GPU use in each mode | Planned |
+| F6 | **Scenes**: new modules an AI can write, which you approve on screen | Done |
+| F7 | **Measuring**: processor, memory and GPU use in each mode | Next |
 
 ### F4: activity modes
 
@@ -122,7 +123,7 @@ with a token, and also through stdio. Its tools:
 | `black_screen` | Keeps the screen saved but black, until a given time. |
 | `list_modules` | The modules and their options. |
 | `snapshot` | A picture of the current frame. |
-| `get_module_format`, `submit_module`, `preview_module` | Make a new scene (F6). |
+| `get_module_format`, `submit_module`, `preview_module`, `list_drafts` | Make a new scene (F6). |
 
 There are no file or system tools, and nothing listens beyond your own machine.
 
@@ -146,7 +147,9 @@ steps before you see it in the list:
 3. It plays on your screen with **Approve** and **Reject**.
 4. Only you can approve it. No tool can.
 
-The full design is in [docs/design.md](docs/design.md).
+**Star Field II** comes with it as the worked example: the stars stream out and turn clockwise round the centre, at a
+speed you set (Swirl). Drafts also wait in the tray menu, under Scene drafts. The format is in
+[docs/scene-format.md](docs/scene-format.md), and the full design in [docs/design.md](docs/design.md).
 
 ## Make it yours
 
