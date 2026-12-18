@@ -99,7 +99,7 @@ More detail, and the plans for a setup program, winget and the Microsoft Store, 
 | F4 | **Activity modes**: stay out of the way of heavy work | Done |
 | F5 | **The MCP host**: a tray app that lets an AI assistant drive the saver | Done |
 | F6 | **Scenes**: new modules an AI can write, which you approve on screen | Done |
-| F7 | **Measuring**: processor, memory and GPU use in each mode | Next |
+| F7 | **Measuring**: processor, memory and GPU use in each mode ([results so far](docs/measurements.md)) | In progress |
 
 ### F4: activity modes
 
