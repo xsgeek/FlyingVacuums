@@ -43,7 +43,8 @@ Both programs share their settings through `%LOCALAPPDATA%\FlyingVacuums\setting
 Start menu entry "Before Light Flying Vacuums settings".
 
 - **Module and options.** The module list, its description, and its options, made from the module's option list:
-  a drop-down for a choice and a slider for a number. Reset to defaults.
+  a drop-down for a choice and a slider for a number. Reset to defaults. **Cycle** and **Random** end the list
+  (below).
 - **Live preview.** The chosen module plays in the window, in-process, and follows every change. **Preview full
   screen** runs `/s` with the choices on screen, saved or not; the live preview rests until it ends.
 - **Windows screen saver.** "Use Before Light Flying Vacuums as my screen saver", the wait in minutes, and "On
@@ -118,6 +119,18 @@ Rules for a style:
 
 - No OS calls, threads or file I/O, and no allocations in `emit`.
 - Time comes only from `update(dt)`, and randomness only from the seed, so a frame can be reproduced in a test.
+
+### Cycle and Random
+
+Two more choices at the end of the module list play the other modules in turn, for a **time span** (1 to 120
+minutes, 5 by default), each with its own saved settings (or its defaults). **Cycle** goes in the order of the list
+and starts again; **Random** picks a different module each time, never the same one twice in a row.
+
+They are not styles: `styles/rotation.h` gives them an entry with one option (`minutes`), saved like any module's
+(`"module": "cycle"`, `"modules": {"cycle": {"minutes": 5}}`), and a portable `Rotation` that says which module plays
+and when the next starts. The saver, the settings window's preview and Windows' small preview bake and start that
+module when it changes, on every monitor at once. Over MCP, `start_saver` takes `cycle` or `random` too; starting a
+single module stops the rotation until the saver ends. The status names the rotation and its time span.
 
 ## Activity modes
 

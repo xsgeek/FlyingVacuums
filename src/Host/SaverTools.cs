@@ -20,7 +20,8 @@ internal sealed class SaverTools(SaverControl control)
 
     [McpServerTool(Name = "list_modules", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("The screen saver's modules (scenes) and the options each takes: choices with their values, numbers " +
-                 "with their range and default.")]
+                 "with their range and default. The last two, cycle and random, play the others in turn for a time " +
+                 "span (minutes), each with its own saved options.")]
     public Task<CallToolResult> ListModules() => Run(() => Task.FromResult(control.Catalog().Raw));
 
     [McpServerTool(Name = "start_saver", Destructive = false, OpenWorld = false)]
@@ -28,7 +29,7 @@ internal sealed class SaverTools(SaverControl control)
                  "in full even while the activity rules would make it quiet, until it ends. Moving the mouse or " +
                  "pressing a key ends it, as usual.")]
     public Task<CallToolResult> StartSaver(
-        [Description("A module id from list_modules. Leave it out to keep the current (or saved) module.")]
+        [Description("A module id from list_modules, or cycle or random. Leave it out to keep the current (or saved) module.")]
         string? module = null,
         [Description("Options for the module, such as {\"count\": 5, \"style\": \"jets\"}; see list_modules.")]
         Dictionary<string, JsonElement>? options = null,

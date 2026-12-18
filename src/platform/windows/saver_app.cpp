@@ -20,7 +20,9 @@
 #include "renderer.h"
 #include "scene_library.h"
 #include "settings.h"
+#include "core/settings_model.h"
 #include "styles/registry.h"
+#include "styles/rotation.h"
 #include "text.h"
 
 namespace fv::win {
@@ -59,7 +61,16 @@ struct App {
     const ActivityWatch* watch = nullptr;
     HostLink* link = nullptr;
     int decision = 0; // /preview-scene: preview_approved or preview_rejected
+    // Cycle or Random: which module plays now and when the next one starts. The saved settings give each its options.
+    fv::styles::Rotation rotation;
+    json::Value saved = json::Value::object();
 };
+
+uint32_t rotation_seed() {
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    return static_cast<uint32_t>(now.QuadPart ^ (now.QuadPart >> 32)) | 1u;
+}
 
 App* g_app = nullptr;
 
@@ -165,6 +176,10 @@ json::Value status(const App& app, const char* event) {
                                 std::to_string(version_patch));
     s.at("window") = Value::of(std::string(app.mode == SaverMode::Fullscreen ? "fullscreen" : "windowed"));
     s.at("module") = Value::of(std::string(app.api->describe()->id));
+    if (app.rotation.rotating()) {
+        s.at("rotation") = Value::of(std::string(app.rotation.rotation()->describe()->id));
+        s.at("rotation_minutes") = Value::of(app.rotation.minutes());
+    }
     Value& options = s.at("options") = Value::object();
     for (const auto& [key, value] : app.options) options.at(key) = Value::of(value);
     s.at("mode") = Value::of(std::string(activity::mode_name(app.quiet)));
@@ -217,7 +232,7 @@ void hold(App& app, Mode mode, double minutes, std::string why) {
 
 // Plays another module everywhere, keeping the windows and swap chains. The art is baked again first, unless the
 // device is let go (Black) or being made again; then it is baked when the device comes back.
-bool switch_module(App& app, const fv_style_api* api, const Options& options) {
+bool switch_module(App& app, const fv_style_api* api, const Options& options, const char* why) {
     const fv_style_info& info = *api->describe();
     const float scale = bake_scale(info, app.tallest);
     if (app.quiet != Mode::black && !app.recovering && !app.renderer.bake(info, scale)) return false;
@@ -231,7 +246,7 @@ bool switch_module(App& app, const fv_style_api* api, const Options& options) {
         o->set_quality(app.quiet == Mode::low ? FV_QUALITY_LOW : FV_QUALITY_FULL);
         seed = seed * 7919 + 17;
     }
-    log_line(L"module %hs, from the host", info.id);
+    log_line(L"module %hs, %hs", info.id, why);
     return ok;
 }
 
@@ -275,11 +290,12 @@ void on_host_line(App& app, const std::string& line) {
     } else if (command == "module") {
         const Value* module = message.find("module");
         const std::string name = module && module->kind == Value::Kind::string ? module->text : std::string();
-        const fv_style_api* api = fv::styles::find(name.c_str());
+        const fv_style_api* api = fv::styles::find_choice(name.c_str());
         if (!api) {
             fail("there is no module called '" + name + "'");
         } else {
-            ModuleChoice choice = choose_module(load_settings(), name);
+            app.saved = load_settings();
+            ModuleChoice choice = choose_module(app.saved, name);
             const fv_style_info& info = *api->describe();
             if (const Value* given = message.find("options"); given && given->is_object()) {
                 for (const auto& [key, value] : given->members) {
@@ -291,11 +307,18 @@ void on_host_line(App& app, const std::string& line) {
                     else choice.options.emplace_back(key, text);
                 }
             }
+            // A plain module stops any rotation; Cycle or Random starts one, each module with its saved options.
+            fv::styles::Rotation rotation;
+            rotation.start(api, rotation_minutes(choice.options), rotation_seed());
+            const fv_style_api* play = rotation.current();
+            const Options play_options =
+                rotation.rotating() ? settings::options_for(app.saved, *play->describe()) : choice.options;
             if (reply.find("error")) {
                 // nothing changes
-            } else if (!switch_module(app, api, choice.options)) {
+            } else if (!play || !switch_module(app, play, play_options, "from the host")) {
                 fail("could not start module '" + name + "'");
             } else {
+                app.rotation = rotation;
                 hold(app, Mode::full, 0, "start_saver");
             }
         }
@@ -462,7 +485,7 @@ HWND open_decision_bar(HWND preview, const char* scene_name) {
 
 int run_list_modules() {
     std::size_t count = 0;
-    const fv_style_api* const* modules = fv::styles::all(count);
+    const fv_style_api* const* modules = fv::styles::choices(count);
     return write_stdout(json::dump(module_list(modules, count, fv::styles::default_style()->describe()->id))) ? 0 : 1;
 }
 
@@ -568,6 +591,15 @@ int run_saver(const SaverCommand& command) {
     app.api = choice.api;
     app.options = std::move(choice.options);
     for (const auto& [key, value] : command.options) app.options.emplace_back(utf8(key), utf8(value));
+    // Cycle or Random: /set gives the time span; the module playing takes its own saved options.
+    app.saved = saved;
+    app.rotation.start(app.api, rotation_minutes(app.options), rotation_seed());
+    if (app.rotation.rotating()) {
+        if (!app.rotation.current()) return 1;
+        log_line(L"%hs every %.0f minutes", app.api->describe()->id, app.rotation.minutes());
+        app.api = app.rotation.current();
+        app.options = settings::options_for(saved, *app.api->describe());
+    }
     const fv_style_info* info = app.api->describe();
     log_line(L"module %hs", info->id);
     if (!app.renderer.create()) {
@@ -769,6 +801,12 @@ int run_saver(const SaverCommand& command) {
         const float longest = app.quiet == Mode::low ? 0.6f : 0.1f;
         const float dt = std::min(longest, static_cast<float>((now.QuadPart - last.QuadPart) / static_cast<double>(freq.QuadPart)));
         last = now;
+        if (app.rotation.update(dt)) {
+            const fv_style_api* next = app.rotation.current();
+            if (!switch_module(app, next, settings::options_for(app.saved, *next->describe()), "next in the rotation"))
+                log_line(L"could not start module %hs", next->describe()->id);
+            report_status(app);
+        }
         for (size_t i = 0; i < app.outputs.size(); ++i)
             if (lit(app, i)) {
                 app.outputs[i]->step(app.renderer, dt);

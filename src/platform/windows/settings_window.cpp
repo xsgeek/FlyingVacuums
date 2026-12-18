@@ -26,6 +26,7 @@
 #include "renderer.h"
 #include "settings.h"
 #include "styles/registry.h"
+#include "styles/rotation.h"
 #include "text.h"
 #include "theme.h"
 #include "windows_saver.h"
@@ -110,6 +111,8 @@ private:
     void launch_fullscreen();
 
     void start_preview();
+    void play(const fv_style_api* api); // bakes and starts one module in the preview
+    const fv_style_api* playing() const { return rotation_.current() ? rotation_.current() : api_; }
     void tick();
     void show_activity();
 
@@ -135,7 +138,8 @@ private:
     json::Value doc_;
     std::string saved_text_; // doc_ as last loaded or saved, to write the file only when it changed
     std::vector<const fv_style_api*> modules_;
-    const fv_style_api* api_ = nullptr;
+    const fv_style_api* api_ = nullptr; // the choice: a module, or Cycle or Random
+    fv::styles::Rotation rotation_;     // what the preview plays for api_
     std::wstring program_;
     WindowsSaver saved_windows_, windows_;
 
@@ -215,9 +219,10 @@ bool SettingsWindow::create(HWND owner, ThemeChoice theme, const std::wstring& r
     saved_text_ = json::dump(doc_);
     saved_windows_ = windows_ = read_windows_saver(program_);
     std::size_t count = 0;
-    const fv_style_api* const* list = fv::styles::all(count);
+    const fv_style_api* const* list = fv::styles::choices(count);
     modules_.assign(list, list + count);
     api_ = choose_module(doc_).api;
+    rotation_.start(api_, rotation_minutes(settings::options_for(doc_, *api_->describe())), GetTickCount() | 1u);
     D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, d2d_.GetAddressOf());
     QueryPerformanceFrequency(&freq_);
 
@@ -427,14 +432,17 @@ void SettingsWindow::select_module(const fv_style_api* api) {
     if (!api || api == api_) return;
     api_ = api;
     settings::set_module_id(doc_, api->describe()->id);
+    rotation_.start(api, rotation_minutes(settings::options_for(doc_, *api->describe())), GetTickCount() | 1u);
     build_rows();
-    if (playing_) {
-        RECT r;
-        GetClientRect(preview_, &r);
-        renderer_.bake(*api->describe(), bake_scale(*api->describe(), r.bottom));
-        player_.restart(api, settings::options_for(doc_, *api->describe()), 1950);
-    }
+    if (playing_) play(playing());
     set_dirty(true);
+}
+
+void SettingsWindow::play(const fv_style_api* api) {
+    RECT r;
+    GetClientRect(preview_, &r);
+    renderer_.bake(*api->describe(), bake_scale(*api->describe(), r.bottom));
+    player_.restart(api, settings::options_for(doc_, *api->describe()), 1950);
 }
 
 void SettingsWindow::build_rows() {
@@ -508,7 +516,8 @@ void SettingsWindow::option_changed(OptionRow& row) {
     }
     if (settings::option_text(doc_, api_->describe()->id, *row.option) == text) return;
     settings::set_option(doc_, api_->describe()->id, *row.option, text);
-    if (playing_) player_.apply(row.option->key, text);
+    if (rotation_.rotating()) rotation_.set_minutes(text.c_str());
+    else if (playing_) player_.apply(row.option->key, text);
     set_dirty(true);
 }
 
@@ -516,7 +525,8 @@ void SettingsWindow::reset_options() {
     for (auto& row : rows_) {
         const std::string text = settings::default_text(*row.option);
         settings::set_option(doc_, api_->describe()->id, *row.option, text);
-        if (playing_) player_.apply(row.option->key, text);
+        if (rotation_.rotating()) rotation_.set_minutes(text.c_str());
+        else if (playing_) player_.apply(row.option->key, text);
         show_row(row);
     }
     set_dirty(true);
@@ -585,9 +595,9 @@ void SettingsWindow::launch_fullscreen() {
 void SettingsWindow::start_preview() {
     RECT r;
     GetClientRect(preview_, &r);
-    const fv_style_info& info = *api_->describe();
+    const fv_style_info& info = *playing()->describe();
     playing_ = renderer_.create() && renderer_.bake(info, bake_scale(info, r.bottom)) &&
-               player_.start(renderer_, api_, settings::options_for(doc_, info), preview_, static_cast<UINT>(std::max(1L, r.right)),
+               player_.start(renderer_, playing(), settings::options_for(doc_, info), preview_, static_cast<UINT>(std::max(1L, r.right)),
                              static_cast<UINT>(std::max(1L, r.bottom)), 1950);
     if (!playing_) log_line(L"the preview could not start");
     QueryPerformanceCounter(&last_);
@@ -615,10 +625,11 @@ void SettingsWindow::tick() {
         renderer_.reset();
         RECT r;
         GetClientRect(preview_, &r);
-        lost_ = !(renderer_.create() && renderer_.bake(*api_->describe(), bake_scale(*api_->describe(), r.bottom)) &&
+        lost_ = !(renderer_.create() && renderer_.bake(*playing()->describe(), bake_scale(*playing()->describe(), r.bottom)) &&
                   player_.reattach(renderer_));
         return;
     }
+    if (rotation_.update(dt)) play(rotation_.current());
     player_.step(renderer_, dt);
     if (!player_.present(renderer_)) {
         lost_ = true;

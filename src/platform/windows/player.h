@@ -20,7 +20,10 @@ struct ModuleChoice {
     const fv_style_api* api = nullptr;
     Options options;
 };
+// The saved choice (or `id`) and its saved options. It may be Cycle or Random (styles/rotation.h): then
+// rotation_minutes() reads its time span from the options, and each module it plays takes its own saved options.
 ModuleChoice choose_module(const json::Value& saved, const std::string& id = {});
+float rotation_minutes(const Options& options);
 
 // The atlas scale for a module drawn on screens up to `tallest` pixels high.
 float bake_scale(const fv_style_info& info, long tallest);

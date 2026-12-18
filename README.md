@@ -37,6 +37,9 @@ scenes, port it. See [Make it yours](#make-it-yours).
   | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
   | **Quiet Snow**: a scene: snow drifts down through a deep blue night, swaying as it falls | Speed, density, sway |
 
+  Or **Cycle** through them in the order of the list, or play them in **Random** order, each for a time span you set
+  (1 to 120 minutes) and with its own settings.
+
 - **Every monitor**, at its own size and scale.
 - **A settings window** with a live preview, a full-screen preview, and Windows' own screen-saver settings in one
   place. It follows Windows' light or dark mode.

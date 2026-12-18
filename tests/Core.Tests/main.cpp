@@ -18,6 +18,7 @@
 #include "platform/windows/command_line.h"
 #include "styles/art/rig.h"
 #include "styles/registry.h"
+#include "styles/rotation.h"
 #include "styles/scene/scene_player.h"
 #include "styles/scene/scene.h"
 #include "styles/starfield/starfield.h"
@@ -616,6 +617,68 @@ void scene_tests() {
     check(!fv::styles::find("star-field-ii"), "scene: clear() forgets the scenes");
 }
 
+void rotation_tests() {
+    using fv::styles::Rotation;
+    std::size_t count = 0, modules = 0;
+    const fv_style_api* const* list = fv::styles::choices(count);
+    const fv_style_api* const* all = fv::styles::all(modules);
+    check(count == modules + 2 && list[count - 2] == fv::styles::cycle() && list[count - 1] == fv::styles::random_order() &&
+              fv::styles::find_choice("cycle") == fv::styles::cycle() && fv::styles::find_choice("random") == fv::styles::random_order() &&
+              !fv::styles::find("cycle") && fv::styles::find_choice("vacuums") == fv::styles::vacuums(),
+          "rotation: Cycle and Random come after the modules, and are not modules");
+    const fv_style_info& ci = *fv::styles::cycle()->describe();
+    check(ci.option_count == 1 && std::string(ci.options[0].key) == "minutes" && ci.options[0].min == 1 &&
+              ci.options[0].max == 120 && fv::settings::default_text(ci.options[0]) == "5",
+          "rotation: one option, the time span in minutes, 1 to 120, 5 by default");
+    check(fv::styles::cycle()->apply(nullptr, "minutes", "30") == 1 && fv::styles::cycle()->apply(nullptr, "minutes", "0") == 0 &&
+              fv::styles::random_order()->apply(nullptr, "speed", "1") == 0,
+          "rotation: its option keeps to its range");
+
+    // Cycle: the modules in list order, each for the time span, then round again.
+    Rotation cycle;
+    cycle.start(fv::styles::cycle(), 2, 7);
+    bool in_order = cycle.rotating() && cycle.current() == all[0];
+    for (std::size_t i = 1; i <= modules; ++i) {
+        in_order = in_order && !cycle.update(119) && cycle.current() == all[(i - 1) % modules]; // not yet: 2 minutes each
+        in_order = in_order && cycle.update(1) && cycle.current() == all[i % modules];
+    }
+    check(in_order, "rotation: Cycle plays every module in list order, each for the time span, and starts again");
+    cycle.set_minutes("1");
+    check(cycle.update(60) && cycle.current() == all[1 % modules], "rotation: a new time span counts from the time played");
+
+    // Random: never the same module twice in a row, and every module in time.
+    Rotation random;
+    random.start(fv::styles::random_order(), 1, 12345);
+    std::vector<int> seen(modules, 0);
+    bool never_twice = random.current() != nullptr;
+    for (int i = 0; i < 400; ++i) {
+        const fv_style_api* was = random.current();
+        never_twice = never_twice && random.update(60) && random.current() != was;
+        for (std::size_t k = 0; k < modules; ++k) seen[k] += random.current() == all[k];
+    }
+    bool every = true;
+    for (int n : seen) every = every && n > 400 / static_cast<int>(modules) / 3;
+    check(never_twice, "rotation: Random never plays the same module twice in a row");
+    check(every, "rotation: Random plays every module, about as often");
+
+    Rotation plain;
+    plain.start(fv::styles::starfield(), 1, 1);
+    check(!plain.rotating() && plain.current() == fv::styles::starfield() && !plain.update(1e6f),
+          "rotation: a plain module plays on and never moves");
+
+    // The saved choice: "cycle" is a known module id, and the module list for the host has both.
+    fv::json::Value doc;
+    fv::json::parse(R"({"version": 1, "module": "random", "modules": {"random": {"minutes": 12}}})", doc);
+    std::vector<std::string> ids;
+    for (std::size_t i = 0; i < count; ++i) ids.push_back(list[i]->describe()->id);
+    check(fv::settings::module_id(doc, ids, "vacuums") == "random" &&
+              fv::settings::options_for(doc, *fv::styles::random_order()->describe())[0].second == "12",
+          "rotation: Random and its time span are saved like a module");
+    const std::string listed = fv::json::dump(fv::module_list(list, count, "vacuums"));
+    check(listed.find("\"id\": \"cycle\"") != std::string::npos && listed.find("\"id\": \"random\"") != std::string::npos,
+          "rotation: the host's module list has Cycle and Random");
+}
+
 } // namespace
 
 int main() {
@@ -631,6 +694,7 @@ int main() {
     check(count == 3 && fv::styles::find("starfield-warp") && !fv::styles::find("nope"), "the module list");
     for (std::size_t i = 0; i < count; ++i) style_tests(list[i]);
     scene_tests();
+    rotation_tests();
     std::printf("%s: %d failure(s)\n", g_failures ? "FAILED" : "ok", g_failures);
     return g_failures ? 1 : 0;
 }

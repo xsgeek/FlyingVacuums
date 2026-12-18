@@ -76,6 +76,7 @@
     <ClCompile Include="..\..\src\core\settings_model.cpp" />
     <ClCompile Include="..\..\src\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\src\styles\registry.cpp" />
+    <ClCompile Include="..\..\src\styles\rotation.cpp" />
     <ClCompile Include="..\..\src\styles\scene\scene_player.cpp" />
     <ClCompile Include="..\..\src\styles\scene\scene.cpp" />
     <ClCompile Include="..\..\src\styles\starfield\starfield.cpp" />

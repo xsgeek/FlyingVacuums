@@ -106,6 +106,7 @@
     <ClCompile Include="install.cpp" />
     <ClCompile Include="..\..\styles\vacuums\vacuums.cpp" />
     <ClCompile Include="..\..\styles\registry.cpp" />
+    <ClCompile Include="..\..\styles\rotation.cpp" />
     <ClCompile Include="..\..\styles\scene\scene_player.cpp" />
     <ClCompile Include="..\..\styles\scene\scene.cpp" />
     <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
@@ -161,6 +162,7 @@
     <ClInclude Include="..\..\styles\art\rig.h" />
     <ClInclude Include="..\..\styles\vacuums\vacuums.h" />
     <ClInclude Include="..\..\styles\registry.h" />
+    <ClInclude Include="..\..\styles\rotation.h" />
     <ClInclude Include="..\..\styles\scene\scene_player.h" />
     <ClInclude Include="..\..\styles\scene\scene.h" />
     <ClInclude Include="..\..\styles\starfield\starfield.h" />

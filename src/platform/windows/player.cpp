@@ -5,19 +5,28 @@
 #include "core/settings_model.h"
 #include "log.h"
 #include "styles/registry.h"
+#include "styles/rotation.h"
 
 namespace fv::win {
 
 ModuleChoice choose_module(const json::Value& saved, const std::string& id) {
     std::vector<std::string> ids;
     std::size_t count = 0;
-    const fv_style_api* const* modules = fv::styles::all(count);
+    const fv_style_api* const* modules = fv::styles::choices(count);
     for (std::size_t i = 0; i < count; ++i) ids.push_back(modules[i]->describe()->id);
     const std::string chosen = id.empty() ? settings::module_id(saved, ids, fv::styles::default_style()->describe()->id) : id;
     ModuleChoice choice;
-    choice.api = fv::styles::find(chosen.c_str());
+    choice.api = fv::styles::find_choice(chosen.c_str());
     if (choice.api) choice.options = settings::options_for(saved, *choice.api->describe());
     return choice;
+}
+
+float rotation_minutes(const Options& options) {
+    float minutes = fv::styles::default_rotation_minutes;
+    fv::styles::Rotation check;
+    for (const auto& [key, value] : options)
+        if (key == fv::styles::rotation_minutes_key && check.set_minutes(value.c_str())) minutes = check.minutes();
+    return minutes;
 }
 
 float bake_scale(const fv_style_info& info, long tallest) {
