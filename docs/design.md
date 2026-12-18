@@ -231,7 +231,9 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
      **Approve** and **Reject** window under it. The exit code says which (10 or 11).
   4. Only on Approve does the host move the draft to `%LOCALAPPDATA%\FlyingVacuums\modules\<id>`, where the saver
      loads it at start; it then shows up in `list_modules` and the settings window.
-- An id that a built-in module or Star Field II has is refused.
+- **Quiet Snow** (`scenes/quiet-snow`) was the first scene an agent made through `submit_module` and a person
+  approved; it comes embedded too. Scenes embedded in the `.scr` are listed in `scene_library.cpp` and `saver.rc`.
+- An id that a built-in module or an embedded scene has is refused.
 
 ## Running it while developing
 

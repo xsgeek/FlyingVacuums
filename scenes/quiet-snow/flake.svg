@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 20 20">
+  <defs>
+    <radialGradient id="soft">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="10" fill="url(#soft)"/>
+  <path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

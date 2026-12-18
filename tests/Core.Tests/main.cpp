@@ -580,6 +580,38 @@ void scene_tests() {
     check(api->apply(st, "swirl", "91") == 0 && api->apply(st, "density", "2") == 1 && api->apply(st, "speed", "0.2") == 0,
           "star-field-ii: options keep to their ranges");
     api->destroy(st);
+
+    // Quiet Snow, also from the repository: it parses, plays soundly, and the flakes fall.
+    const std::wstring snow_folder = root + L"scenes\\quiet-snow\\";
+    fv::scene::Scene snow;
+    errors.clear();
+    ok = fv::scene::parse(read_text(snow_folder + L"scene.json"), snow, errors);
+    for (auto& p : snow.pictures)
+        ok = ok && fv::scene::set_picture(p, read_text(snow_folder + std::wstring(p.file.begin(), p.file.end())), errors);
+    check(ok && snow.id == "quiet-snow" && snow.options.size() == 3 && snow.sky_top != snow.sky_bottom,
+          "scene: Quiet Snow parses, with a two-colour sky");
+    const fv_style_api* snow_api = fv::scene::add(snow);
+    check(snow_api && fv::styles::find("quiet-snow") == snow_api, "scene: Quiet Snow joins the module list");
+    if (snow_api) {
+        style_tests(snow_api);
+        const fv_style_info& si = *snow_api->describe();
+        void* q = snow_api->create(9);
+        snow_api->resize(q, 1600, 900);
+        std::vector<fv_instance> before_snow(si.max_instances), after_snow(si.max_instances);
+        fv_frame f1{before_snow.data(), 0, si.max_instances, 1600, 900}, f2{after_snow.data(), 0, si.max_instances, 1600, 900};
+        snow_api->emit(q, &f1);
+        snow_api->update(q, 0.5f);
+        snow_api->emit(q, &f2);
+        int down = 0, flakes = 0;
+        for (uint32_t i = 1; i < f1.count && i < f2.count; ++i) { // item 0 is the sky
+            const float dy = f2.items[i].m.f - f1.items[i].m.f;
+            if (dy < -100) continue; // fell off the bottom and started again at the top
+            ++flakes;
+            down += dy > 0;
+        }
+        check(flakes > 200 && down == flakes, "quiet-snow: every flake falls");
+        snow_api->destroy(q);
+    }
     fv::scene::clear();
     check(!fv::styles::find("star-field-ii"), "scene: clear() forgets the scenes");
 }

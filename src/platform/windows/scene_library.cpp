@@ -68,6 +68,7 @@ struct Bundled {
 };
 const Bundled bundled[] = {
     {"SCENE_STAR_FIELD_II", {{"star.svg", "SCENE_STAR_FIELD_II_STAR"}}},
+    {"SCENE_QUIET_SNOW", {{"flake.svg", "SCENE_QUIET_SNOW_FLAKE"}}},
 };
 
 void load_bundled_scenes() {

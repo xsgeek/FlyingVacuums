@@ -27,7 +27,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Four modules**, each with options:
+- **Five modules**, each with options:
 
   | Module | Options |
   |---|---|
@@ -35,6 +35,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
   | **Star Field**: stars stream out from the centre and grow a little as they near the edge | Speed, density |
   | **Star Field Warp**: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
   | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
+  | **Quiet Snow**: a scene: snow drifts down through a deep blue night, swaying as it falls | Speed, density, sway |
 
 - **Every monitor**, at its own size and scale.
 - **A settings window** with a live preview, a full-screen preview, and Windows' own screen-saver settings in one
@@ -148,7 +149,8 @@ steps before you see it in the list:
 4. Only you can approve it. No tool can.
 
 **Star Field II** comes with it as the worked example: the stars stream out and turn clockwise round the centre, at a
-speed you set (Swirl). Drafts also wait in the tray menu, under Scene drafts. The format is in
+speed you set (Swirl). **Quiet Snow** was the first scene made this way through the MCP tools and approved on
+screen, and now comes with it too. Drafts also wait in the tray menu, under Scene drafts. The format is in
 [docs/scene-format.md](docs/scene-format.md), and the full design in [docs/design.md](docs/design.md).
 
 ## Make it yours

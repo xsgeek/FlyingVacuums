@@ -39,7 +39,7 @@ An AI agent makes a scene through the host's MCP tools:
 | Key | What it is |
 | --- | --- |
 | `format` | Always `1`. |
-| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a built-in module (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`). Submitting a scene with the id of a draft replaces the draft. |
+| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a built-in module (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`). Submitting a scene with the id of a draft replaces the draft. |
 | `name` | What people see, 1 to 40 characters. |
 | `description` | One or two sentences, up to 240 characters. |
 | `sky` | Optional. A colour, `"#rrggbb"` or `"#rgb"`, or `["#top", "#bottom"]` for a gradient. Black if left out. |
