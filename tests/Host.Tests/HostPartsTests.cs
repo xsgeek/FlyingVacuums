@@ -99,7 +99,7 @@ public sealed class HostPartsTests
         var link = new SaverLink("FlyingVacuums-test-" + Guid.NewGuid().ToString("N"));
         var control = new SaverControl(link, () => null, Path.Combine(TempFolder(), "settings.json"));
         var port = FreePort();
-        var app = McpWebHost.Build(control, token, port);
+        var app = McpWebHost.Build(control, new SceneDrafts(control, TempFolder()), token, port);
         await app.StartAsync();
         return (app, port, token);
     }
@@ -158,7 +158,11 @@ public sealed class HostPartsTests
         Assert.HasCount(3, lines);
         var tools = JsonNode.Parse(lines[1])!["result"]!["tools"]!.AsArray().Select(t => t!["name"]!.GetValue<string>()).ToList();
         CollectionAssert.AreEquivalent(
-            new[] { "get_status", "list_modules", "start_saver", "stop_saver", "black_screen", "snapshot" }, tools);
+            new[]
+            {
+                "get_status", "list_modules", "start_saver", "stop_saver", "black_screen", "snapshot",
+                "get_module_format", "submit_module", "preview_module", "list_drafts",
+            }, tools);
         var status = JsonNode.Parse(lines[2])!["result"]!["content"]![0]!["text"]!.GetValue<string>();
         StringAssert.Contains(status, "\"running\": false");
     }

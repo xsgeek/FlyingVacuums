@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- for LibraryImport (LimitedProcess.cs) -->
     <RootNamespace>FlyingVacuums.Host</RootNamespace>
     <Product>Before Light Flying Vacuums</Product>
     <AssemblyTitle>Before Light Flying Vacuums host</AssemblyTitle>
@@ -39,6 +40,13 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
+
+  <!-- The scene format and the Star Field II example, for get_module_format. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\scene-format.md" LogicalName="scene-format.md" />
+    <EmbeddedResource Include="..\..\scenes\star-field-ii\scene.json" LogicalName="star-field-ii.scene.json" />
+    <EmbeddedResource Include="..\..\scenes\star-field-ii\star.svg" LogicalName="star-field-ii.star.svg" />
   </ItemGroup>
 
   <ItemGroup>

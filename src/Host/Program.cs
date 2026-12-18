@@ -26,12 +26,13 @@ internal static class Program
         var link = new SaverLink(HostDefaults.PipeName);
         link.Start();
         var control = new SaverControl(link, SaverLocator.Find, HostDefaults.SettingsPath);
+        var drafts = new SceneDrafts(control, HostDefaults.DataFolder);
 
         Microsoft.AspNetCore.Builder.WebApplication? web = null;
         string? problem = null;
         try
         {
-            web = McpWebHost.Build(control, token, HostDefaults.McpPort);
+            web = McpWebHost.Build(control, drafts, token, HostDefaults.McpPort);
             web.StartAsync().GetAwaiter().GetResult();
             HostLog.Write($"started: MCP at {HostDefaults.McpUrl}, saver {SaverLocator.Find() ?? "not found"}");
         }
@@ -41,7 +42,7 @@ internal static class Program
             HostLog.Write(problem);
         }
 
-        using var tray = new TrayApp(control, problem);
+        using var tray = new TrayApp(control, drafts, problem);
         using var exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, HostDefaults.ExitEventName);
         var waiting = ThreadPool.RegisterWaitForSingleObject(exitSignal, (_, _) => tray.RequestExit(), null, -1, true);
         Application.Run(tray);

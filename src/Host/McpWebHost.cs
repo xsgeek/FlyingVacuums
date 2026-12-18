@@ -14,13 +14,14 @@ namespace FlyingVacuums.Host;
 /// </summary>
 internal static class McpWebHost
 {
-    public static WebApplication Build(SaverControl control, string token, int port)
+    public static WebApplication Build(SaverControl control, SceneDrafts drafts, string token, int port)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, port));
         builder.Services.AddRouting();
         builder.Services.AddSingleton(control);
+        builder.Services.AddSingleton(drafts);
         builder.Services
             .AddMcpServer(o => o.ServerInfo = new Implementation
             {
@@ -29,7 +30,8 @@ internal static class McpWebHost
                 Version = typeof(McpWebHost).Assembly.GetName().Version?.ToString(3) ?? "0",
             })
             .WithHttpTransport(o => o.Stateless = true)
-            .WithTools<SaverTools>();
+            .WithTools<SaverTools>()
+            .WithTools<SceneTools>();
 
         var app = builder.Build();
         app.Use((context, next) => Guard(context, next, token, port));

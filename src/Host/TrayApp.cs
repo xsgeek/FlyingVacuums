@@ -8,16 +8,19 @@ namespace FlyingVacuums.Host;
 internal sealed class TrayApp : ApplicationContext
 {
     private readonly SaverControl control;
+    private readonly SceneDrafts drafts;
     private readonly NotifyIcon icon;
+    private readonly ToolStripMenuItem draftsItem = new("Scene drafts");
     private readonly ToolStripMenuItem statusItem = new() { Enabled = false };
     private readonly ToolStripMenuItem startItem = new("Start the screen saver");
     private readonly ToolStripMenuItem blackItem = new("Black screen for an hour");
     private readonly ToolStripMenuItem stopItem = new("Stop the screen saver");
     private readonly SynchronizationContext ui;
 
-    public TrayApp(SaverControl control, string? problem)
+    public TrayApp(SaverControl control, SceneDrafts drafts, string? problem)
     {
         this.control = control;
+        this.drafts = drafts;
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         startItem.Click += (_, _) => Act(() => control.StartAsync(null, null, "once"));
         blackItem.Click += (_, _) => Act(() => control.BlackAsync(60, null));
@@ -27,6 +30,7 @@ internal sealed class TrayApp : ApplicationContext
         {
             statusItem, new ToolStripSeparator(), startItem, blackItem, stopItem, new ToolStripSeparator(),
             new ToolStripMenuItem("Settings…", null, (_, _) => OpenSettings()),
+            draftsItem,
             new ToolStripMenuItem("Copy the Claude Code setup command", null, (_, _) => CopySetup()),
             new ToolStripSeparator(),
             new ToolStripMenuItem("Exit", null, (_, _) => ExitThread()),
@@ -38,6 +42,9 @@ internal sealed class TrayApp : ApplicationContext
             Visible = true,
         };
         icon.DoubleClick += (_, _) => OpenSettings();
+        menu.Opening += (_, _) => FillDrafts();
+        drafts.Decided += (id, state) => ui.Post(_ => icon.ShowBalloonTip(5000, HostDefaults.ProductName,
+            state == "approved" ? $"{id} was added to the screen saver's modules." : $"{id}: {state}.", ToolTipIcon.Info), null);
         control.Link.Changed += () => ui.Post(_ => Show(), null);
         Show();
         if (problem is not null) icon.ShowBalloonTip(10_000, HostDefaults.ProductName, problem, ToolTipIcon.Warning);
@@ -76,6 +83,35 @@ internal sealed class TrayApp : ApplicationContext
                 ui.Post(_ => icon.ShowBalloonTip(5000, HostDefaults.ProductName, e.Message, ToolTipIcon.Warning), null);
             }
         });
+
+    // Scenes AI agents submitted: preview one (with Approve and Reject) or delete it. Approved scenes are listed too.
+    private void FillDrafts()
+    {
+        draftsItem.DropDownItems.Clear();
+        var list = drafts.List();
+        foreach (var d in list["drafts"]!.AsArray())
+        {
+            var id = d!["id"]!.GetValue<string>();
+            var state = d["state"]!.GetValue<string>();
+            var name = d["name"]?.GetValue<string>() is { Length: > 0 } n ? $"{n} ({id})" : id;
+            var item = new ToolStripMenuItem($"{name}: {state}");
+            if (state != "approved" && state != "none")
+            {
+                item.DropDownItems.Add(new ToolStripMenuItem("Preview…", null, (_, _) => Act(() => drafts.PreviewAsync(id)))
+                    { Enabled = state != "previewing" });
+                item.DropDownItems.Add(new ToolStripMenuItem("Delete", null, (_, _) => drafts.Delete(id))
+                    { Enabled = state != "previewing" });
+            }
+            draftsItem.DropDownItems.Add(item);
+        }
+        if (draftsItem.DropDownItems.Count == 0) draftsItem.DropDownItems.Add(new ToolStripMenuItem("No drafts") { Enabled = false });
+        draftsItem.DropDownItems.Add(new ToolStripSeparator());
+        draftsItem.DropDownItems.Add(new ToolStripMenuItem("Open the approved scenes folder", null, (_, _) =>
+        {
+            Directory.CreateDirectory(drafts.ModulesFolder);
+            Process.Start(new ProcessStartInfo(drafts.ModulesFolder) { UseShellExecute = true })?.Dispose();
+        }));
+    }
 
     private void OpenSettings()
     {

@@ -36,6 +36,12 @@ internal sealed class SaverControl(SaverLink link, Func<string?> findSaver, stri
         return catalog;
     }
 
+    /// <summary>Asks the saver for the module list again next time (a scene was approved).</summary>
+    public void ForgetCatalog()
+    {
+        lock (gate) cached = null;
+    }
+
     /// <summary>The status, asked of the running saver now (its own reports come only every 10 seconds).</summary>
     public async Task<JsonObject> StatusAsync()
     {
