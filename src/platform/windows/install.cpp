@@ -154,6 +154,27 @@ bool register_uninstall(const std::wstring& folder, const std::wstring& program)
     return ok;
 }
 
+// Deletes a folder and everything in it. A link inside (a junction or symbolic link) is removed itself; what it
+// points to is never entered.
+void delete_tree(const std::wstring& path) {
+    WIN32_FIND_DATAW found;
+    HANDLE find = FindFirstFileExW((path + L"\\*").c_str(), FindExInfoBasic, &found, FindExSearchNameMatch, nullptr, 0);
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            const std::wstring name = found.cFileName;
+            if (name == L"." || name == L"..") continue;
+            const std::wstring child = path + L"\\" + name;
+            const DWORD a = found.dwFileAttributes;
+            if (a & FILE_ATTRIBUTE_READONLY) SetFileAttributesW(child.c_str(), a & ~FILE_ATTRIBUTE_READONLY);
+            if ((a & FILE_ATTRIBUTE_DIRECTORY) && !(a & FILE_ATTRIBUTE_REPARSE_POINT)) delete_tree(child);
+            else if (a & FILE_ATTRIBUTE_DIRECTORY) RemoveDirectoryW(child.c_str());
+            else DeleteFileW(child.c_str());
+        } while (FindNextFileW(find, &found));
+        FindClose(find);
+    }
+    RemoveDirectoryW(path.c_str());
+}
+
 bool ask_to_uninstall(bool& remove_settings) {
     TASKDIALOGCONFIG config{sizeof config};
     config.dwFlags = TDF_POSITION_RELATIVE_TO_WINDOW;
@@ -163,7 +184,7 @@ bool ask_to_uninstall(bool& remove_settings) {
     config.hInstance = GetModuleHandleW(nullptr);
     config.pszMainInstruction = L"Remove Before Light Flying Vacuums?";
     config.pszContent = L"This removes the screen saver, its Start menu entry and its entry in Settings > Apps.";
-    config.pszVerificationText = L"Also remove my settings";
+    config.pszVerificationText = L"Also remove my settings and my scenes";
     config.nDefaultButton = IDNO;
     int button = IDNO;
     BOOL checked = FALSE;
@@ -264,6 +285,10 @@ int run_uninstall(const SaverCommand& command) {
         DeleteFileW((settings_folder() + L"\\token").c_str());    // the host's MCP token
         DeleteFileW((settings_folder() + L"\\host.log").c_str());
         DeleteFileW((settings_folder() + L"\\cycle.json").c_str()); // where Cycle stopped
+        if (!settings_folder().empty()) {
+            delete_tree(settings_folder() + L"\\drafts");  // scenes an AI sent, not yet approved
+            delete_tree(settings_folder() + L"\\modules"); // scenes you approved (the bundled ones stay in the program)
+        }
         RemoveDirectoryW(settings_folder().c_str()); // only if nothing else is in it
     }
 

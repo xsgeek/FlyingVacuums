@@ -84,7 +84,7 @@ The `.scr` can also install itself: `FlyingVacuums.scr /install [/set-default] [
 ### Uninstall
 
 Use **Settings > Apps > Installed apps > Before Light Flying Vacuums > Uninstall**, or run `Uninstall.ps1`. It asks
-whether to remove your settings too, and if it was your screen saver, Windows goes back to none.
+whether to remove your settings and your scenes too (the ones an AI made: approved or still drafts), and if it was your screen saver, Windows goes back to none.
 
 More detail, and the plans for a setup program, winget and the Microsoft Store, are in
 [docs/distribution.md](docs/distribution.md).
