@@ -661,6 +661,20 @@ void rotation_tests() {
     check(never_twice, "rotation: Random never plays the same module twice in a row");
     check(every, "rotation: Random plays every module, about as often");
 
+    // Picking up where an earlier run stopped.
+    Rotation resumed;
+    resumed.start(fv::styles::cycle(), 2, 7);
+    resumed.resume(all[2 % modules]->describe()->id, 100);
+    const bool picks_up = resumed.current() == all[2 % modules] && resumed.played() == 100 && !resumed.update(19) &&
+                          resumed.update(1) && resumed.current() == all[3 % modules];
+    resumed.start(fv::styles::cycle(), 2, 7);
+    resumed.resume(all[1]->describe()->id, 500); // its time was up: the next one plays
+    const bool time_up = resumed.current() == all[2 % modules] && resumed.played() == 0;
+    resumed.start(fv::styles::cycle(), 2, 7);
+    resumed.resume("no-such-module", 30);
+    const bool gone = resumed.current() == all[0] && resumed.played() == 0;
+    check(picks_up && time_up && gone, "rotation: Cycle picks up at the module and time where it stopped");
+
     Rotation plain;
     plain.start(fv::styles::starfield(), 1, 1);
     check(!plain.rotating() && plain.current() == fv::styles::starfield() && !plain.update(1e6f),

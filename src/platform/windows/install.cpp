@@ -263,6 +263,7 @@ int run_uninstall(const SaverCommand& command) {
         DeleteFileW(settings_path().c_str());
         DeleteFileW((settings_folder() + L"\\token").c_str());    // the host's MCP token
         DeleteFileW((settings_folder() + L"\\host.log").c_str());
+        DeleteFileW((settings_folder() + L"\\cycle.json").c_str()); // where Cycle stopped
         RemoveDirectoryW(settings_folder().c_str()); // only if nothing else is in it
     }
 

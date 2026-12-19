@@ -124,7 +124,10 @@ Rules for a style:
 
 Two more choices at the end of the module list play the other modules in turn, for a **time span** (1 to 120
 minutes, 5 by default), each with its own saved settings (or its defaults). **Cycle** goes in the order of the list
-and starts again; **Random** picks a different module each time, never the same one twice in a row.
+and starts again; **Random** picks a different module each time, never the same one twice in a row. Cycle picks up
+where it stopped: the real saver (`/s`) keeps the module playing and how long it has played in
+`%LOCALAPPDATA%\FlyingVacuums\cycle.json`, and the next run starts there with the rest of its time span (the next
+module if its time was up). Previews start from the top.
 
 They are not styles: `styles/rotation.h` gives them an entry with one option (`minutes`), saved like any module's
 (`"module": "cycle"`, `"modules": {"cycle": {"minutes": 5}}`), and a portable `Rotation` that says which module plays

@@ -66,6 +66,36 @@ struct App {
     json::Value saved = json::Value::object();
 };
 
+// Where Cycle stopped, so the next run of the saver picks up there: %LOCALAPPDATA%\FlyingVacuums\cycle.json,
+// {"module": id, "played": seconds}. Only the real saver (/s) reads and writes it; previews start from the top.
+std::wstring cycle_place_path() {
+    const std::wstring folder = settings_folder();
+    return folder.empty() ? std::wstring() : folder + L"\\cycle.json";
+}
+
+bool keeps_cycle_place(const App& app, const fv::styles::Rotation& rotation) {
+    return app.mode == SaverMode::Fullscreen && rotation.rotation() == fv::styles::cycle();
+}
+
+void resume_cycle(const App& app, fv::styles::Rotation& rotation) {
+    json::Value place;
+    if (!keeps_cycle_place(app, rotation) || !load_json_file(cycle_place_path(), place) || !place.is_object()) return;
+    const json::Value* module = place.find("module");
+    const json::Value* played = place.find("played");
+    if (!module || module->kind != json::Value::Kind::string) return;
+    rotation.resume(module->text.c_str(),
+                    played && played->kind == json::Value::Kind::number ? static_cast<float>(played->number) : 0.0f);
+    log_line(L"cycle picks up at %hs, %.0f s in", rotation.current()->describe()->id, rotation.played());
+}
+
+void save_cycle_place(const App& app) {
+    if (!keeps_cycle_place(app, app.rotation) || !app.rotation.current()) return;
+    json::Value place = json::Value::object();
+    place.at("module") = json::Value::of(std::string(app.rotation.current()->describe()->id));
+    place.at("played") = json::Value::of(std::floor(app.rotation.played()));
+    save_json_file(cycle_place_path(), place);
+}
+
 uint32_t rotation_seed() {
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
@@ -310,6 +340,7 @@ void on_host_line(App& app, const std::string& line) {
             // A plain module stops any rotation; Cycle or Random starts one, each module with its saved options.
             fv::styles::Rotation rotation;
             rotation.start(api, rotation_minutes(choice.options), rotation_seed());
+            resume_cycle(app, rotation);
             const fv_style_api* play = rotation.current();
             const Options play_options =
                 rotation.rotating() ? settings::options_for(app.saved, *play->describe()) : choice.options;
@@ -594,6 +625,7 @@ int run_saver(const SaverCommand& command) {
     // Cycle or Random: /set gives the time span; the module playing takes its own saved options.
     app.saved = saved;
     app.rotation.start(app.api, rotation_minutes(app.options), rotation_seed());
+    resume_cycle(app, app.rotation);
     if (app.rotation.rotating()) {
         if (!app.rotation.current()) return 1;
         log_line(L"%hs every %.0f minutes", app.api->describe()->id, app.rotation.minutes());
@@ -805,6 +837,7 @@ int run_saver(const SaverCommand& command) {
             const fv_style_api* next = app.rotation.current();
             if (!switch_module(app, next, settings::options_for(app.saved, *next->describe()), "next in the rotation"))
                 log_line(L"could not start module %hs", next->describe()->id);
+            save_cycle_place(app);
             report_status(app);
         }
         for (size_t i = 0; i < app.outputs.size(); ++i)
@@ -862,6 +895,7 @@ int run_saver(const SaverCommand& command) {
         if (command.exit_after_seconds > 0 && elapsed >= command.exit_after_seconds) quit();
     }
 
+    save_cycle_place(app);
     link.stop();
     app.link = nullptr;
     watch.stop();

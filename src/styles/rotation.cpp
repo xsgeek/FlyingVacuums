@@ -105,6 +105,19 @@ bool Rotation::set_minutes(const char* text) {
     return true;
 }
 
+void Rotation::resume(const char* module, float seconds) {
+    if (!rotation_ || !module) return;
+    std::size_t count = 0;
+    const fv_style_api* const* modules = all(count);
+    for (std::size_t i = 0; i < count; ++i)
+        if (std::strcmp(modules[i]->describe()->id, module) == 0) {
+            current_ = modules[i];
+            played_ = 0;
+            update(seconds > 0 ? seconds : 0);
+            return;
+        }
+}
+
 bool Rotation::update(float dt) {
     if (!rotation_) return false;
     played_ += dt;

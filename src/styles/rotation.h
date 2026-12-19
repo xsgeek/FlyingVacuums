@@ -28,10 +28,14 @@ public:
     void start(const fv_style_api* choice, float minutes, uint32_t seed);
     void set_minutes(float minutes); // from the option's text, as apply() would take it; keeps the time played so far
     bool set_minutes(const char* text);
+    // Picks up where an earlier run stopped: `module` (by id) has already played `seconds` of its time span. Ignored
+    // if the module is gone; if its time is up, the next one plays. Call it after start().
+    void resume(const char* module, float seconds);
     const fv_style_api* current() const { return current_; }
     bool rotating() const { return rotation_ != nullptr; }
     const fv_style_api* rotation() const { return rotation_; }
     float minutes() const { return minutes_; }
+    float played() const { return played_; } // seconds the current module has played
     // Moves time on. True when it has moved to another module (current() is the new one).
     bool update(float dt);
 
