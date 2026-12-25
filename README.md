@@ -7,7 +7,7 @@
 <p align="center">
   A Windows screen saver: a squadron of 1950s upright vacuum cleaners, chrome heads and red tartan bags, flying
   across the night sky on satin-metal wings and twin jets.<br>
-  Light on the machine, original art, and soon something your AI assistant can drive.
+  Light on the machine, original art, and something your AI assistant can drive.
 </p>
 
 ![A fleet of flying vacuum cleaners over a starry sky](docs/images/module-vacuums.png)
@@ -25,7 +25,7 @@ It's a small home project with two aims:
 
 - **Light on the machine.** The art is drawn as vectors, turned into one GPU texture at start-up, and the GPU does
   all the animating. A frame costs the processor about a quarter of a millisecond, at 30 frames a second.
-- **AI-controllable.** A small companion app will give it an [MCP](https://modelcontextprotocol.io) server on your
+- **AI-controllable.** A small companion app gives it an [MCP](https://modelcontextprotocol.io) server on your
   own machine, so an AI assistant can check it, start it, blank it, choose a scene, and propose new scenes that you
   approve on screen. See the [roadmap](#roadmap).
 
@@ -63,7 +63,7 @@ The settings window, in light and dark:
 |---|---|
 | ![The settings window in light mode](docs/images/settings-light.png) | ![The settings window in dark mode](docs/images/settings-dark.png) |
 
-The other two modules:
+Two of the other modules:
 
 | Star Field | Star Field Warp |
 |---|---|
@@ -83,7 +83,8 @@ You need Windows 10 (version 1903 or later) or Windows 11, on an ARM64 or x64 PC
 
    `-SetDefault` also makes it your screen saver. Leave it out to choose it later.
 
-It installs to `%LOCALAPPDATA%\Programs\FlyingVacuums` and adds **Before Light Flying Vacuums settings** to the
+It installs the screen saver and the companion app for AI assistants (in the tray, started at sign-in) to
+`%LOCALAPPDATA%\Programs\FlyingVacuums`, and adds **Before Light Flying Vacuums settings** to the
 Start menu. Open that to pick the module, set its options, and choose the wait time.
 
 The `.scr` can also install itself: `FlyingVacuums.scr /install [/set-default] [/quiet]`.

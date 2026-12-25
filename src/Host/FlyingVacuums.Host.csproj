@@ -11,7 +11,7 @@
     <RootNamespace>FlyingVacuums.Host</RootNamespace>
     <Product>Before Light Flying Vacuums</Product>
     <AssemblyTitle>Before Light Flying Vacuums host</AssemblyTitle>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <ApplicationIcon>..\..\art\icon\flying-vacuums.ico</ApplicationIcon>
     <Platforms>ARM64;x64</Platforms>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
