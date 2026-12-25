@@ -14,7 +14,7 @@
 
 ## Support this project
 
-If like Flying Vacuums, you can help keep it going:
+If you like Flying Vacuums, you can help keep it going:
 
 - [Sponsor me on GitHub](https://github.com/sponsors/xsgeek)
 - [Buy me a coffee](https://buymeacoffee.com/xsgeek)
