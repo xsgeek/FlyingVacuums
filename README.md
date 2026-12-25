@@ -12,6 +12,13 @@
 
 ![A fleet of flying vacuum cleaners over a starry sky](docs/images/module-vacuums.png)
 
+## Support this project
+
+If Droidian on the Surface Duo is useful to you, you can help keep it going:
+
+- [Sponsor me on GitHub](https://github.com/sponsors/xsgeek)
+- [Buy me a coffee](https://buymeacoffee.com/xsgeek)
+
 ## Why
 
 It's a small home project with two aims:
