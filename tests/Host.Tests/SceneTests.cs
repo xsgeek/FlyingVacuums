@@ -38,7 +38,7 @@ public sealed class SceneTests
     [TestMethod]
     public void TheFormatAndExampleAreEmbedded()
     {
-        StringAssert.Contains(SceneTools.Embedded("scene-format.md"), "# Scene format, version 1");
+        StringAssert.Contains(SceneTools.Embedded("scene-format.md"), "# Scene format, versions 1 and 2");
         Assert.AreEqual("star-field-ii", JsonNode.Parse(SceneTools.Embedded("star-field-ii.scene.json"))!["id"]!.GetValue<string>());
         CollectionAssert.AreEqual(Array.Empty<string>(), SvgCheck.Check("star.svg", SceneTools.Embedded("star-field-ii.star.svg")));
     }

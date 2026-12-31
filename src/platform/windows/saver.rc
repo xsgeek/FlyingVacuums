@@ -17,6 +17,11 @@ END
 SKY_FADE RCDATA "../../../art/parts/sky-fade.svg"
 
 // Scenes that come with the saver (scene_library.cpp lists them).
+SCENE_STARFIELD RCDATA "../../../scenes/starfield/scene.json"
+SCENE_STARFIELD_STAR RCDATA "../../../scenes/starfield/star.svg"
+SCENE_STARFIELD_WARP RCDATA "../../../scenes/starfield-warp/scene.json"
+SCENE_STARFIELD_WARP_STAR RCDATA "../../../scenes/starfield-warp/star.svg"
+SCENE_STARFIELD_WARP_STREAK RCDATA "../../../scenes/starfield-warp/streak.svg"
 SCENE_STAR_FIELD_II RCDATA "../../../scenes/star-field-ii/scene.json"
 SCENE_STAR_FIELD_II_STAR RCDATA "../../../scenes/star-field-ii/star.svg"
 SCENE_QUIET_SNOW RCDATA "../../../scenes/quiet-snow/scene.json"

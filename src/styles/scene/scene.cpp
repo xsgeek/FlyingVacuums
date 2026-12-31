@@ -1,5 +1,6 @@
 #include "scene.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -55,6 +56,7 @@ bool parse_colour(const Value& v, std::array<float, 3>& out) {
 struct Reader {
     std::vector<std::string>& errors;
     const std::vector<Option>* options = nullptr;
+    int version = 1;
 
     void fail(const std::string& path, const std::string& message) {
         if (errors.size() < 50) errors.push_back(path + ": " + message);
@@ -71,6 +73,21 @@ struct Reader {
                 fail(path.empty() ? key : path + "." + key, "not a key here; the keys are " + list);
             }
         }
+    }
+
+    // Keys that came with format 2.
+    void newer_keys(const Value& object, const std::string& path, std::initializer_list<const char*> keys) {
+        if (version >= 2) return;
+        for (const char* k : keys)
+            if (object.find(k)) fail(path.empty() ? k : path + "." + k, "needs \"format\": 2");
+    }
+
+    // A plain number, or what `out` holds already if it is not there.
+    void plain(const Value& object, const std::string& path, const char* key, float& out, float min, float max,
+               bool required = false) {
+        Number n{out, out, -1};
+        number(object, path, key, n, min, max, required, false);
+        out = n.low;
     }
 
     bool text(const Value& object, const std::string& path, const char* key, std::string& out, std::size_t first,
@@ -126,9 +143,25 @@ struct Reader {
         }
     }
 
-    void options_list(const Value* list, std::vector<Option>& out) {
+    // A scene's own range for speed or density.
+    void own_range(const Value* v, const std::string& path, Option& o, float lowest, float highest) {
+        if (!v) return;
+        if (!v->is_object()) return fail(path, "must be an object");
+        known_keys(*v, path, {"min", "max", "step", "default"});
+        plain(*v, path, "min", o.min, lowest, highest);
+        plain(*v, path, "max", o.max, lowest, highest);
+        plain(*v, path, "step", o.step, 0.001f, highest);
+        plain(*v, path, "default", o.initial, lowest, highest);
+        if (o.min >= o.max) fail(path, "min must be less than max");
+        else if (o.initial < o.min || o.initial > o.max) fail(path + ".default", "must be from min to max");
+    }
+
+    void options_list(const Value& doc, std::vector<Option>& out) {
         out.push_back({"speed", "Speed", 0.25f, 4, 0.05f, 1});
-        out.push_back({"density", "Density", 0.25f, max_density, 0.05f, 1});
+        out.push_back({"density", "Density", 0.25f, usual_density, 0.05f, 1});
+        own_range(doc.find("speed"), "speed", out[0], 0.05f, 10);
+        own_range(doc.find("density"), "density", out[1], 0.05f, max_density);
+        const Value* list = doc.find("options");
         if (!list) return;
         if (list->kind != Value::Kind::array) return fail("options", "must be a list");
         if (list->items.size() > max_options) fail("options", "at most " + std::to_string(max_options) + " options");
@@ -220,7 +253,17 @@ struct Reader {
             break;
         }
         case Motion::radiate:
-            known_keys(*v, path, {"type", "speed", "grow", "swirl"});
+            known_keys(*v, path, {"type", "speed", "grow", "swirl", "until", "tints"});
+            newer_keys(*v, path, {"until", "tints"});
+            if (std::string until; v->find("until") && text(*v, path + ".", "until", until, 1, 16)) {
+                g.to_edge = until == "edge";
+                if (!g.to_edge && until != "corner") fail(path + ".until", "one of corner, edge");
+            }
+            if (const Value* list = v->find("tints")) {
+                bool ok = list->kind == Value::Kind::array && list->items.size() >= 2 && list->items.size() <= max_tints;
+                for (std::size_t i = 0; ok && i < list->items.size(); ++i) ok = parse_colour(list->items[i], g.tints.emplace_back());
+                if (!ok) fail(path + ".tints", "a list of 2 to " + std::to_string(max_tints) + " colours \"#rrggbb\", from the centre out");
+            }
             number(*v, path, "speed", g.speed, 0, 2, true);
             number(*v, path, "grow", g.grow, 0.1f, 10, false);
             number(*v, path, "swirl", g.swirl, -360, 360, false);
@@ -252,21 +295,77 @@ struct Reader {
         if (bends) number(v, path, "waves", a.waves, 0, 3, false);
     }
 
+    int picture(const Value& v, const std::string& path, const Scene& scene) {
+        std::string name;
+        if (!text(v, path + ".", "picture", name, 1, 24)) return 0;
+        for (std::size_t i = 0; i < scene.pictures.size(); ++i)
+            if (scene.pictures[i].id == name) return static_cast<int>(i);
+        fail(path + ".picture", "there is no picture '" + name + "'");
+        return 0;
+    }
+
+    static bool two_numbers(const Value& v, float min, float max, float* out) {
+        if (v.kind != Value::Kind::array || v.items.size() != 2) return false;
+        for (std::size_t i = 0; i < 2; ++i) {
+            const Value& n = v.items[i];
+            if (n.kind != Value::Kind::number || !(n.number >= min && n.number <= max)) return false;
+            out[i] = static_cast<float>(n.number);
+        }
+        return true;
+    }
+
+    void part(const Value& v, const std::string& path, const Scene& scene, Part& p) {
+        if (!v.is_object()) return fail(path, "must be an object");
+        known_keys(v, path, {"picture", "at", "scale", "angle", "opacity", "streak"});
+        p.picture = picture(v, path, scene);
+        if (const Value* at = v.find("at"); at && !two_numbers(*at, -10, 10, p.at))
+            fail(path + ".at", "[x, y], each from -10 to 10");
+        plain(v, path, "scale", p.scale, 0.01f, 10);
+        plain(v, path, "angle", p.angle, -360, 360);
+        plain(v, path, "opacity", p.opacity, 0, 1);
+        if (const Value* streak = v.find("streak")) {
+            p.streak = true;
+            if (!two_numbers(*streak, 0, 2, p.length)) fail(path + ".streak", "[length at the centre, length at the end], each from 0 to 2");
+            if (v.find("angle")) fail(path + ".angle", "not with streak, which turns the picture itself");
+        }
+    }
+
     void group(const Value& v, const std::string& path, const Scene& scene, Group& g) {
         if (!v.is_object()) return fail(path, "must be an object");
-        known_keys(v, path, {"picture", "count", "size", "opacity", "depth", "tint", "additive", "motion", "animations"});
-        std::string picture;
-        if (text(v, path + ".", "picture", picture, 1, 24)) {
-            g.picture = -1;
-            for (std::size_t i = 0; i < scene.pictures.size(); ++i)
-                if (scene.pictures[i].id == picture) g.picture = static_cast<int>(i);
-            if (g.picture < 0) fail(path + ".picture", "there is no picture '" + picture + "'");
+        known_keys(v, path, {"picture", "parts", "count", "count_by", "max_count", "size", "size_by", "opacity", "depth", "tint",
+                             "additive", "motion", "animations"});
+        newer_keys(v, path, {"parts", "count_by", "max_count", "size_by"});
+        if (const Value* list = v.find("parts")) {
+            if (v.find("picture")) fail(path, "give picture or parts, not both");
+            if (list->kind != Value::Kind::array || list->items.empty() || list->items.size() > max_parts)
+                fail(path + ".parts", "a list of 1 to " + std::to_string(max_parts) + " parts");
+            else
+                for (std::size_t i = 0; i < list->items.size(); ++i)
+                    part(list->items[i], path + ".parts[" + std::to_string(i) + "]", scene, g.parts.emplace_back());
+        } else {
+            g.parts.emplace_back().picture = picture(v, path, scene);
         }
         Number count;
         number(v, path, "count", count, 1, static_cast<float>(max_count), true, false);
         g.count = static_cast<int>(count.low);
         if (static_cast<float>(g.count) != count.low) fail(path + ".count", "must be a whole number");
+        if (std::string by; v.find("count_by") && text(v, path + ".", "count_by", by, 1, 16)) {
+            if (by == "area") {
+                float most = 0;
+                plain(v, path, "max_count", most, 1, static_cast<float>(max_drawn), true);
+                g.most = static_cast<int>(most);
+                if (static_cast<float>(g.most) != most) fail(path + ".max_count", "must be a whole number");
+                else if (g.most < g.count && most > 0) fail(path + ".max_count", "must be at least the count");
+            } else if (by != "screen") {
+                fail(path + ".count_by", "one of screen, area");
+            }
+        }
+        if (v.find("max_count") && g.most == 0) fail(path + ".max_count", "only with \"count_by\": \"area\"");
         number(v, path, "size", g.size, 0.001f, 0.5f, true);
+        if (std::string by; v.find("size_by") && text(v, path + ".", "size_by", by, 1, 16)) {
+            g.short_side = by == "short_side";
+            if (!g.short_side && by != "height") fail(path + ".size_by", "one of height, short_side");
+        }
         number(v, path, "opacity", g.opacity, 0, 1, false);
         number(v, path, "depth", g.depth, 0.1f, 1, false);
         if (const Value* tint = v.find("tint")) {
@@ -281,6 +380,9 @@ struct Reader {
             else g.additive = additive->boolean;
         }
         motion(v.find("motion"), path + ".motion", g);
+        for (std::size_t i = 0; i < g.parts.size(); ++i)
+            if (g.parts[i].streak && g.motion != Motion::radiate)
+                fail(path + ".parts[" + std::to_string(i) + "].streak", "only with the radiate motion");
         if (const Value* list = v.find("animations")) {
             if (list->kind != Value::Kind::array || list->items.size() > max_animations) {
                 fail(path + ".animations", "a list of at most " + std::to_string(max_animations));
@@ -299,6 +401,11 @@ struct Reader {
 };
 
 } // namespace
+
+int Scene::capacity(const Group& g) const {
+    if (g.most > 0) return g.most;
+    return static_cast<int>(std::ceil(static_cast<float>(g.count) * (options.size() > 1 ? options[1].max : usual_density)));
+}
 
 bool reserved_id(const std::string& id) {
     return id == "vacuums" || id == "starfield" || id == "starfield-warp" || id == "scene" || id == "mystify";
@@ -320,9 +427,10 @@ bool parse_approved(const std::string& text, std::vector<std::string>& ids) {
     return true;
 }
 
-bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors) {
+bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors, bool bundled) {
     errors.clear();
     scene = Scene{};
+    scene.bundled = bundled;
     if (text.size() > max_scene_bytes) {
         errors.push_back("scene.json: at most " + std::to_string(max_scene_bytes / 1024) + " KB");
         return false;
@@ -337,13 +445,16 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
         return false;
     }
     Reader r{errors};
-    r.known_keys(doc, "", {"format", "id", "name", "description", "sky", "pictures", "options", "groups"});
+    r.known_keys(doc, "", {"format", "id", "name", "description", "sky", "pictures", "speed", "density", "options", "groups"});
     const Value* format = doc.find("format");
-    if (!format || format->kind != Value::Kind::number || format->number != format_version)
-        r.fail("format", "must be " + std::to_string(format_version));
+    if (!format || format->kind != Value::Kind::number || (format->number != 1 && format->number != format_version))
+        r.fail("format", "must be 1 or " + std::to_string(format_version));
+    else
+        r.version = static_cast<int>(format->number);
+    r.newer_keys(doc, "", {"speed", "density"});
     if (r.text(doc, "", "id", scene.id, 3, 32)) {
         if (!is_name(scene.id, 3, 32, "-")) r.fail("id", "a lower-case name: a letter, then letters, digits or -");
-        else if (reserved_id(scene.id)) r.fail("id", "'" + scene.id + "' belongs to a built-in module");
+        else if (!bundled && reserved_id(scene.id)) r.fail("id", "'" + scene.id + "' belongs to a built-in module");
     }
     r.text(doc, "", "name", scene.name, 1, 40);
     r.text(doc, "", "description", scene.description, 1, 240);
@@ -382,7 +493,7 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
         }
     }
 
-    r.options_list(doc.find("options"), scene.options);
+    r.options_list(doc, scene.options);
     r.options = &scene.options;
 
     const Value* groups = doc.find("groups");
@@ -390,14 +501,19 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
         r.fail("groups", "a list of 1 to " + std::to_string(max_groups) + " groups");
     } else {
         int total = 0;
+        std::size_t drawn = 0;
         for (std::size_t i = 0; i < groups->items.size(); ++i) {
             Group g;
             r.group(groups->items[i], "groups[" + std::to_string(i) + "]", scene, g);
             total += g.count;
+            drawn += static_cast<std::size_t>(scene.capacity(g)) * g.parts.size();
             scene.groups.push_back(std::move(g));
         }
         if (total > max_total_count)
             r.fail("groups", "at most " + std::to_string(max_total_count) + " things in all (there are " + std::to_string(total) + ")");
+        else if (drawn > static_cast<std::size_t>(max_drawn))
+            r.fail("groups", "at most " + std::to_string(max_drawn) + " pictures drawn in all (there can be " + std::to_string(drawn) +
+                                 ": each group's most things, times its parts)");
     }
     return errors.empty();
 }

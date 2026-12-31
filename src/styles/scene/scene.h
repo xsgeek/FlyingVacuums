@@ -11,7 +11,7 @@
 
 namespace fv::scene {
 
-inline constexpr int format_version = 1;
+inline constexpr int format_version = 2; // the newest; format 1 files play as they always did
 
 // Limits. A scene over any of them is refused with a message that says which.
 inline constexpr std::size_t max_scene_bytes = 64 * 1024;        // scene.json
@@ -21,7 +21,11 @@ inline constexpr std::size_t max_pictures = 16;
 inline constexpr std::size_t max_groups = 16;
 inline constexpr int max_count = 1000;        // things in one group, at density 1
 inline constexpr int max_total_count = 2000;  // things in the whole scene, at density 1
-inline constexpr float max_density = 2;       // so a scene never draws more than 4000 things
+inline constexpr float usual_density = 2;     // the most density goes to, unless a scene sets its own range
+inline constexpr float max_density = 4;       // the most it can set
+inline constexpr int max_drawn = 4000;        // things times their parts in the whole scene, at its highest density
+inline constexpr std::size_t max_parts = 8;   // in one group
+inline constexpr std::size_t max_tints = 4;   // along the way out
 inline constexpr std::size_t max_options = 4; // besides speed and density, which every scene has
 inline constexpr std::size_t max_animations = 4;
 inline constexpr std::size_t max_path_points = 32;
@@ -46,10 +50,23 @@ struct Animate {
     Number waves; // bend, flap
 };
 
-struct Group {
+// One picture of a thing. A group with a single picture has one plain part.
+struct Part {
     int picture = 0;
-    int count = 1;
-    Number size;          // the picture's height, as a share of the screen's height
+    float at[2] = {0, 0}; // from the thing's place, in its sizes
+    float scale = 1;      // the picture's height, as a share of the thing's size
+    float angle = 0;      // degrees
+    float opacity = 1;
+    bool streak = false;  // radiate: turned along the way the thing moves, and stretched to a length
+    float length[2] = {0, 0}; // that length at the centre and at the end, in the speed's measure
+};
+
+struct Group {
+    std::vector<Part> parts; // drawn in order
+    int count = 1;           // at density 1
+    int most = 0;            // with count_by "area": the most there can be; 0: the count does not follow the screen
+    bool short_side = false; // size is a share of the screen's shorter side, not of its height
+    Number size;          // the thing's height, as a share of the screen's height
     Number opacity{1, 1};
     Number depth{1, 1};   // multiplies size and speed: far things are smaller and slower
     std::array<float, 3> tint_low{1, 1, 1}, tint_high{1, 1, 1};
@@ -62,6 +79,8 @@ struct Group {
     Number turn{90, 90};  // wander: degrees a second at most
     Number grow{1, 1};    // radiate: the size at the edge, compared with at the centre
     Number swirl;         // radiate: degrees a second around the centre, clockwise
+    bool to_edge = false; // radiate: ends at the screen's edge, and speed is in centre-to-corner distances a second
+    std::vector<std::array<float, 3>> tints; // radiate: colours along the way, centre to end
     std::vector<std::array<float, 2>> points; // path: shares of the screen's width and height
     bool closed = true;
     std::vector<Animate> animations;
@@ -83,10 +102,15 @@ struct Scene {
     std::vector<Picture> pictures;
     std::vector<Option> options; // speed and density first, then the scene's own
     std::vector<Group> groups;
+    bool bundled = false; // it comes with the saver, so it may have a built-in module's id
+
+    // The most things a group can have: at the highest density, or its own limit.
+    int capacity(const Group& g) const;
 };
 
-// Reads scene.json. On failure, errors says what is wrong and where, as "groups[1].motion.speed: ...".
-bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors);
+// Reads scene.json. On failure, errors says what is wrong and where, as "groups[1].motion.speed: ...". Only a scene
+// that comes with the saver (bundled) may take a reserved id.
+bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors, bool bundled = false);
 
 // Gives a picture its SVG text: checks the size and reads the root element's viewBox. False with an error if not.
 bool set_picture(Picture& picture, const std::string& svg, std::vector<std::string>& errors);

@@ -67,7 +67,9 @@ struct Bundled {
     const char* scene;
     std::initializer_list<std::pair<const char*, const char*>> pictures;
 };
-const Bundled bundled[] = {
+const Bundled bundled[] = { // in the order of the module list
+    {"SCENE_STARFIELD", {{"star.svg", "SCENE_STARFIELD_STAR"}}},
+    {"SCENE_STARFIELD_WARP", {{"star.svg", "SCENE_STARFIELD_WARP_STAR"}, {"streak.svg", "SCENE_STARFIELD_WARP_STREAK"}}},
     {"SCENE_STAR_FIELD_II", {{"star.svg", "SCENE_STAR_FIELD_II_STAR"}}},
     {"SCENE_QUIET_SNOW", {{"flake.svg", "SCENE_QUIET_SNOW_FLAKE"}}},
 };
@@ -77,7 +79,7 @@ void load_bundled_scenes() {
         std::vector<std::string> errors;
         std::string text;
         scene::Scene s;
-        if (!resource_text(b.scene, text) || !scene::parse(text, s, errors)) {
+        if (!resource_text(b.scene, text) || !scene::parse(text, s, errors, true)) {
             log_line(L"the bundled scene %hs is not sound", b.scene);
             continue;
         }

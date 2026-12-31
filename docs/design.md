@@ -217,7 +217,7 @@ connects when it starts and tries again every 5 seconds, so it plays the same wi
 
 ## Added modules (scenes)
 
-Built-in modules are compiled C++. A module added over MCP is **data, not code**: a *scene*, played by a built-in
+The vacuums are compiled C++; the other modules that come with the saver are scenes. A module added over MCP is **data, not code**: a *scene*, played by a built-in
 scene player module, so nothing an AI writes ever runs as code inside the saver.
 
 - **A scene** is one JSON file plus its pictures. [scene-format.md](scene-format.md) is the full format; the host
@@ -233,9 +233,14 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
   loaded scene its own module entry, so the registry, settings and MCP treat it like a built-in one. Picture `i` is
   sprite `i + 1`, named `scene:<id>:<picture>`; the renderer gets those from the saver's scene library
   (`scene_library.cpp`) instead of the resources. Up to 32 scenes load.
+- **Format 2** (a file says `"format": 2` to use it) adds parts, streaks, colours along the way, counts by the
+  screen's area, sizes by its shorter side, and a scene's own speed and density range. Format 1 files are read as before.
+- **Star Field** and **Star Field Warp** are scenes too (`scenes/starfield`, `scenes/starfield-warp`), embedded in the
+  `.scr`. They kept their ids and options, so saved settings still fit. The C++ they replace (`src/styles/starfield`)
+  stays only until the scenes are approved: a bundled scene takes the place of the built-in module with its id
+  (`registry.cpp`), and `CoreTests` compares the two on several screens.
 - **Star Field II** is the worked example: the stars of Star Field, turning clockwise round the centre as they go out,
-  at an adjustable `swirl`. It is in `scenes/star-field-ii` and comes embedded in the `.scr`, so it is always there;
-  the built-in Star Field modules stay C++.
+  at an adjustable `swirl`. It is in `scenes/star-field-ii` and comes embedded in the `.scr`, so it is always there.
 - **Getting from a draft to a choice:**
   1. `submit_module` checks the id, the file names and every SVG element and attribute against a list (`SvgCheck.cs`:
      no scripts, no DTD, no links out of the file), and writes the draft to `%LOCALAPPDATA%\FlyingVacuums\drafts\<id>`.

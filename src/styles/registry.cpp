@@ -11,10 +11,15 @@ namespace fv::styles {
 const fv_style_api* const* all(std::size_t& count) {
     // The built-in modules, then the scenes that were added (scene/scene_player.h).
     static const fv_style_api* list[3 + scene::max_loaded];
-    list[0] = vacuums();
-    list[1] = starfield();
-    list[2] = starfield_warp();
-    count = 3;
+    // A scene with a built-in module's id plays instead of it: the star fields are scenes now, and their C++ is only
+    // here until the scenes are approved.
+    count = 0;
+    for (const fv_style_api* built_in : {vacuums(), starfield(), starfield_warp()}) {
+        bool replaced = false;
+        for (std::size_t i = 0; i < scene::loaded(); ++i)
+            replaced = replaced || std::strcmp(scene::loaded_at(i)->describe()->id, built_in->describe()->id) == 0;
+        if (!replaced) list[count++] = built_in;
+    }
     for (std::size_t i = 0; i < scene::loaded(); ++i) list[count++] = scene::loaded_at(i);
     return list;
 }

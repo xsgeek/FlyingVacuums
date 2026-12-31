@@ -15,7 +15,7 @@ namespace fv::scene {
 inline constexpr std::size_t max_loaded = 32;
 
 // Adds a scene whose pictures have their view boxes (set_picture). Returns its module, or nullptr if 32 scenes are
-// loaded already or a module has its id.
+// loaded already or a module has its id. (A bundled scene may have a built-in module's id: it takes its place.)
 const fv_style_api* add(Scene scene);
 
 // The scenes added so far, in order.

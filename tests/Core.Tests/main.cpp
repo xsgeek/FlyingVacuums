@@ -363,9 +363,9 @@ void settings_tests() {
 }
 
 // Every module: sound frames, the same seed gives the same frame, and frame 300 matches its approved snapshot.
-void style_tests(const fv_style_api* api) {
+void style_tests(const fv_style_api* api, const std::string& snapshot = {}) { // snapshot: its name, if not the id
     const fv_style_info* info = api->describe();
-    const std::string id = info->id;
+    const std::string id = snapshot.empty() ? info->id : snapshot;
     auto say = [&](const char* what) { return id + ": " + what; };
     check(api->abi == FV_STYLE_ABI, say("uses this ABI").c_str());
     check(info->sprite_count > 0 && info->max_instances > 0 && info->name && info->description,
@@ -509,6 +509,216 @@ std::string scene_error(const std::string& from, const std::string& to) {
     return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
 }
 
+// The same for a format 2 scene that uses every key new in it.
+std::string scene2_error(const std::string& from, const std::string& to) {
+    std::string text = R"({"format": 2, "id": "test-scene", "name": "Test", "description": "A test.",
+        "pictures": [{"id": "dot", "file": "dot.svg"}, {"id": "line", "file": "line.svg"}],
+        "speed": {"min": 0.5, "max": 2}, "density": {"max": 3, "default": 2},
+        "groups": [{"parts": [{"picture": "line", "scale": 0.5, "streak": [0.01, 0.2]},
+                              {"picture": "dot", "at": [1, -1], "angle": 45, "opacity": 0.5}],
+                    "count": 100, "count_by": "area", "max_count": 500, "size": 0.01, "size_by": "short_side",
+                    "motion": {"type": "radiate", "speed": 0.2, "until": "edge", "tints": ["#fff", "#f00"]}}]})";
+    if (!from.empty()) {
+        const size_t at = text.find(from);
+        if (at == std::string::npos) return "(test error: '" + from + "' is not in the scene)";
+        text.replace(at, from.size(), to);
+    }
+    fv::scene::Scene s;
+    std::vector<std::string> errors;
+    return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
+}
+
+void scene_format_2_tests() {
+    auto starts = [](const std::string& text, const char* with) { return text.rfind(with, 0) == 0; };
+    check(scene2_error("", "").empty(), "format 2: a good scene parses");
+
+    // Each key is refused in a format 1 scene.
+    const std::string size = "\"size\": [0.01, 0.02]", radiate = "\"type\": \"radiate\"", name = "\"name\": \"Test\"";
+    const std::string picture = "\"picture\": \"dot\"";
+    check(scene_error(picture, "\"parts\": [{\"picture\": \"dot\"}]") == "groups[0].parts: needs \"format\": 2" &&
+              scene_error(size, size + ", \"size_by\": \"height\"") == "groups[0].size_by: needs \"format\": 2" &&
+              scene_error(size, size + ", \"count_by\": \"area\", \"max_count\": 50") == "groups[0].count_by: needs \"format\": 2" &&
+              scene_error(radiate, radiate + ", \"until\": \"edge\"") == "groups[0].motion.until: needs \"format\": 2" &&
+              scene_error(radiate, radiate + ", \"tints\": [\"#fff\", \"#000\"]") == "groups[0].motion.tints: needs \"format\": 2" &&
+              scene_error(name, name + ", \"speed\": {\"max\": 2}") == "speed: needs \"format\": 2" &&
+              scene_error(name, name + ", \"density\": {\"max\": 2}") == "density: needs \"format\": 2",
+          "format 2: its keys are refused in format 1");
+
+    check(scene2_error("\"max\": 3", "\"max\": 5") == "density.max: must be from 0.05 to 4 (it is 5)" &&
+              scene2_error("\"default\": 2", "\"default\": 4") == "density.default: must be from min to max" &&
+              scene2_error("\"min\": 0.5", "\"min\": 3") == "speed: min must be less than max" &&
+              starts(scene2_error("\"min\": 0.5", "\"mim\": 0.5"), "speed.mim: not a key here"),
+          "format 2: speed and density ranges");
+    check(scene2_error("\"scale\": 0.5", "\"scale\": 11") == "groups[0].parts[0].scale: must be from 0.01 to 10 (it is 11)" &&
+              scene2_error("[1, -1]", "[1, -11]") == "groups[0].parts[1].at: [x, y], each from -10 to 10" &&
+              scene2_error("\"angle\": 45", "\"angle\": 400") == "groups[0].parts[1].angle: must be from -360 to 360 (it is 400)" &&
+              scene2_error("\"opacity\": 0.5", "\"opacity\": 2") == "groups[0].parts[1].opacity: must be from 0 to 1 (it is 2)" &&
+              scene2_error("\"picture\": \"dot\"", "\"picture\": \"dog\"") == "groups[0].parts[1].picture: there is no picture 'dog'" &&
+              starts(scene2_error("\"scale\"", "\"scael\""), "groups[0].parts[0].scael: not a key here") &&
+              scene2_error("\"count\"", "\"picture\": \"dot\", \"count\"") == "groups[0]: give picture or parts, not both",
+          "format 2: parts");
+    check(starts(scene2_error("[0.01, 0.2]", "[0.01, 3]"), "groups[0].parts[0].streak: [length") &&
+              starts(scene2_error("[0.01, 0.2]", "[0.01, 0.2], \"angle\": 5"), "groups[0].parts[0].angle: not with streak") &&
+              scene2_error("{\"type\": \"radiate\", \"speed\": 0.2, \"until\": \"edge\", \"tints\": [\"#fff\", \"#f00\"]}", "{\"type\": \"still\"}") ==
+                  "groups[0].parts[0].streak: only with the radiate motion",
+          "format 2: streaks");
+    check(scene2_error("\"area\"", "\"aera\"") == "groups[0].count_by: one of screen, area" &&
+              scene2_error("\"max_count\": 500", "\"max_count\": 50") == "groups[0].max_count: must be at least the count" &&
+              scene2_error("\"max_count\": 500, ", "") == "groups[0].max_count: missing" &&
+              scene2_error("\"count_by\": \"area\", ", "") == "groups[0].max_count: only with \"count_by\": \"area\"" &&
+              scene2_error("\"short_side\"", "\"width\"") == "groups[0].size_by: one of height, short_side",
+          "format 2: counts and sizes by the screen");
+    check(starts(scene2_error("[\"#fff\", \"#f00\"]", "[\"#fff\"]"), "groups[0].motion.tints: a list of 2 to 4") &&
+              scene2_error("\"until\": \"edge\"", "\"until\": \"side\"") == "groups[0].motion.until: one of corner, edge",
+          "format 2: the way out");
+    check(starts(scene2_error("\"max_count\": 500", "\"max_count\": 2001"), "groups: at most 4000 pictures drawn in all (there can be 4002") &&
+              starts(scene2_error("\"count\": 100, \"count_by\": \"area\", \"max_count\": 500", "\"count\": 700"),
+                     "groups: at most 4000 pictures drawn in all (there can be 4200"),
+          "format 2: the parts count towards the limit");
+}
+
+// Where parts are drawn: beside the thing in its sizes, and streaks along the way it moves, swirl and all.
+void parts_tests() {
+    fv::scene::Scene s;
+    std::vector<std::string> errors;
+    bool ok = fv::scene::parse(R"({"format": 2, "id": "parts-test", "name": "Test", "description": "A test.",
+        "pictures": [{"id": "dot", "file": "dot.svg"}],
+        "groups": [{"parts": [{"picture": "dot"}, {"picture": "dot", "at": [2, 0], "scale": 0.5, "angle": 90}], "count": 1, "size": 0.1,
+                    "motion": {"type": "still"}},
+                   {"parts": [{"picture": "dot", "streak": [0.1, 0.1]}], "count": 1, "size": 0.01,
+                    "motion": {"type": "radiate", "speed": 0.1, "swirl": 90}}]})", s, errors) &&
+              fv::scene::set_picture(s.pictures[0], R"(<svg viewBox="-8 -8 16 16"/>)", errors);
+    const fv_style_api* api = ok ? fv::scene::add(std::move(s)) : nullptr;
+    check(api != nullptr, "format 2: a scene with parts loads");
+    if (!api) return;
+    void* p = api->create(4);
+    api->resize(p, 1600, 900);
+    fv_instance items[16];
+    fv_frame one{items, 0, 16, 1600, 900};
+    api->emit(p, &one);
+    auto same = [](float a, float b) { return std::fabs(a - b) < 0.02f; };
+    const fv_instance a = items[0], b = items[1], c = items[2];
+    check(same(b.m.e - a.m.e, 180) && same(b.m.f, a.m.f) && same(a.m.a * 16, 90) && same(b.m.b * 16, 45) && same(b.m.a, 0),
+          "format 2: a part keeps its place, size and angle beside the thing");
+    api->update(p, 0.001f);
+    one.count = 0;
+    api->emit(p, &one);
+    const float dx = items[2].m.e - c.m.e, dy = items[2].m.f - c.m.f, gone = std::hypot(dx, dy), length = std::hypot(c.m.a, c.m.b);
+    check(same(length * 16, 90) && gone > 0 && (dx * c.m.a + dy * c.m.b) / (gone * length) > 0.999f,
+          "format 2: a streak has its length and points the way the thing moves");
+    api->destroy(p);
+    fv::scene::clear();
+}
+
+const fv_style_api* load_bundled(const std::wstring& folder) {
+    fv::scene::Scene s;
+    std::vector<std::string> errors;
+    bool ok = fv::scene::parse(read_text(folder + L"\\scene.json"), s, errors, true);
+    for (auto& p : s.pictures) ok = ok && fv::scene::set_picture(p, read_text(folder + L"\\" + std::wstring(p.file.begin(), p.file.end())), errors);
+    for (const std::string& e : errors) std::printf("      %s\n", e.c_str());
+    return ok ? fv::scene::add(std::move(s)) : nullptr;
+}
+
+// What a star field looks like on average: over a few seconds, so the random choices even out.
+struct Look {
+    double count = 0, size = 0, smallest = 1e9, largest = 0, length = 0, longest = 0, out = 0, light = 0, red = 0, blue = 0, pace = 0;
+};
+Look look_at(const fv_style_api* api, float width, float height, const char* density, int per_star) {
+    std::vector<fv_instance> storage(api->describe()->max_instances);
+    fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), width, height};
+    void* s = api->create(11);
+    api->resize(s, width, height);
+    api->apply(s, "density", density);
+    Look l;
+    double n = 0, moved = 0;
+    std::vector<double> before;
+    for (int i = 0; i < 600; ++i) {
+        api->update(s, 1.0f / 30);
+        frame.count = 0;
+        api->emit(s, &frame);
+        l.count = frame.count;
+        before.resize(frame.count, 0);
+        for (uint32_t k = 0; k < frame.count; k += static_cast<uint32_t>(per_star)) {
+            const fv_instance& star = frame.items[k + static_cast<uint32_t>(per_star) - 1]; // the streak comes first
+            const fv_instance& streak = frame.items[k];
+            const double size = std::hypot(star.m.a, star.m.b) * 32, r = std::hypot(star.m.e - width / 2, star.m.f - height / 2);
+            ++n;
+            l.size += size;
+            l.smallest = std::min(l.smallest, size);
+            l.largest = std::max(l.largest, size);
+            l.out += r;
+            l.light += star.tint[3];
+            l.red += star.tint[0];
+            l.blue += star.tint[2];
+            if (per_star == 2) {
+                const double length = std::hypot(streak.m.a, streak.m.b) * 100;
+                l.length += length;
+                l.longest = std::max(l.longest, length);
+            }
+            if (i > 0 && r > before[k]) {
+                l.pace += r - before[k];
+                ++moved;
+            }
+            before[k] = r;
+        }
+    }
+    api->destroy(s);
+    for (double* x : {&l.size, &l.out, &l.light, &l.red, &l.blue, &l.length}) *x /= n;
+    l.pace /= moved;
+    return l;
+}
+
+// The star fields as data look like the C++ they replace, on every shape of screen.
+void compare_look(const fv_style_api* scene, const fv_style_api* built_in, int per_star) {
+    const std::string id = built_in->describe()->id;
+    const float screens[][2] = {{1600, 900}, {3840, 2160}, {1080, 1920}, {3440, 1440}, {5120, 1440}};
+    for (const auto& screen : screens)
+        for (const char* density : {"0.5", "1", "4"}) {
+            const Look a = look_at(scene, screen[0], screen[1], density, per_star), b = look_at(built_in, screen[0], screen[1], density, per_star);
+            auto close = [](double x, double y, double by) { return std::fabs(x - y) <= by * std::fabs(y) + 1e-9; };
+            const bool same = a.count == b.count && close(a.size, b.size, 0.03) && close(a.smallest, b.smallest, 0.02) &&
+                              close(a.largest, b.largest, 0.02) && close(a.out, b.out, 0.05) && close(a.light, b.light, 0.03) &&
+                              close(a.red, b.red, 0.02) && close(a.blue, b.blue, 0.03) && close(a.length, b.length, 0.05) &&
+                              close(a.longest, b.longest, 0.03) && close(a.pace, b.pace, 0.02);
+            char what[160];
+            std::snprintf(what, sizeof what, "%s: as data it looks like the C++ at %.0f x %.0f, density %s", id.c_str(), screen[0], screen[1], density);
+            check(same, what);
+            if (!same)
+                for (const Look* l : {&a, &b})
+                    std::printf("      count %g size %g (%g to %g) length %g (to %g) out %g light %g red %g blue %g pace %g\n", l->count, l->size,
+                                l->smallest, l->largest, l->length, l->longest, l->out, l->light, l->red, l->blue, l->pace);
+        }
+    const Look tiny_a = look_at(scene, 152, 112, "1", per_star), tiny_b = look_at(built_in, 152, 112, "1", per_star);
+    check(tiny_a.count == tiny_b.count, (id + ": as many stars in Windows' small preview").c_str());
+}
+
+void star_scenes_tests(const std::wstring& root) {
+    const fv_style_api* const old_plain = fv::styles::find("starfield");
+    const fv_style_api* const old_warp = fv::styles::find("starfield-warp");
+    const fv_style_api* plain = load_bundled(root + L"scenes\\starfield");
+    const fv_style_api* warp = load_bundled(root + L"scenes\\starfield-warp");
+    check(plain && warp && old_plain == fv::styles::starfield() && fv::styles::find("starfield") == plain &&
+              fv::styles::find("starfield-warp") == warp && !load_bundled(root + L"scenes\\starfield"),
+          "star fields: the scenes take the place of the C++");
+    std::size_t count = 0;
+    const fv_style_api* const* list = fv::styles::all(count);
+    check(count == 3 && list[0] == fv::styles::vacuums() && list[1] == plain && list[2] == warp, "star fields: in the same order");
+    if (!plain || !warp) return;
+    for (const auto& [now, then] : {std::pair{plain, old_plain}, std::pair{warp, old_warp}}) {
+        const fv_style_info &a = *now->describe(), &b = *then->describe();
+        bool same = std::string(a.name) == b.name && a.option_count == b.option_count;
+        for (uint32_t i = 0; same && i < a.option_count; ++i)
+            same = std::string(a.options[i].key) == b.options[i].key && a.options[i].min == b.options[i].min &&
+                   a.options[i].max == b.options[i].max && a.options[i].initial == b.options[i].initial && a.options[i].step == b.options[i].step;
+        check(same, (std::string(a.id) + ": the same name and options, so saved settings still fit").c_str());
+        style_tests(now, std::string(a.id) + "-scene");
+    }
+    compare_look(plain, old_plain, 1);
+    compare_look(warp, old_warp, 2);
+    fv::scene::clear();
+    check(fv::styles::find("starfield") == old_plain, "star fields: without the scenes, the C++ is there");
+}
+
 void scene_tests() {
     check(scene_error("", "").empty(), "scene: a good scene parses");
     check(scene_error("\"count\": 10", "\"count\": 1001") == "groups[0].count: must be from 1 to 1000 (it is 1001)",
@@ -525,7 +735,9 @@ void scene_tests() {
     check(scene_error("\"size\"", "\"sise\"").rfind("groups[0].sise: not a key here", 0) == 0, "scene: a misspelt key");
     check(scene_error("\"file\": \"dot.svg\"", "\"file\": \"../dot.svg\"").rfind("pictures[0].file:", 0) == 0,
           "scene: a picture outside the folder is refused");
-    check(scene_error("\"format\": 1", "\"format\": 2") == "format: must be 1", "scene: another format version");
+    check(scene_error("\"format\": 1", "\"format\": 3") == "format: must be 1 or 2", "scene: another format version");
+    check(scene_error("\"format\": 1", "\"format\": 2").empty(), "scene: a format 1 scene is a format 2 scene too");
+    scene_format_2_tests();
 
     std::vector<std::string> approved;
     check(fv::scene::parse_approved(R"({"version": 1, "modules": ["one", "two"]})", approved) &&
@@ -553,6 +765,8 @@ void scene_tests() {
     // Star Field II, from the repository: it parses, plays soundly, and its swirl turns the stars clockwise.
     std::wstring root = snapshot_dir();
     root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
+    parts_tests();
+    star_scenes_tests(root);
     const std::wstring folder = root + L"scenes\\star-field-ii\\";
     fv::scene::Scene s;
     errors.clear();

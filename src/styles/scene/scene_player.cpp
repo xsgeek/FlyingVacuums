@@ -1,6 +1,7 @@
 #include "scene_player.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +18,7 @@ namespace {
 constexpr float pi = 3.14159265f;
 constexpr int sky_sprite = 0;
 constexpr float sky_units = 100; // sky-fade.svg is 100 x 100
+constexpr int area_least = 20;   // things in a group counted by area, however small the screen
 
 // Which of a thing's random draws (u) each value uses.
 enum Draw : int { d_size, d_opacity, d_depth, d_tint, d_speed, d_angle, d_sway, d_sway_rate, d_radius, d_turn, d_grow,
@@ -51,6 +53,7 @@ struct Thing {
     float heading;    // wander: degrees
     float r, theta;   // orbit, radiate: from the centre; theta in radians
     float born;       // radiate: the distance it started at
+    float end;        // radiate: the distance it goes to
     float along;      // path: pixels along the path
 };
 
@@ -77,12 +80,34 @@ struct State {
     float reach() const { return 0.5f * std::sqrt(width * width + height * height); }
 
     int wanted(const Group& g, const GroupState& gs) const {
-        const float n = static_cast<float>(g.count) * density() * (low ? 0.5f : 1.0f);
-        return std::clamp(static_cast<int>(std::lround(n)), 1, gs.capacity);
+        float n = static_cast<float>(g.count) * density() * (low ? 0.5f : 1.0f);
+        if (g.most == 0) return std::clamp(static_cast<int>(std::lround(n)), 1, gs.capacity);
+        n *= width * height / (1600.0f * 900.0f);
+        return std::clamp(static_cast<int>(std::min(n, static_cast<float>(gs.capacity))), std::min(area_least, g.count), gs.capacity);
     }
 
     float size_px(const Group& g, const Thing& t) const {
-        return g.size.at(t.u[d_size], values) * height * g.depth.at(t.u[d_depth], values);
+        return g.size.at(t.u[d_size], values) * (g.short_side ? std::min(width, height) : height) * g.depth.at(t.u[d_depth], values);
+    }
+
+    // What a radiating group's speed and streak lengths are shares of.
+    float measure(const Group& g) const { return g.to_edge ? reach() : height; }
+
+    // How far a thing going out at an angle goes.
+    float end_of(const Group& g, float theta) const {
+        if (!g.to_edge) return reach();
+        const float c = std::fabs(std::cos(theta)), s = std::fabs(std::sin(theta));
+        return std::min(c > 1e-4f ? 0.5f * width / c : 1e9f, s > 1e-4f ? 0.5f * height / s : 1e9f);
+    }
+
+    // radiate: 0 where it started, 1 at its end.
+    static float progress(const Thing& t) {
+        const float span = t.end - t.born;
+        return std::clamp(span > 1 ? (t.r - t.born) / span : 1.0f, 0.0f, 1.0f);
+    }
+
+    float streak_px(const Group& g, const Part& part, const Thing& t) const {
+        return (part.length[0] + (part.length[1] - part.length[0]) * progress(t)) * measure(g) * g.depth.at(t.u[d_depth], values);
     }
 
     void layout_path(const Group& g, GroupState& gs) {
@@ -132,8 +157,9 @@ struct State {
         t.along = random.next() * std::max(1.0f, path_length(gs));
         if (g.motion == Motion::fall && !anywhere) t.y = -margin;
         if (g.motion == Motion::radiate) {
+            t.end = end_of(g, t.theta);
             t.born = 0.03f * reach() * random.next();
-            t.r = anywhere ? t.born + (reach() - t.born) * random.next() : t.born;
+            t.r = anywhere ? t.born + (t.end - t.born) * random.next() : t.born;
         }
     }
 
@@ -163,7 +189,7 @@ void* create_in(std::size_t index, uint32_t seed) {
     for (std::size_t gi = 0; gi < scene.groups.size(); ++gi) {
         GroupState& gs = s->groups[gi];
         gs.first = first;
-        gs.capacity = static_cast<int>(std::ceil(static_cast<float>(scene.groups[gi].count) * max_density));
+        gs.capacity = scene.capacity(scene.groups[gi]);
         first += gs.capacity;
         s->layout_path(scene.groups[gi], gs);
     }
@@ -220,7 +246,7 @@ void update(void* p, float dt) {
         for (int i = 0; i < gs.count; ++i) {
             Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
             const float depth = g.depth.at(t.u[d_depth], s.values);
-            const float v = g.speed.at(t.u[d_speed], s.values) * s.height * depth * pace; // pixels this step
+            const float v = g.speed.at(t.u[d_speed], s.values) * s.measure(g) * depth * pace; // pixels this step
             const float margin = s.size_px(g, t) * (g.motion == Motion::radiate ? g.grow.at(t.u[d_grow], s.values) : 1);
             switch (g.motion) {
             case Motion::still: break;
@@ -249,11 +275,17 @@ void update(void* p, float dt) {
                 break;
             }
             case Motion::path: t.along += v; break;
-            case Motion::radiate:
+            case Motion::radiate: {
                 t.r += v;
-                t.theta += g.swirl.at(t.u[d_swirl], s.values) * pi / 180 * pace; // y points down: + is clockwise
-                if (t.r > s.reach() + margin) s.spawn(g, gs, t, false);
+                const float turned = g.swirl.at(t.u[d_swirl], s.values) * pi / 180 * pace; // y points down: + is clockwise
+                t.theta += turned;
+                if (turned != 0) t.end = s.end_of(g, t.theta);
+                float trail = 0; // a streak leaves the screen last
+                for (const Part& part : g.parts)
+                    if (part.streak) trail = std::max(trail, s.streak_px(g, part, t));
+                if (t.r - trail > t.end + margin) s.spawn(g, gs, t, false);
                 break;
+            }
             }
         }
     }
@@ -274,10 +306,10 @@ void emit(void* p, fv_frame* frame) {
     for (std::size_t gi = 0; gi < scene.groups.size(); ++gi) {
         const Group& g = scene.groups[gi];
         const GroupState& gs = s.groups[gi];
-        const float* vb = scene.pictures[static_cast<std::size_t>(g.picture)].view_box;
         for (int i = 0; i < gs.count; ++i) {
             const Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
             float x = t.x, y = t.y, size = s.size_px(g, t), angle = 0, alpha = g.opacity.at(t.u[d_opacity], s.values);
+            std::array<float, 3> along{1, 1, 1}; // the colour along the way out
             switch (g.motion) {
             case Motion::fall:
                 x = t.x + g.sway.at(t.u[d_sway], s.values) * s.height *
@@ -291,17 +323,23 @@ void emit(void* p, fv_frame* frame) {
             case Motion::radiate: {
                 x = cx + t.r * std::cos(t.theta);
                 y = cy + t.r * std::sin(t.theta);
-                const float span = s.reach() - t.born;
-                const float progress = std::clamp(span > 1 ? (t.r - t.born) / span : 1.0f, 0.0f, 1.0f);
+                const float progress = State::progress(t);
                 size *= 1 + (g.grow.at(t.u[d_grow], s.values) - 1) * progress;
                 if (progress < 0.06f) alpha *= progress / 0.06f; // fade in, so nothing pops into being
+                if (!g.tints.empty()) {
+                    const float place = progress * static_cast<float>(g.tints.size() - 1);
+                    const std::size_t from = std::min(static_cast<std::size_t>(place), g.tints.size() - 2);
+                    const float f = place - static_cast<float>(from);
+                    for (std::size_t k = 0; k < 3; ++k) along[k] = g.tints[from][k] + (g.tints[from + 1][k] - g.tints[from][k]) * f;
+                }
                 break;
             }
             default: break;
             }
             fv_instance item{};
-            item.sprite = static_cast<uint16_t>(g.picture + 1);
             item.flags = g.additive ? FV_ADDITIVE : 0;
+            const Animate* bending = nullptr;
+            float bend_depth = 0, bend_cycle = 0, bend_waves = 0;
             for (std::size_t k = 0; k < g.animations.size(); ++k) {
                 const Animate& a = g.animations[k];
                 const int base = d_animations + 3 * static_cast<int>(k);
@@ -315,23 +353,49 @@ void emit(void* p, fv_frame* frame) {
                     alpha *= 1 - depth * (0.5f + 0.5f * std::sin(2 * pi * cycle) * std::sin(2 * pi * cycle * 0.37f + 1.3f));
                     break;
                 case Animation::bend:
-                case Animation::flap: {
-                    const bool along_x = a.type == Animation::flap;
-                    const float reach = along_x ? vb[2] : vb[3];
-                    item.flags |= FV_BEND | (along_x ? FV_BEND_ALONG_X : 0);
-                    item.shape[0] = depth * reach;
-                    item.shape[1] = a.waves.at(t.u[base + 2], s.values);
-                    item.shape[2] = cycle - std::floor(cycle);
-                    item.shape[3] = reach;
+                case Animation::flap:
+                    bending = &a;
+                    bend_depth = depth;
+                    bend_cycle = cycle - std::floor(cycle);
+                    bend_waves = a.waves.at(t.u[base + 2], s.values);
                     break;
                 }
-                }
             }
-            item.m = translate(x, y) * rotate_degrees(angle) * scale(size / vb[3]);
             const float mix = t.u[d_tint];
-            for (std::size_t k = 0; k < 3; ++k) item.tint[k] = g.tint_low[k] + (g.tint_high[k] - g.tint_low[k]) * mix;
-            item.tint[3] = std::clamp(alpha, 0.0f, 1.0f);
-            push(*frame, item);
+            for (std::size_t k = 0; k < 3; ++k) item.tint[k] = (g.tint_low[k] + (g.tint_high[k] - g.tint_low[k]) * mix) * along[k];
+            const fv_affine place = translate(x, y) * rotate_degrees(angle);
+            for (const Part& part : g.parts) {
+                const float* vb = scene.pictures[static_cast<std::size_t>(part.picture)].view_box;
+                item.sprite = static_cast<uint16_t>(part.picture + 1);
+                item.tint[3] = std::clamp(alpha * part.opacity, 0.0f, 1.0f);
+                if (bending) {
+                    const bool along_x = bending->type == Animation::flap;
+                    const float reach = along_x ? vb[2] : vb[3];
+                    item.flags |= FV_BEND | (along_x ? FV_BEND_ALONG_X : 0);
+                    item.shape[0] = bend_depth * reach;
+                    item.shape[1] = bend_waves;
+                    item.shape[2] = bend_cycle;
+                    item.shape[3] = reach;
+                }
+                fv_affine at = place;
+                if (part.at[0] != 0 || part.at[1] != 0) at = at * translate(part.at[0] * size, part.at[1] * size);
+                const float unit = size * part.scale / vb[3];
+                if (part.streak) {
+                    // Along the way it moves: outward, and round the centre with the swirl.
+                    const float out = g.speed.at(t.u[d_speed], s.values) * s.measure(g) * g.depth.at(t.u[d_depth], s.values);
+                    const float round = g.swirl.at(t.u[d_swirl], s.values) * pi / 180 * t.r;
+                    const float fast = std::hypot(out, round);
+                    const float o = fast > 0 ? out / fast : 1, r = fast > 0 ? round / fast : 0;
+                    const float c = std::cos(t.theta), n = std::sin(t.theta);
+                    const float dx = c * o - n * r, dy = n * o + c * r;
+                    const float stretch = s.streak_px(g, part, t) / vb[2];
+                    item.m = axes(dx * stretch, dy * stretch, -dy * unit, dx * unit, at.e, at.f);
+                } else {
+                    if (part.angle != 0) at = at * rotate_degrees(part.angle);
+                    item.m = at * scale(unit);
+                }
+                push(*frame, item);
+            }
         }
     }
 }
@@ -379,7 +443,9 @@ std::pair<Describe, Create> entry(std::size_t i, std::index_sequence<N...>) {
 } // namespace
 
 const fv_style_api* add(Scene scene) {
-    if (slot_count >= max_loaded || fv::styles::find(scene.id.c_str())) return nullptr;
+    // A bundled scene takes the place of the built-in module with its id (registry.cpp); no other scene may.
+    const fv_style_api* same = fv::styles::find(scene.id.c_str());
+    if (slot_count >= max_loaded || (same && (!scene.bundled || scene_of(same)))) return nullptr;
     auto slot = std::make_unique<Slot>();
     slot->scene = std::move(scene);
     Slot& s = *slot;
@@ -400,9 +466,10 @@ const fv_style_api* add(Scene scene) {
         if (g.motion == Motion::radiate) biggest *= std::max(1.0f, largest(sc, g.grow, 1));
         for (const Animate& a : g.animations)
             if (a.type == Animation::pulse) biggest *= 1 + largest(sc, a.depth);
-        const float view_height = sc.pictures[static_cast<std::size_t>(g.picture)].view_box[3];
-        per_height = std::max(per_height, biggest / view_height);
-        instances += static_cast<uint32_t>(std::ceil(static_cast<float>(g.count) * max_density));
+        // A streak is baked for its width: along its length it is only a fade.
+        for (const Part& part : g.parts)
+            per_height = std::max(per_height, biggest * part.scale / sc.pictures[static_cast<std::size_t>(part.picture)].view_box[3]);
+        instances += static_cast<uint32_t>(sc.capacity(g)) * static_cast<uint32_t>(g.parts.size());
     }
 
     s.info.id = sc.id.c_str();

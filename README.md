@@ -34,13 +34,13 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Five modules**, each with options (two of them are [made of data](#two-kinds-of-module)):
+- **Five modules**, each with options (four of them are [made of data](#two-kinds-of-module)):
 
   | Module | Options |
   |---|---|
   | **Before Light Flying Vacuums**: the fleet, with beating wings, waving cords, jet flames and smoke, flying over three layers of stars | Flight (Wings, Jets or Mix), number of vacuums, speed |
-  | **Star Field**: stars stream out from the centre and grow a little as they near the edge | Speed, density |
-  | **Star Field Warp**: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
+  | **Star Field**: a scene: stars stream out from the centre and grow a little as they near the edge | Speed, density |
+  | **Star Field Warp**: a scene: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
   | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
   | **Quiet Snow**: a scene: snow drifts down through a deep blue night, swaying as it falls | Speed, density, sway |
 
@@ -57,13 +57,12 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## Two kinds of module
 
-- **Built in, written in C++:** Before Light Flying Vacuums, Star Field and Star Field Warp. They are part of the
-  program, like the rest of it.
-- **Made of data, called scenes:** Star Field II, Quiet Snow, and every module that you or an AI add. A scene is a
+- **Built in, written in C++:** Before Light Flying Vacuums. It is part of the program, like the rest of it.
+- **Made of data, called scenes:** the star fields, Quiet Snow, and every module that you or an AI add. A scene is a
   text file that says which pictures to show and how they move, plus the pictures as SVG. The screen saver reads it
   and does the moving. **There is no code in it, so none of it ever runs.**
 
-The plan is to turn the built-in three into data too, so that the program is only the player.
+The plan is to turn the vacuums into data too, so that the program is only the player.
 
 ### Add a module someone shared
 
@@ -197,7 +196,7 @@ Fork it and change anything. Some starting points:
 
 - **Make a scene.** No C++ needed: see [docs/scene-format.md](docs/scene-format.md).
 - **Add a built-in module.** It is portable C++20 in `src/styles`, with no Windows code. It describes its pictures and
-  options once, then sends a list of parts each frame; it never draws. Copy `src/styles/starfield`, add it to
+  options once, then sends a list of parts each frame; it never draws. Look at `src/styles/vacuums`, add yours to
   `src/styles/registry.cpp`, and it appears in the settings window, options and all. `CoreTests` checks it against a
   recorded frame.
 - **Change the art.** Everything is original SVG in `art/`. `art/tools/views3d.py` builds the isometric vacuum;

@@ -1,8 +1,12 @@
-# Scene format, version 1
+# Scene format, versions 1 and 2
 
 A **scene** is a screen-saver module made of data: one `scene.json` and a few SVG pictures. No code runs. The saver
 draws a scene the same way it draws its built-in modules: the pictures are baked once, and each frame it moves and
 tints copies of them.
+
+**Format 2** adds groups made of several pictures (`parts`), streaks, colours along the way, counts and sizes that suit
+any shape of screen, and a scene's own speed and density range. Keys that need it are marked **(2)**. Format 1 scenes
+play as they always did. For a new scene, use 2.
 
 An AI agent makes a scene through the host's MCP tools:
 
@@ -38,12 +42,13 @@ An AI agent makes a scene through the host's MCP tools:
 
 | Key | What it is |
 | --- | --- |
-| `format` | Always `1`. |
+| `format` | `1` or `2`. |
 | `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a built-in module (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`). Submitting a scene with the id of a draft replaces the draft. |
 | `name` | What people see, 1 to 40 characters. |
 | `description` | One or two sentences, up to 240 characters. |
 | `sky` | Optional. A colour, `"#rrggbb"` or `"#rgb"`, or `["#top", "#bottom"]` for a gradient. Black if left out. |
 | `pictures` | 1 to 16 pictures: `id` (a lower-case name) and `file` (a `.svg` file name in the scene's folder). |
+| `speed`, `density` | **(2)** Optional. The scene's own range for the two options every scene has, below. |
 | `options` | Optional, up to 4. Number settings people can change, besides `speed` and `density`, which every scene has. |
 | `groups` | 1 to 16 groups. Each draws `count` copies of one picture. Groups are drawn in order: the first is at the back. |
 
@@ -68,19 +73,43 @@ Every scene also has:
 - `speed`, from 0.25 to 4 (default 1), which scales all motion and animation
 - `density`, from 0.25 to 2 (default 1), which scales every group's count
 
+**(2)** A scene can change these ranges: `"density": { "min": 0.25, "max": 4, "step": 0.05, "default": 1 }`. Leave out
+what stays the same. `speed` may be from 0.05 to 10, `density` from 0.05 to 4.
+
 ### Groups
 
 | Key | Range | What it is |
 | --- | --- | --- |
-| `picture` | | A picture's `id`. |
+| `picture` | | A picture's `id`. Or use `parts`. |
+| `parts` | | **(2)** Instead of `picture`: 1 to 8 pictures that move as one, below. |
 | `count` | 1 to 1000 | How many copies at density 1. At most 2000 in the whole scene. |
+| `count_by` | | **(2)** Optional: `"screen"` (default) or `"area"`: `count` is then for a 1600 x 900 screen, and bigger screens get more, by their area. Never fewer than 20 (or `count`, if that is less). |
+| `max_count` | 1 to 4000 | **(2)** With `"count_by": "area"`, and needed there: the most copies, at any size and density. |
 | `size` | 0.001 to 0.5 | The picture's height, as a share of the screen's height. |
+| `size_by` | | **(2)** Optional: `"height"` (default) or `"short_side"`: `size` is then a share of the screen's shorter side, so a monitor on its side doesn't get bigger copies. |
 | `opacity` | 0 to 1 | Optional, default 1. |
 | `depth` | 0.1 to 1 | Optional, default 1. Multiplies size and speed, so far copies are smaller and slower. |
 | `tint` | | Optional. A colour that multiplies the picture's colours, or two colours each copy mixes between. Draw pictures in white or light colours to tint them well. |
 | `additive` | | Optional, default false. True adds light (stars, glows) instead of covering what is behind. |
 | `motion` | | How copies move, below. |
 | `animations` | | Optional, up to 4, below. |
+
+### Parts (2)
+
+`"parts": [{ "picture": "streak", "scale": 0.45, "streak": [0.003, 0.22] }, { "picture": "star" }]`
+
+The parts of a copy move, turn, fade and take their tint together. They are drawn in order: the first is at the back.
+
+| Key | Range | What it is |
+| --- | --- | --- |
+| `picture` | | A picture's `id`. |
+| `at` | -10 to 10 | Optional, default `[0, 0]`. Where it is, from the copy's middle: `[x, y]`, in the copy's `size`. |
+| `scale` | 0.01 to 10 | Optional, default 1. The picture's height, as a share of the copy's `size`. |
+| `angle` | -360 to 360 | Optional, default 0. Degrees, clockwise. |
+| `opacity` | 0 to 1 | Optional, default 1. Multiplies the group's. |
+| `streak` | 0 to 2 | Optional, only with `radiate`, and not with `angle`. `[length at the centre, length at the end]`, in the measure `speed` uses. The picture is turned along the way the copy moves and stretched to that length. Draw it with its front at x = 0 and its tail to the left (`viewBox="-100 -4 100 8"`). |
+
+These are plain numbers: no ranges and no `"$key"`.
 
 ### Motions
 
@@ -95,6 +124,13 @@ Speeds are in screen heights a second, before `speed` and `depth`.
 | `wander` | `speed` (0 to 2), `turn` (0 to 720, degrees a second at most) | Curving paths, wrapping round the edges. |
 | `path` | `speed` (0 to 2), `points` (2 to 32 `[x, y]`, shares of the screen from -0.5 to 1.5), `closed` (default true) | Along a line through the points, at even speed. |
 | `radiate` | `speed` (0 to 2), `grow` (0.1 to 10, the size at the edge compared with at the centre), `swirl` (-360 to 360, degrees a second; positive is clockwise) | Out from the centre, fading in; a new copy starts near the centre. |
+
+**(2)** `radiate` also takes:
+
+- `until`: how far copies go. `"corner"` (default): as far as the corners, in every direction. `"edge"`: to the edge
+  of the screen in their own direction. With `"edge"`, `speed` and `streak` are shares of the distance from the centre
+  to a corner, so a trip takes about as long on any shape of screen.
+- `tints`: 2 to 4 colours a copy passes through on its way out, evenly spaced. They multiply `tint`.
 
 ### Animations
 
@@ -152,7 +188,9 @@ most 64 files; the limits below count what is really inside.
 | A picture | 64 KB; 512 KB in all |
 | Pictures | 16 |
 | Groups | 16 |
-| Copies | 1000 a group, 2000 a scene, at density 1 (density goes to 2) |
+| Copies | 1000 a group, 2000 a scene, at density 1 |
+| Pictures drawn | 4000 a scene: each group's most copies (`count` at the highest density, or `max_count`) times its parts |
+| Parts | 8 a group |
 | Options | 4, besides speed and density |
 | Animations | 4 a group |
 | Path points | 32 |

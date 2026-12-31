@@ -1,0 +1,28 @@
+{
+  "format": 2,
+  "id": "starfield-warp",
+  "name": "Star Field Warp",
+  "description": "Stars stream out from the centre and stretch into streaks, blue at the centre, white, then red at the edges.",
+  "sky": "#000000",
+  "pictures": [
+    { "id": "star", "file": "star.svg" },
+    { "id": "streak", "file": "streak.svg" }
+  ],
+  "density": { "max": 4 },
+  "groups": [
+    {
+      "parts": [
+        { "picture": "streak", "scale": 0.4545, "streak": [0.0033, 0.2233] },
+        { "picture": "star" }
+      ],
+      "count": 400,
+      "count_by": "area",
+      "max_count": 1200,
+      "size": [0.00352, 0.00821],
+      "size_by": "short_side",
+      "opacity": [0.5, 1],
+      "additive": true,
+      "motion": { "type": "radiate", "until": "edge", "speed": 0.4, "tints": ["#8cb8ff", "#ffffff", "#ff6b4d"] }
+    }
+  ]
+}
