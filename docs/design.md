@@ -217,16 +217,16 @@ connects when it starts and tries again every 5 seconds, so it plays the same wi
 
 ## Added modules (scenes)
 
-The vacuums are compiled C++; the other modules that come with the saver are scenes. A module added over MCP is **data, not code**: a *scene*, played by a built-in
-scene player module, so nothing an AI writes ever runs as code inside the saver.
+Every module that comes with the saver is a scene. A module added over MCP is one too: **data, not code**, played by a
+built-in scene player module, so nothing an AI writes ever runs as code inside the saver.
 
 - **A scene** is one JSON file plus its pictures. [scene-format.md](scene-format.md) is the full format; the host
   hands it to agents through `get_module_format`.
   - The pictures are SVG, limited to plain shapes Direct2D draws and to a size budget; they are baked into the atlas
     like the vacuums.
-  - The JSON gives the sky (a colour or gradient), up to 4 number options of its own (besides speed and density), and
+  - The JSON gives the sky (a colour or gradient), up to 4 options of its own (besides speed and density), and
     groups of things: which picture, how many, sizes and depths as random ranges, how they move (still, drift, fall,
-    orbit, wander, path, radiate), and how they animate (spin, pulse, fade, twinkle, bend, flap). A value can name an
+    orbit, wander, path, radiate, cross), and how they animate (spin, pulse, fade, twinkle, bend, flap, bob, flicker). A value can name an
     option (`"$swirl"`), so people change it in the settings.
   - Every number has a range and every list a limit, so a scene can't be slow or run away.
 - **Code:** the parser and limits are in `src/styles/scene/scene.cpp`; the player (`scene_player.cpp`) gives each
@@ -234,7 +234,15 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
   sprite `i + 1`, named `scene:<id>:<picture>`; the renderer gets those from the saver's scene library
   (`scene_library.cpp`) instead of the resources. Up to 32 scenes load.
 - **Format 2** (a file says `"format": 2` to use it) adds parts, streaks, colours along the way, counts by the
-  screen's area, sizes by its shorter side, and a scene's own speed and density range. Format 1 files are read as before.
+  screen's area, sizes by its shorter side, and a scene's own speed and density range. For the vacuums it also has wings
+  (`hinge`), cords, smoke (`trail`), variants of a thing, drop-down options and an even spread from far to near. Format 1
+  files are read as before.
+- **The vacuums** are the scene `scenes/vacuums`, embedded in the `.scr`; it is the default module. `views3d.py` writes
+  the places where its moving parts attach, and its pictures. Its C++ (`src/styles/vacuums`) stays only until the scene
+  is approved: a bundled scene takes the place of the built-in module with its id (`registry.cpp`), and `CoreTests`
+  compares every part of the two.
+- **One atlas scale.** Every picture of a module is baked at one scale. In a group with `units`, a part drawn up to half
+  as large again as the rest does not raise it: it is only a little softer, and the atlas stays small.
 - **Star Field** and **Star Field Warp** are scenes too (`scenes/starfield`, `scenes/starfield-warp`), embedded in the
   `.scr`. They kept their ids and options, so saved settings still fit; those ids are reserved for them.
 - **Star Field II** is the worked example: the stars of Star Field, turning clockwise round the centre as they go out,

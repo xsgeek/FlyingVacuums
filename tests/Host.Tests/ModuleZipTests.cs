@@ -83,7 +83,7 @@ public sealed class ModuleZipTests
         Refused("not valid JSON", ("scene.json", """{"id": "one", "id": "two"}"""));
         Refused("not a JSON object", ("scene.json", "[]"));
         Refused("too many files", [.. Enumerable.Range(0, ModuleZip.MaxFiles + 1).Select(i => ($"p{i}.svg", Star))]);
-        Refused("star.svg: at most 64 KB", scene, ("star.svg", new string(' ', 50_000_000))); // packs to about 50 KB
+        Refused("star.svg: at most 256 KB", scene, ("star.svg", new string(' ', 50_000_000))); // packs to about 50 KB
 
         var text = Path.Combine(data, "text.zip");
         File.WriteAllText(text, "this is not a zip");

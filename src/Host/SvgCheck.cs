@@ -10,7 +10,7 @@ namespace FlyingVacuums.Host;
 /// </summary>
 internal static partial class SvgCheck
 {
-    public const int MaxBytes = 64 * 1024;
+    public const int MaxBytes = 256 * 1024;
 
     private static readonly HashSet<string> Elements =
     [
@@ -38,7 +38,7 @@ internal static partial class SvgCheck
         var where = $"pictures/{file}";
         if (System.Text.Encoding.UTF8.GetByteCount(svg) > MaxBytes)
         {
-            errors.Add($"{where}: at most 64 KB");
+            errors.Add($"{where}: at most 256 KB");
             return errors;
         }
         var settings = new XmlReaderSettings

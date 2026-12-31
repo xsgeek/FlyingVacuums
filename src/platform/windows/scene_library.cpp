@@ -68,6 +68,17 @@ struct Bundled {
     std::initializer_list<std::pair<const char*, const char*>> pictures;
 };
 const Bundled bundled[] = { // in the order of the module list
+    {"SCENE_VACUUMS",
+     {{"star.svg", "STAR"},
+      {"body-wings.svg", "BODY_WINGS"},
+      {"body-jets.svg", "BODY_JETS"},
+      {"wing-metal.svg", "WING_METAL"},
+      {"jet-flame.svg", "JET_FLAME"},
+      {"exhaust-puff.svg", "EXHAUST_PUFF"},
+      {"headlight-glow.svg", "HEADLIGHT_GLOW"},
+      {"speed-streak.svg", "SPEED_STREAK"},
+      {"cord.svg", "CORD"},
+      {"cord-plug.svg", "CORD_PLUG"}}},
     {"SCENE_STARFIELD", {{"star.svg", "SCENE_STARFIELD_STAR"}}},
     {"SCENE_STARFIELD_WARP", {{"star.svg", "SCENE_STARFIELD_WARP_STAR"}, {"streak.svg", "SCENE_STARFIELD_WARP_STREAK"}}},
     {"SCENE_STAR_FIELD_II", {{"star.svg", "SCENE_STAR_FIELD_II_STAR"}}},
@@ -123,7 +134,7 @@ const fv_style_api* load_scene_folder(const std::wstring& folder, std::vector<st
     for (scene::Picture& picture : s.pictures) {
         std::string svg;
         if (!read_file(folder + L"\\" + wide(picture.file), scene::max_picture_bytes, svg, too_big)) {
-            errors.push_back("pictures/" + picture.file + (too_big ? ": at most 64 KB" : ": missing or unreadable"));
+            errors.push_back("pictures/" + picture.file + (too_big ? ": at most 256 KB" : ": missing or unreadable"));
             continue;
         }
         total += svg.size();

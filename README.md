@@ -34,7 +34,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Five modules**, each with options (four of them are [made of data](#two-kinds-of-module)):
+- **Five modules**, each with options (all of them [made of data](#two-kinds-of-module)):
 
   | Module | Options |
   |---|---|
@@ -57,12 +57,11 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## Two kinds of module
 
-- **Built in, written in C++:** Before Light Flying Vacuums. It is part of the program, like the rest of it.
-- **Made of data, called scenes:** the star fields, Quiet Snow, and every module that you or an AI add. A scene is a
-  text file that says which pictures to show and how they move, plus the pictures as SVG. The screen saver reads it
-  and does the moving. **There is no code in it, so none of it ever runs.**
-
-The plan is to turn the vacuums into data too, so that the program is only the player.
+- **Made of data, called scenes:** the five that come with it, the vacuums included, and every module that you or an AI
+  add. A scene is a text file that says which pictures to show and how they move, plus the pictures as SVG. The screen
+  saver reads it and does the moving. **There is no code in it, so none of it ever runs.**
+- **Built in, written in C++:** part of the program, like the rest of it. None of the five needs this now. The vacuums'
+  C++ is still here, unused, until their scene is approved.
 
 ### Add a module someone shared
 

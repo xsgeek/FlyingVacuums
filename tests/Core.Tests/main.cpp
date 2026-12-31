@@ -3,11 +3,15 @@
 
 #include <windows.h>
 
+#include <algorithm>
+#include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "core/activity.h"
@@ -362,7 +366,7 @@ void settings_tests() {
 }
 
 // Every module: sound frames, the same seed gives the same frame, and frame 300 matches its approved snapshot.
-void style_tests(const fv_style_api* api) {
+void style_tests(const fv_style_api* api, const std::string& snapshot = {}) { // snapshot: its name, if not the id
     const fv_style_info* info = api->describe();
     const std::string id = info->id;
     auto say = [&](const char* what) { return id + ": " + what; };
@@ -403,7 +407,8 @@ void style_tests(const fv_style_api* api) {
     api->destroy(a);
     api->destroy(b);
 
-    const std::wstring dir = snapshot_dir(), name(id.begin(), id.end());
+    const std::string file = snapshot.empty() ? id : snapshot;
+    const std::wstring dir = snapshot_dir(), name(file.begin(), file.end());
     std::ifstream approved(dir + name + L".approved.svg", std::ios::binary);
     std::stringstream text;
     text << approved.rdbuf();
@@ -617,6 +622,252 @@ const fv_style_api* load_bundled(const std::wstring& folder) {
 }
 
 // The star fields, from the repository. Their ids are reserved for them, and saved settings rely on their options.
+// The first error for a scene that uses what the vacuums need, with one change, or "" if it parses.
+std::string fleet_error(const std::string& from, const std::string& to) {
+    std::string text = R"({"format": 2, "id": "test-scene", "name": "Test", "description": "A test.",
+        "pictures": [{"id": "dot", "file": "dot.svg"}, {"id": "line", "file": "line.svg"}],
+        "speed": {"max": 3, "affects": "motion"}, "density": false,
+        "options": [{"key": "kind", "label": "Kind", "choices": [{"value": "one", "label": "One"}, {"value": "both", "label": "Both"}], "default": "both"},
+                    {"key": "many", "label": "Many", "min": 1, "max": 20, "step": 1, "default": 5}],
+        "groups": [{"count": "$many", "low": 3, "size": 0.2, "units": 100, "depth": [0.5, 1], "spread": "even", "light": [0.5, 1],
+                    "motion": {"type": "cross", "speed": 0.2, "angle": 30},
+                    "animations": [{"type": "bob", "rate": 1, "height": 0.01}],
+                    "lineup_by": "$kind", "lineup": {"one": ["a"], "both": ["a", "b"]},
+                    "variants": [
+                        {"id": "a", "parts": [
+                            {"picture": "dot", "at": [900, 0], "scale": [2, 1], "tint": "#808080", "plane": "floor", "low": false,
+                             "animations": [{"type": "flicker", "rate": 5, "depth": 0.3, "phase": 0.5}]},
+                            {"picture": "dot", "hinge": {"side": "near", "lift": 20, "beat": 40, "rate": 2}}]},
+                        {"id": "b", "speed": 0.4, "parts": [
+                            {"picture": "line", "cord": {"to": [-90, 0], "sag": 5, "wave": [1, 2], "waves": 1, "rate": 1, "end": "dot"}},
+                            {"picture": "dot", "trail": {"count": 4, "rate": 1, "from": [0, 0], "to": [-50, 0]}}]}]}]})";
+    if (!from.empty()) {
+        const size_t at = text.find(from);
+        if (at == std::string::npos) return "(test error: '" + from + "' is not in the scene)";
+        text.replace(at, from.size(), to);
+    }
+    fv::scene::Scene s;
+    std::vector<std::string> errors;
+    return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
+}
+
+void fleet_format_tests() {
+    auto gives = [](const std::string& from, const std::string& to, const std::string& error) {
+        const std::string got = fleet_error(from, to);
+        const bool ok = error.empty() ? got.empty() : got.rfind(error, 0) == 0;
+        if (!ok) std::printf("      %s -> %s\n      gave: %s\n", from.c_str(), to.c_str(), got.c_str());
+        return ok;
+    };
+    const std::string g = "groups[0]", a0 = g + ".variants[0].parts[0]", a1 = g + ".variants[0].parts[1]", b0 = g + ".variants[1].parts[0]",
+                      b1 = g + ".variants[1].parts[1]";
+    check(gives("", "", ""), "fleet format: a good scene parses");
+    check(gives("\"motion\"}", "\"most\"}", "speed.affects: one of all, motion") && gives("\"density\": false", "\"density\": true", "density: must be an object") &&
+              gives("\"count\": \"$many\"", "\"count\": \"$density\"", g + ".count: there is no option 'density'"),
+          "fleet format: speed.affects, and no density");
+    check(gives("\"default\": \"both\"", "\"default\": \"all\"", "options[0].default: must be one of") &&
+              gives("\"value\": \"both\"", "\"value\": \"one\"", "options[0].choices[1].value: 'one' is taken") &&
+              gives(", {\"value\": \"both\", \"label\": \"Both\"}", "", "options[0].choices: a list of 2 to 8") &&
+              gives("\"label\": \"Both\"", "\"label\": \"A|B\"", "options[0].choices[1].label: must not have a |") &&
+              gives("\"choices\"", "\"min\": 1, \"choices\"", "options[0].min: not a key here") &&
+              gives("\"size\": 0.2", "\"size\": \"$kind\"", g + ".size: option 'kind' is a drop-down"),
+          "fleet format: drop-down options");
+    check(gives("\"step\": 1", "\"step\": 0.5", g + ".count: option 'many' must have whole numbers") &&
+              gives("\"low\": 3", "\"low\": 2.5", g + ".low: must be a whole number") && gives("\"units\": 100", "\"units\": 0", g + ".units: must be from 1 to 4096") &&
+              gives("\"even\"", "\"odd\"", g + ".spread: one of random, even") &&
+              gives("\"light\": [0.5, 1]", "\"light\": [0.5, 2]", g + ".light: two numbers"),
+          "fleet format: count, low, units, spread and light");
+    check(gives("\"$kind\"", "\"$many\"", g + ".lineup_by: \"$key\" of a drop-down") && gives("\"both\": [\"a\", \"b\"]", "\"both\": [\"c\"]", g + ".lineup.both: there is no variant 'c'") &&
+              gives(", \"both\": [\"a\", \"b\"]", "", g + ".lineup.both: a list of 1 to 8") && gives("{\"one\": [\"a\"]", "{\"two\": [\"a\"], \"one\": [\"a\"]", g + ".lineup.two: not one of") &&
+              gives("\"id\": \"b\"", "\"id\": \"a\"", g + ".variants[1].id: 'a' is taken") && gives("\"speed\": 0.4", "\"speed\": 4", g + ".variants[1].speed: must be from 0 to 2") &&
+              gives("\"units\": 100", "\"units\": 100, \"picture\": \"dot\"", g + ": give picture, parts or variants"),
+          "fleet format: variants and the lineup");
+    check(gives("[900, 0]", "[1001, 0]", a0 + ".at: [x, y], each from -1000 to 1000") && gives("[2, 1]", "[2, 11]", a0 + ".scale: two numbers") &&
+              gives("\"floor\"", "\"wall\"", a0 + ".plane: one of screen, floor") && gives("\"low\": false", "\"low\": 0", a0 + ".low: true or false") &&
+              gives("\"plane\"", "\"hinge\": {\"side\": \"far\", \"lift\": 0}, \"plane\"", a0 + ": at most one of streak") &&
+              gives("\"phase\": 0.5", "\"phase\": 2", a0 + ".animations[0].phase: must be from 0 to 1") &&
+              gives("\"flicker\"", "\"bob\"", a0 + ".animations[0].type: bob is for groups") && gives("\"bob\"", "\"flicker\"", g + ".animations[0].type: flicker is for parts"),
+          "fleet format: parts");
+    check(gives("\"near\"", "\"left\"", a1 + ".hinge.side: one of near, far") && gives("\"beat\": 40", "\"beat\": 91", a1 + ".hinge.beat: must be from 0 to 90") &&
+              gives("\"to\": [-90, 0], ", "", b0 + ".cord.to: missing") && gives("\"end\": \"dot\"", "\"end\": \"dog\"", b0 + ".cord.end: there is no picture 'dog'") &&
+              gives("\"waves\": 1", "\"waves\": 4", b0 + ".cord.waves: must be from 0 to 3") && gives("\"count\": 4", "\"count\": 17", b1 + ".trail.count: must be from 1 to 16") &&
+              gives("\"from\": [0, 0], ", "", b1 + ".trail.from: missing"),
+          "fleet format: hinge, cord and trail");
+    // The bigger variant draws 6 cord pieces, the end and 4 puffs.
+    check(gives("\"max\": 20", "\"max\": 363", "") && gives("\"max\": 20", "\"max\": 364", "groups: at most 4000 pictures drawn in all (there can be 4004"),
+          "fleet format: a cord counts as 6 pictures, its end as one, a trail as its puffs");
+    const std::string radiate = "\"type\": \"radiate\"", count = "\"count\": 10";
+    check(scene_error(count, count + ", \"units\": 10") == g + ".units: needs \"format\": 2" && scene_error(count, count + ", \"low\": 1") == g + ".low: needs \"format\": 2" &&
+              scene_error(radiate, "\"type\": \"cross\"") == g + ".motion.type: cross needs \"format\": 2" &&
+              scene_error("\"min\": 0, \"max\": 90, \"step\": 1, \"default\": 10", "\"choices\": [], \"default\": \"a\"").rfind("options[0].choices: needs \"format\": 2", 0) == 0,
+          "fleet format: refused in format 1");
+}
+
+// The range each number of the k-th instance takes over 20 seconds, for one vacuum: its matrix and tint, seen from
+// the vacuum's body, and its bend or curve.
+struct Ranges {
+    std::vector<std::array<float, 18>> low, high;
+    std::vector<unsigned> flags;
+    std::vector<std::string> art;
+};
+Ranges ranges_of(const fv_style_api* api, const char* style, int quality) {
+    const fv_style_info& info = *api->describe();
+    std::vector<fv_instance> storage(info.max_instances);
+    Ranges out;
+    void* s = api->create(11);
+    api->resize(s, 1600, 900);
+    api->apply(s, "count", "1");
+    api->apply(s, "style", style);
+    api->set_quality(s, quality);
+    auto art = [&](const fv_instance& n) { // both kinds name the art; make the names alike
+        std::string name = info.sprites[n.sprite].resource;
+        if (name.rfind("scene:vacuums:", 0) == 0) name = name.substr(14);
+        for (char& c : name) c = c == '_' ? '-' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        const std::pair<const char*, const char*> same[] = {{"wing-metal", "wing"}, {"jet-flame", "flame"}, {"exhaust-puff", "puff"},
+                                                            {"headlight-glow", "beam"}, {"speed-streak", "rush"}, {"cord-plug", "plug"}};
+        for (const auto& [from, to] : same)
+            if (name == from) name = to;
+        return name;
+    };
+    for (int step = 0; step < 1200; ++step) {
+        api->update(s, 1.0f / 60);
+        fv_frame frame{storage.data(), 0, info.max_instances, 1600, 900};
+        api->emit(s, &frame);
+        uint32_t first = 0, body = 0;
+        while (first < frame.count && art(storage[first]) == "star") ++first;
+        for (uint32_t i = first; i < frame.count; ++i)
+            if (art(storage[i]).rfind("body", 0) == 0) body = i;
+        const fv_affine place = storage[body].m;
+        for (uint32_t i = first; i < frame.count; ++i) {
+            const fv_instance& n = storage[i];
+            const std::size_t k = i - first;
+            float v[18] = {n.m.a / place.a, n.m.b / place.a, n.m.c / place.a, n.m.d / place.a, (n.m.e - place.e) / place.a, (n.m.f - place.f) / place.a,
+                                 n.tint[0], n.tint[1], n.tint[2], n.tint[3], n.shape[0], n.shape[1], n.shape[2], n.shape[3],
+                                 n.shape[4], n.shape[5], n.shape[6], n.shape[7]};
+            if (n.flags & FV_CURVE) { // its points, wherever its matrix starts from
+                for (std::size_t j = 10; j < 18; ++j) v[j] += v[4 + j % 2];
+                v[4] = v[5] = 0;
+            }
+            if (k == out.low.size()) {
+                out.low.emplace_back();
+                out.high.emplace_back();
+                std::copy(std::begin(v), std::end(v), out.low.back().begin());
+                out.high.back() = out.low.back();
+                out.flags.push_back(n.flags);
+                out.art.push_back(art(n));
+            }
+            for (std::size_t j = 0; j < 18; ++j) {
+                out.low[k][j] = std::min(out.low[k][j], v[j]);
+                out.high[k][j] = std::max(out.high[k][j], v[j]);
+            }
+        }
+    }
+    api->destroy(s);
+    return out;
+}
+
+// The vacuums as data against the C++ ones, until the C++ goes.
+void vacuums_scene_tests(const std::wstring& root) {
+    const fv_style_api* old = fv::styles::vacuums();
+    const fv_style_api* api = load_bundled(root + L"scenes\\vacuums");
+    std::size_t count = 0;
+    fv::styles::all(count);
+    check(api && count == 1 && fv::styles::find("vacuums") == api && fv::styles::default_style() == api, "vacuums scene: it plays instead of the C++");
+    if (!api) return;
+    const fv_style_info &info = *api->describe(), &was = *old->describe();
+    bool same = info.option_count == was.option_count && std::string(info.name) == was.name && std::string(info.description) == was.description;
+    for (uint32_t i = 0; same && i < was.option_count; ++i) {
+        bool found = false;
+        for (uint32_t k = 0; k < info.option_count; ++k) {
+            const fv_option &a = was.options[i], &b = info.options[k];
+            if (std::string(a.key) != b.key) continue;
+            found = std::string(a.label) == b.label && a.kind == b.kind && a.initial == b.initial &&
+                    (a.kind == FV_OPTION_CHOICE ? std::string(a.choices) == b.choices && std::string(a.choice_labels) == b.choice_labels
+                                                : a.min == b.min && a.max == b.max && a.step == b.step);
+        }
+        same = found;
+    }
+    check(same, "vacuums scene: the same name and options, so saved settings fit");
+    check(std::fabs(info.bake_scale_per_height / was.bake_scale_per_height - 1) < 0.01f, "vacuums scene: the art is baked at the same size");
+    style_tests(api, "vacuums-scene");
+
+    for (const char* style : {"wings", "jets"})
+        for (int quality : {FV_QUALITY_FULL, FV_QUALITY_LOW}) {
+            const Ranges a = ranges_of(old, style, quality), b = ranges_of(api, style, quality);
+            bool alike = a.art == b.art && a.flags == b.flags;
+            // How far apart the ends may be: matrix (shares), place (drawing units), tint, shape (units or cycles).
+            for (std::size_t k = 0; alike && k < a.art.size(); ++k)
+                for (std::size_t j = 0; j < 18; ++j) {
+                    const bool bend = (a.flags[k] & FV_BEND) != 0;
+                    if (bend && j >= 11 && j != 12) continue; // the waves and the reach are stated another way, for the same curve
+                    if (a.art[k] == "rush" && j >= 6 && j < 10) continue; // darkened, not faded
+                    if (bend && j == 10) { // so is the size of the bend: the same slope far out
+                        const float ra = a.high[k][10] / a.high[k][13], rb = b.high[k][10] / b.high[k][13];
+                        if (std::fabs(ra / rb - 1) > 0.25f) alike = false;
+                        continue;
+                    }
+                    const bool turned = a.art[k] == "flame" && (j == 2 || j == 3); // drawn the other way up; it is symmetric
+                    const float al = turned ? -a.high[k][j] : a.low[k][j], ah = turned ? -a.low[k][j] : a.high[k][j];
+                    const float room = j < 4 ? 0.03f : j < 6 ? 2.5f : j < 10 ? 0.02f : bend ? 0.05f : 2.5f;
+                    if (std::fabs(al - b.low[k][j]) > room || std::fabs(ah - b.high[k][j]) > room) {
+                        std::printf("      %s %s #%zu value %zu: %.3f to %.3f, now %.3f to %.3f\n", style, a.art[k].c_str(), k, j, al, ah, b.low[k][j], b.high[k][j]);
+                        alike = false;
+                    }
+                }
+            check(alike, (std::string("vacuums scene: every part of the ") + style + (quality ? " moves" : " in low mode moves") + " as in C++").c_str());
+        }
+
+    // The fleet: how many of what, from far to near, for each style and count.
+    std::vector<fv_instance> one(was.max_instances), two(info.max_instances);
+    bool fleet = true, flying = true;
+    for (const char* style : {"wings", "jets", "mix"})
+        for (const char* many : {"1", "2", "11", "24"})
+            for (int quality : {FV_QUALITY_FULL, FV_QUALITY_LOW}) {
+                void *a = old->create(5), *b = api->create(5);
+                for (const auto& [m, s] : {std::pair{old, a}, std::pair{api, b}}) {
+                    m->resize(s, 1600, 900);
+                    m->apply(s, "style", style);
+                    m->apply(s, "count", many);
+                    m->set_quality(s, quality);
+                }
+                fv_frame fa{one.data(), 0, was.max_instances, 1600, 900}, fb{two.data(), 0, info.max_instances, 1600, 900};
+                old->emit(a, &fa);
+                api->emit(b, &fb);
+                fleet = fleet && fa.count == fb.count;
+                for (uint32_t i = 0; fleet && i < fa.count; ++i) {
+                    const std::string art = was.sprites[one[i].sprite].resource;
+                    if (art.rfind("BODY", 0) != 0) continue;
+                    const float size = one[i].m.a / two[i].m.a;
+                    fleet = std::string(info.sprites[two[i].sprite].resource) == (art == "BODY_JETS" ? "scene:vacuums:body-jets" : "scene:vacuums:body-wings") &&
+                            std::fabs(size - 1) < 0.01f && std::fabs(one[i].tint[0] - two[i].tint[0]) < 0.01f;
+                }
+                // Then a long flight: they keep down and to the right, and always come back.
+                int seen = 0;
+                for (int step = 0; step < 600; ++step) {
+                    api->update(b, 0.1f);
+                    fb.count = 0;
+                    api->emit(b, &fb);
+                    for (uint32_t i = 0; i < fb.count; ++i) {
+                        if (std::string(info.sprites[two[i].sprite].resource).rfind("scene:vacuums:body", 0) != 0) continue;
+                        const float x = two[i].m.e, y = two[i].m.f;
+                        flying = flying && x > -900 && x < 2100 && y > -900 && y < 1400;
+                        seen += x > 0 && x < 1600 && y > 0 && y < 900;
+                    }
+                }
+                flying = flying && seen > 100;
+                old->destroy(a);
+                api->destroy(b);
+            }
+    check(fleet, "vacuums scene: the same fleet for every style and count, far to near");
+    check(flying, "vacuums scene: the fleet keeps coming back");
+
+    void* s = api->create(7);
+    check(api->apply(s, "style", "rockets") == 0 && api->apply(s, "count", "0") == 0 && api->apply(s, "count", "25") == 0 && api->apply(s, "count", "3x") == 0 &&
+              api->apply(s, "speed", "9") == 0 && api->apply(s, "density", "1") == 0 && api->apply(s, "speed", "3") == 1,
+          "vacuums scene: bad settings are refused");
+    api->destroy(s);
+    fv::scene::clear();
+}
+
 void star_scenes_tests(const std::wstring& root) {
     const fv_style_api* plain = load_bundled(root + L"scenes\\starfield");
     const fv_style_api* warp = load_bundled(root + L"scenes\\starfield-warp");
@@ -700,6 +951,8 @@ void scene_tests() {
     std::wstring root = snapshot_dir();
     root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
     parts_tests();
+    fleet_format_tests();
+    vacuums_scene_tests(root);
     star_scenes_tests(root);
     const std::wstring folder = root + L"scenes\\star-field-ii\\";
     fv::scene::Scene s;

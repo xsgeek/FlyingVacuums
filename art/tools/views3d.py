@@ -932,6 +932,33 @@ def write_rig_header(manifest):
     print(f"wrote {out}")
 
 
+def write_vacuums_scene(manifest):
+    """The attachment points and the pictures of scenes/vacuums. The rest of its scene.json is written by hand."""
+    folder = ART.parent / "scenes" / "vacuums"
+    path = folder / "scene.json"
+    # The anchor of each part that has one, in the order the parts are drawn.
+    order = {"wings": ["cord", "wing_far", "beam", "wing_near"],
+             "jets": ["jet_far", "jet_near", None, None, None, None, "cord", "jet_far", "beam", "jet_near"]}
+    scene = path.read_text(encoding="utf-8")
+    for variant, names in order.items():
+        start = scene.index(f'"id": "{variant}"')
+        left = iter(names)
+
+        def place(m):
+            name = next(left, None)
+            if name is None:  # a speed line, placed by hand
+                return m.group(0)
+            x, y = manifest["poses"][variant]["anchors"][name]
+            return f'"at": [{round(x, 2):g}, {round(y, 2):g}]'
+
+        scene = scene[:start] + re.sub(r'"at": \[[^\]]*\]', place, scene[start:], count=len(names))
+    path.write_text(scene, encoding="utf-8", newline="\n")
+    for file in re.findall(r'"file": "([^"]+)"', scene):
+        source = (ATLAS if file.startswith("body-") else ART / "parts") / file
+        (folder / file).write_bytes(source.read_bytes())
+    print(f"wrote {folder}")
+
+
 def export_atlas():
     import json
     ATLAS.mkdir(exist_ok=True)
@@ -1086,4 +1113,5 @@ if __name__ == "__main__":
     isometric_sheet()
     manifest = export_atlas()
     write_rig_header(manifest)
+    write_vacuums_scene(manifest)
     flight_preview(manifest)

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -40 88 76" data-part="exhaust-puff">
+  <defs>
+    <radialGradient id="ep-soft" cx="0.45" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#dfe6ee" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#aab6c4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- A soft puff from the bag, centred on the pivot. Faded and grown along the trail. -->
+  <g id="exhaust-puff">
+    <circle cx="-16" cy="6" r="22" fill="url(#ep-soft)"/>
+    <circle cx="16" cy="8" r="20" fill="url(#ep-soft)"/>
+    <circle cx="2" cy="-12" r="24" fill="url(#ep-soft)"/>
+    <circle cx="0" cy="4" r="28" fill="url(#ep-soft)"/>
+  </g>
+</svg>

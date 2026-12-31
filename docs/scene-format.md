@@ -5,7 +5,8 @@ draws a scene the same way it draws its built-in modules: the pictures are baked
 tints copies of them.
 
 **Format 2** adds groups made of several pictures (`parts`), streaks, colours along the way, counts and sizes that suit
-any shape of screen, and a scene's own speed and density range. Keys that need it are marked **(2)**. Format 1 scenes
+any shape of screen, a scene's own speed and density range, drop-down options, fleets of different things (`variants`),
+and wings, cords and smoke (`hinge`, `cord`, `trail`). The vacuums (`scenes/vacuums`) use most of it. Keys that need it are marked **(2)**. Format 1 scenes
 play as they always did. For a new scene, use 2.
 
 An AI agent makes a scene through the host's MCP tools:
@@ -49,7 +50,7 @@ An AI agent makes a scene through the host's MCP tools:
 | `sky` | Optional. A colour, `"#rrggbb"` or `"#rgb"`, or `["#top", "#bottom"]` for a gradient. Black if left out. |
 | `pictures` | 1 to 16 pictures: `id` (a lower-case name) and `file` (a `.svg` file name in the scene's folder). |
 | `speed`, `density` | **(2)** Optional. The scene's own range for the two options every scene has, below. |
-| `options` | Optional, up to 4. Number settings people can change, besides `speed` and `density`, which every scene has. |
+| `options` | Optional, up to 4. Settings people can change, besides `speed` and `density`, which every scene has. |
 | `groups` | 1 to 16 groups. Each draws `count` copies of one picture. Groups are drawn in order: the first is at the back. |
 
 Unknown keys are errors, so a misspelling is caught.
@@ -76,23 +77,50 @@ Every scene also has:
 **(2)** A scene can change these ranges: `"density": { "min": 0.25, "max": 4, "step": 0.05, "default": 1 }`. Leave out
 what stays the same. `speed` may be from 0.05 to 10, `density` from 0.05 to 4.
 
+- `"speed": { "affects": "motion" }`: the speed option changes how fast things travel, but not their animations, so
+  wings beat the same at any speed. The default is `"all"`.
+- `"density": false` leaves the density option out, for a scene that has a better way to choose how many.
+
+**(2)** An option can be a drop-down instead of a number:
+
+`{ "key": "style", "label": "Flight", "choices": [{ "value": "wings", "label": "Wings" }, { "value": "jets", "label": "Jets" }], "default": "wings" }`
+
+2 to 8 `choices`; `value` is a lower-case name, `label` up to 24 characters. A drop-down can only be used by a group's
+`lineup_by`.
+
 ### Groups
 
 | Key | Range | What it is |
 | --- | --- | --- |
 | `picture` | | A picture's `id`. Or use `parts`. |
-| `parts` | | **(2)** Instead of `picture`: 1 to 8 pictures that move as one, below. |
-| `count` | 1 to 1000 | How many copies at density 1. At most 2000 in the whole scene. |
+| `parts` | | **(2)** Instead of `picture`: 1 to 16 pictures that move as one, below. |
+| `variants` | 2 to 4 | **(2)** Instead of `picture` and `parts`: different things in one group, below. |
+| `count` | 1 to 1000 | How many copies at density 1. At most 2000 in the whole scene. **(2)** May be `"$key"`, an option whose `min`, `max`, `step` and `default` are whole numbers; its `max` then counts towards the limits. |
+| `low` | 0 to 1000 | **(2)** Optional: the most copies in low mode (a few things at 2 frames a second). 0: none. Without it, half of them. |
 | `count_by` | | **(2)** Optional: `"screen"` (default) or `"area"`: `count` is then for a 1600 x 900 screen, and bigger screens get more, by their area. Never fewer than 20 (or `count`, if that is less). |
 | `max_count` | 1 to 4000 | **(2)** With `"count_by": "area"`, and needed there: the most copies, at any size and density. |
 | `size` | 0.001 to 0.5 | The picture's height, as a share of the screen's height. |
 | `size_by` | | **(2)** Optional: `"height"` (default) or `"short_side"`: `size` is then a share of the screen's shorter side, so a monitor on its side doesn't get bigger copies. |
+| `units` | 1 to 4096 | **(2)** Optional: how many drawing units one `size` is. With it, `at` and lengths in parts are in drawing units, and a picture is drawn at its own drawing size times `scale`. So pictures drawn to fit together do fit, with no sums. |
 | `opacity` | 0 to 1 | Optional, default 1. |
 | `depth` | 0.1 to 1 | Optional, default 1. Multiplies size and speed, so far copies are smaller and slower. |
+| `spread` | | **(2)** Optional: `"random"` (default) or `"even"`: copies are spaced evenly through the `depth` range and drawn from far to near. A single copy is 0.6 of the way to near. |
+| `light` | 0 to 1 | **(2)** Optional: `[far, near]`, darkens far copies. Parts that add light (`additive`) are not darkened. |
 | `tint` | | Optional. A colour that multiplies the picture's colours, or two colours each copy mixes between. Draw pictures in white or light colours to tint them well. |
 | `additive` | | Optional, default false. True adds light (stars, glows) instead of covering what is behind. |
 | `motion` | | How copies move, below. |
 | `animations` | | Optional, up to 4, below. |
+
+### Variants (2)
+
+`"variants": [{ "id": "wings", "parts": [...] }, { "id": "jets", "speed": 0.43, "parts": [...] }]`
+
+Each copy is one of the variants. `speed` is optional and replaces the motion's.
+
+- `lineup`: optional, 1 to 8 variants' ids. Which one each copy is, in turn, over and over:
+  `["wings", "wings", "jets"]` makes every third one a jet. Without it, each variant in turn.
+- `lineup_by`: optional, `"$key"` of a drop-down. `lineup` is then an object with a list for each of its choices:
+  `{ "wings": ["wings"], "jets": ["jets"], "mix": ["wings", "wings", "jets"] }`.
 
 ### Parts (2)
 
@@ -103,13 +131,71 @@ The parts of a copy move, turn, fade and take their tint together. They are draw
 | Key | Range | What it is |
 | --- | --- | --- |
 | `picture` | | A picture's `id`. |
-| `at` | -10 to 10 | Optional, default `[0, 0]`. Where it is, from the copy's middle: `[x, y]`, in the copy's `size`. |
-| `scale` | 0.01 to 10 | Optional, default 1. The picture's height, as a share of the copy's `size`. |
+| `at` | -10 to 10 | Optional, default `[0, 0]`. Where it is, from the copy's middle: `[x, y]`, in the copy's `size` (or in drawing units, with `units`: then 10 times as many as `units` at most). |
+| `scale` | 0.01 to 10 | Optional, default 1. The picture's height, as a share of the copy's `size` (with `units`: of its own drawing size). `[x, y]` stretches it. |
 | `angle` | -360 to 360 | Optional, default 0. Degrees, clockwise. |
 | `opacity` | 0 to 1 | Optional, default 1. Multiplies the group's. |
+| `tint` | | Optional. A colour that multiplies the picture's. |
+| `additive` | | Optional: true or false; the group's if left out. |
+| `low` | | Optional. `false`: not drawn in low mode. |
+| `animations` | | Optional, up to 4: any but `bob`. The parts of a copy keep time with each other, so two wings beat together. `"phase"`, 0 to 1, starts one that far into its cycle. A cord can only `fade` or `twinkle`. |
+| `plane` | | Optional: `"screen"` (default) or `"floor"`: the picture lies flat in the isometric view. Its x runs forward (down to the right) and its y towards the viewer (down to the left). |
+| `hinge`, `cord`, `trail` | | Optional: a wing or a lid, a waving cord, and puffs left behind, below. |
 | `streak` | 0 to 2 | Optional, only with `radiate`, and not with `angle`. `[length at the centre, length at the end]`, in the measure `speed` uses. The picture is turned along the way the copy moves and stretched to that length. Draw it with its front at x = 0 and its tail to the left (`viewBox="-100 -4 100 8"`). |
 
-These are plain numbers: no ranges and no `"$key"`.
+These are plain numbers: no ranges and no `"$key"`, except in `animations`. A part has at most one of `streak`, `plane`,
+`hinge`, `cord` and `trail`.
+
+**The view.** `floor` and `hinge` use the one isometric view the art is drawn in: forward is down to the right at 30
+degrees, the near side is down to the left, and up is up. A scene that uses neither has no view.
+
+#### `hinge`
+
+`{ "side": "near", "lift": 18, "beat": 40, "rate": 1.6 }`
+
+The picture's x axis (y = 0) is the hinge and points forward. The picture's upper side reaches out to the `side`:
+`"near"` or `"far"`.
+
+| Key | Range | What it is |
+| --- | --- | --- |
+| `lift` | -90 to 90 | Its middle position in degrees: 0 is level, 90 straight up. |
+| `beat` | 0 to 90 | How far it swings each way, in degrees. Default 0. |
+| `rate` | 0 to 10 | Beats a second. Default 1. |
+
+For a soft wing, add a `bend` with the same rate and `"phase": 0.25`: its tip then follows a little behind.
+
+#### `cord`
+
+`{ "to": [-178.2, -63.7], "sag": -5.3, "wave": [10, 15.8], "waves": 1.4, "rate": 1.3, "end": "plug", "end_scale": 0.8165 }`
+
+The part's picture is laid along a curve from `at`. Draw it as a short straight length that is the same all along x.
+
+| Key | Range | What it is |
+| --- | --- | --- |
+| `to` | -10 to 10 sizes | Where the far end is at rest, from `at`. |
+| `sag` | -10 to 10 sizes | How far its middle hangs below the straight line. Less than 0 is above. Default 0. |
+| `wave` | 0 to 10 sizes | `[sideways, up and down]`: how far the far end swings. The near end stays put. Default none. |
+| `waves` | 0 to 3 | How many waves fit along it. Default 1. |
+| `rate` | 0 to 10 | Waves a second. Default 1. |
+| `end` | | Optional: a picture's `id`, put on the far end and turned along the cord. |
+| `end_scale` | 0.01 to 10 | Its scale. Default 1. |
+
+A cord counts as 6 pictures drawn, and its `end` as one more.
+
+#### `trail`
+
+`{ "count": 4, "rate": 1.5, "from": [-106, -69], "to": [-290, -200], "scale": [0.286, 0.776], "opacity": [0.8, 0.15] }`
+
+Copies of the picture move from `from` to `to`, evenly spaced, and start again.
+
+| Key | Range | What it is |
+| --- | --- | --- |
+| `count` | 1 to 16 | How many there are at once. |
+| `rate` | 0 to 10 | New ones a second. |
+| `from`, `to` | -10 to 10 sizes | Where they start and end, from `at`. |
+| `scale` | 0.01 to 10 | `[start, end]`. Default 1. |
+| `opacity` | 0 to 1 | `[start, end]`. Default 1 to 0. |
+| `phase` | 0 to 1 | Starts this trail that far between two puffs, so that two trails can take turns. Default 0. |
 
 ### Motions
 
@@ -124,6 +210,7 @@ Speeds are in screen heights a second, before `speed` and `depth`.
 | `wander` | `speed` (0 to 2), `turn` (0 to 720, degrees a second at most) | Curving paths, wrapping round the edges. |
 | `path` | `speed` (0 to 2), `points` (2 to 32 `[x, y]`, shares of the screen from -0.5 to 1.5), `closed` (default true) | Along a line through the points, at even speed. |
 | `radiate` | `speed` (0 to 2), `grow` (0.1 to 10, the size at the edge compared with at the centre), `swirl` (-360 to 360, degrees a second; positive is clockwise) | Out from the centre, fading in; a new copy starts near the centre. |
+| `cross` **(2)** | `speed`, `angle`, as in `drift` | Straight across and off the screen, then back in somewhere else along the edges it flies away from. It leaves by one `size` first, so keep the art within one `size` of its middle. |
 
 **(2)** `radiate` also takes:
 
@@ -144,12 +231,14 @@ Rates are cycles a second, before `speed`. Each copy starts at its own point in 
 | `twinkle` | `rate`, `depth` (0 to 1) | Fades unevenly, like a star. |
 | `bend` | `rate`, `depth` (0 to 1), `waves` (0 to 3, default 0.5) | Waves the picture from side to side, more towards its bottom; the top (y = 0 of the viewBox) stays put. |
 | `flap` | `rate`, `depth`, `waves` | The same along x: the left edge (x = 0) stays put. For wings and flags. |
+| `bob` **(2)** | `rate`, `height` (0 to 0.2, screen heights) | Rises and falls. For groups only. |
+| `flicker` **(2)** | `rate`, `depth` (0 to 0.9) | Stretches and shrinks the picture along its x, unevenly, like a flame. For parts only. |
 
-A group has at most one `bend` or `flap`.
+A group or part has at most one `bend` or `flap`; a part's own takes the place of its group's.
 
 ## Pictures
 
-Each picture is an SVG file of at most 64 KB, and 512 KB in all. The pictures are drawn by Direct2D, so keep to plain
+Each picture is an SVG file of at most 256 KB, and 512 KB in all. The pictures are drawn by Direct2D, so keep to plain
 shapes:
 
 - Elements: `svg`, `g`, `defs`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`,
@@ -185,14 +274,15 @@ most 64 files; the limits below count what is really inside.
 | What | Limit |
 | --- | --- |
 | scene.json | 64 KB |
-| A picture | 64 KB; 512 KB in all |
+| A picture | 256 KB; 512 KB in all |
 | Pictures | 16 |
 | Groups | 16 |
 | Copies | 1000 a group, 2000 a scene, at density 1 |
-| Pictures drawn | 4000 a scene: each group's most copies (`count` at the highest density, or `max_count`) times its parts |
-| Parts | 8 a group |
+| Pictures drawn | 4000 a scene: each group's most copies (`count` at the highest density, or `max_count`) times the pictures in its biggest variant. A cord counts as 6 and its `end` as one more; a trail as its `count` |
+| Parts | 16 a group or variant |
+| Variants | 4 a group |
 | Options | 4, besides speed and density |
-| Animations | 4 a group |
+| Animations | 4 a group or part |
 | Path points | 32 |
 
 The test run also checks that the scene starts, that every frame is sound, and that Direct2D can read every picture.

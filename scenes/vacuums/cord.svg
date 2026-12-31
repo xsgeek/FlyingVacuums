@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 32 6" data-part="cord">
+  <defs>
+    <linearGradient id="cd-round" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050505"/>
+      <stop offset="0.3" stop-color="#3a3a3a"/>
+      <stop offset="0.55" stop-color="#1c1c1c"/>
+      <stop offset="1" stop-color="#030303"/>
+    </linearGradient>
+  </defs>
+  <!-- A short length of round black cord. The engine stretches it along a curve, so it is the same all along x. -->
+  <g id="cord">
+    <rect x="0" y="-2.5" width="32" height="5" fill="url(#cd-round)"/>
+  </g>
+</svg>

@@ -30,6 +30,10 @@ const fv_style_api* find(const char* id) {
     return nullptr;
 }
 
-const fv_style_api* default_style() { return vacuums(); }
+const fv_style_api* default_style() {
+    if (const fv_style_api* fleet = find("vacuums")) return fleet;
+    std::size_t count = 0;
+    return all(count)[0];
+}
 
 } // namespace fv::styles
