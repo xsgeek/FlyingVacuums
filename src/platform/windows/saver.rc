@@ -83,8 +83,8 @@ SCENE_AQUARIUM_POWDER_BLUE_TANG RCDATA "../../../scenes/aquarium/powder-blue-tan
 SCENE_AQUARIUM_LIONFISH RCDATA "../../../scenes/aquarium/lionfish.svg"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,3,0,0
- PRODUCTVERSION 0,3,0,0
+ FILEVERSION 0,4,0,0
+ PRODUCTVERSION 0,4,0,0
  FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
  FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
@@ -96,11 +96,11 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription", "Before Light Flying Vacuums"
-            VALUE "FileVersion", "0.3.0"
+            VALUE "FileVersion", "0.4.0"
             VALUE "InternalName", "FlyingVacuums"
             VALUE "OriginalFilename", "FlyingVacuums.scr"
             VALUE "ProductName", "Before Light Flying Vacuums"
-            VALUE "ProductVersion", "0.3.0"
+            VALUE "ProductVersion", "0.4.0"
             VALUE "LegalCopyright", "MIT No Attribution"
         END
     END
