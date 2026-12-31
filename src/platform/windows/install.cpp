@@ -288,6 +288,8 @@ int run_uninstall(const SaverCommand& command) {
         if (!settings_folder().empty()) {
             delete_tree(settings_folder() + L"\\drafts");  // scenes an AI sent, not yet approved
             delete_tree(settings_folder() + L"\\modules"); // scenes you approved (the bundled ones stay in the program)
+            delete_tree(settings_folder() + L"\\imported"); // the zips they came from
+            DeleteFileW((settings_folder() + L"\\approved.json").c_str());
         }
         RemoveDirectoryW(settings_folder().c_str()); // only if nothing else is in it
     }

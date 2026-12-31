@@ -304,6 +304,22 @@ bool reserved_id(const std::string& id) {
     return id == "vacuums" || id == "starfield" || id == "starfield-warp" || id == "scene" || id == "mystify";
 }
 
+bool parse_approved(const std::string& text, std::vector<std::string>& ids) {
+    ids.clear();
+    Value doc;
+    if (!json::parse(text, doc)) return false;
+    const Value* modules = doc.find("modules");
+    if (!modules || modules->kind != Value::Kind::array) return false;
+    for (const Value& id : modules->items) {
+        if (id.kind != Value::Kind::string) {
+            ids.clear();
+            return false;
+        }
+        ids.push_back(id.text);
+    }
+    return true;
+}
+
 bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors) {
     errors.clear();
     scene = Scene{};

@@ -7,9 +7,10 @@ using System.Text.RegularExpressions;
 namespace FlyingVacuums.Host;
 
 /// <summary>
-/// Scenes made by AI agents. submit_module writes a draft to %LOCALAPPDATA%\FlyingVacuums\drafts\&lt;id&gt; and has the
-/// saver test it; preview_module shows it in a window with Approve and Reject. Only a person's Approve moves a draft
-/// into modules\&lt;id&gt;, where the saver finds it. No tool can approve.
+/// Modules made of data (scenes), from AI agents or shared as zips. A submitted one becomes a draft in
+/// %LOCALAPPDATA%\FlyingVacuums\drafts\&lt;id&gt; and the saver tests it; a preview shows it in a window with Approve and
+/// Reject. Only a person's Approve moves a draft into modules\&lt;id&gt; and onto the approved list (approved.json), which
+/// is what the saver plays. No tool can approve.
 /// </summary>
 internal sealed partial class SceneDrafts(SaverControl control, string dataFolder)
 {
@@ -21,6 +22,8 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
     private const int Approved = 10, Rejected = 11;
 
     private readonly Lock gate = new();
+    private readonly SemaphoreSlim submitting = new(1);
+    private readonly ApprovedModules approved = new(Path.Combine(dataFolder, "approved.json"), Path.Combine(dataFolder, "modules"));
     private readonly Dictionary<string, string> states = new(StringComparer.Ordinal); // id -> "ready", "previewing", ...
 
     public string DraftsFolder => Path.Combine(dataFolder, "drafts");
@@ -31,7 +34,63 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
 
     public sealed record Submitted(JsonObject Report, byte[]? Png);
 
+    /// <summary>Makes the approved list from the modules already there, if this version runs for the first time.</summary>
+    public void EnsureApprovedList()
+    {
+        lock (gate) approved.EnsureExists();
+    }
+
+    public bool IsApproved(string id)
+    {
+        lock (gate) return approved.Load().Contains(id) && Directory.Exists(Path.Combine(ModulesFolder, id));
+    }
+
+    /// <summary>
+    /// What was put in the modules folder and is not approved: zips, and folders with a
+    /// scene.json that are not on the list. Also forgets approved
+    /// modules whose folder is gone, so another one with that id has to be approved again.
+    /// </summary>
+    public List<string> NewInModulesFolder()
+    {
+        lock (gate)
+        {
+            if (!Directory.Exists(ModulesFolder)) return [];
+            var ids = approved.Load();
+            var folders = Directory.GetDirectories(ModulesFolder);
+            if (ids.RemoveWhere(id => !Directory.Exists(Path.Combine(ModulesFolder, id))) > 0)
+            {
+                approved.Save(ids);
+                control.ForgetCatalog();
+            }
+            return Directory.GetFiles(ModulesFolder)
+                .Where(f => Path.GetExtension(f).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+                .Concat(folders.Where(f => !ids.Contains(Path.GetFileName(f)) && !f.EndsWith(".old", StringComparison.Ordinal) &&
+                                           File.Exists(Path.Combine(f, "scene.json"))))
+                .Order(StringComparer.Ordinal).ToList();
+        }
+    }
+
+    /// <summary>Saves an approved module as a zip to share.</summary>
+    public void SaveZip(string id, string path)
+    {
+        if (!IsApproved(id)) throw new HostException($"There is no approved module '{id}'.");
+        ModuleZip.Write(Path.Combine(ModulesFolder, id), path);
+    }
+
     public async Task<Submitted> SubmitAsync(JsonObject? scene, IReadOnlyDictionary<string, string>? pictures)
+    {
+        await submitting.WaitAsync().ConfigureAwait(false); // one at a time: two may have the same id
+        try
+        {
+            return await SubmitOneAsync(scene, pictures).ConfigureAwait(false);
+        }
+        finally
+        {
+            submitting.Release();
+        }
+    }
+
+    private async Task<Submitted> SubmitOneAsync(JsonObject? scene, IReadOnlyDictionary<string, string>? pictures)
     {
         if (scene is null) throw new HostException("scene is missing: give the contents of scene.json as a JSON object.");
         var id = scene["id"] is JsonValue v && v.TryGetValue(out string? s) ? s : null;
@@ -166,17 +225,23 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
         Decided?.Invoke(id, state);
     }
 
-    private string Approve(string id)
+    internal string Approve(string id)
     {
         var draft = Path.Combine(DraftsFolder, id);
         var target = Path.Combine(ModulesFolder, id);
         Directory.CreateDirectory(ModulesFolder);
         File.Delete(Path.Combine(draft, "preview.png"));
         var old = target + ".old";
-        DeleteFolder(old);
-        if (Directory.Exists(target)) Directory.Move(target, old);
-        Directory.Move(draft, target);
-        DeleteFolder(old);
+        lock (gate)
+        {
+            // Moved first, then listed: if this stops half way, the module waits for approval again.
+            var ids = approved.Load();
+            DeleteFolder(old);
+            if (Directory.Exists(target)) Directory.Move(target, old);
+            Directory.Move(draft, target);
+            if (ids.Add(id)) approved.Save(ids);
+            DeleteFolder(old);
+        }
         control.ForgetCatalog();
         return "approved";
     }
@@ -203,7 +268,9 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
                 if (!seen.Contains(id) && state != "ready") drafts.Add(new JsonObject { ["id"] = id, ["state"] = state });
         }
         var installed = new JsonArray();
-        foreach (var folder in Folders(ModulesFolder))
+        HashSet<string> ids;
+        lock (gate) ids = approved.Load();
+        foreach (var folder in Folders(ModulesFolder).Where(f => ids.Contains(Path.GetFileName(f))))
             installed.Add(new JsonObject { ["id"] = Path.GetFileName(folder), ["name"] = NameIn(folder) });
         return new JsonObject { ["drafts"] = drafts, ["approved"] = installed };
     }
@@ -250,8 +317,8 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
     }
 
     [GeneratedRegex("^[a-z][a-z0-9-]{2,31}$")]
-    private static partial Regex IdPattern();
+    internal static partial Regex IdPattern();
 
     [GeneratedRegex(@"^[a-z0-9._-]+\.svg$")]
-    private static partial Regex FilePattern();
+    internal static partial Regex FilePattern();
 }

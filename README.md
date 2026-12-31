@@ -34,7 +34,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Five modules**, each with options:
+- **Five modules**, each with options (two of them are [made of data](#two-kinds-of-module)):
 
   | Module | Options |
   |---|---|
@@ -54,6 +54,33 @@ scenes, port it. See [Make it yours](#make-it-yours).
 - **Recovers by itself** if the graphics driver resets or updates while it runs.
 - **Installs for you only**, with no admin rights, and uninstalls cleanly from Settings > Apps.
 - **Native ARM64 and x64** builds.
+
+## Two kinds of module
+
+- **Built in, written in C++:** Before Light Flying Vacuums, Star Field and Star Field Warp. They are part of the
+  program, like the rest of it.
+- **Made of data, called scenes:** Star Field II, Quiet Snow, and every module that you or an AI add. A scene is a
+  text file that says which pictures to show and how they move, plus the pictures as SVG. The screen saver reads it
+  and does the moving. **There is no code in it, so none of it ever runs.**
+
+The plan is to turn the built-in three into data too, so that the program is only the player.
+
+### Add a module someone shared
+
+A shared module is a small zip. Either:
+
+- in the tray menu, choose **Add a module…** and pick the zip, or
+- put the zip in `%LOCALAPPDATA%\FlyingVacuums\modules` (tray menu: **New modules to approve > Open the modules
+  folder**).
+
+It is checked and test-run, then a notification tells you it is ready. Click it to see the module, and choose
+**Approve** or **Reject**. It plays only if you approve it. The companion app (in the tray) does this, so it must be
+running; if it isn't, the zip waits until it is.
+
+### Share one
+
+In the tray menu, choose **Save a module as a zip** and pick a module you added. Send the zip to anyone. To make one
+by hand, see [docs/scene-format.md](docs/scene-format.md#sharing-a-module).
 
 ## Screenshots
 
@@ -92,7 +119,7 @@ The `.scr` can also install itself: `FlyingVacuums.scr /install [/set-default] [
 ### Uninstall
 
 Use **Settings > Apps > Installed apps > Before Light Flying Vacuums > Uninstall**, or run `Uninstall.ps1`. It asks
-whether to remove your settings and your scenes too (the ones an AI made: approved or still drafts), and if it was your screen saver, Windows goes back to none.
+whether to remove your settings and your added modules too (approved or not), and if it was your screen saver, Windows goes back to none.
 
 More detail, and the plans for a setup program, winget and the Microsoft Store, are in
 [docs/distribution.md](docs/distribution.md).
@@ -161,14 +188,15 @@ steps before you see it in the list:
 
 **Star Field II** comes with it as the worked example: the stars stream out and turn clockwise round the centre, at a
 speed you set (Swirl). **Quiet Snow** was the first scene made this way through the MCP tools and approved on
-screen, and now comes with it too. Drafts also wait in the tray menu, under Scene drafts. The format is in
+screen, and now comes with it too. Drafts also wait in the tray menu, under New modules to approve. The format is in
 [docs/scene-format.md](docs/scene-format.md), and the full design in [docs/design.md](docs/design.md).
 
 ## Make it yours
 
 Fork it and change anything. Some starting points:
 
-- **Add a module.** A module is portable C++20 in `src/styles`, with no Windows code. It describes its pictures and
+- **Make a scene.** No C++ needed: see [docs/scene-format.md](docs/scene-format.md).
+- **Add a built-in module.** It is portable C++20 in `src/styles`, with no Windows code. It describes its pictures and
   options once, then sends a list of parts each frame; it never draws. Copy `src/styles/starfield`, add it to
   `src/styles/registry.cpp`, and it appears in the settings window, options and all. `CoreTests` checks it against a
   recorded frame.

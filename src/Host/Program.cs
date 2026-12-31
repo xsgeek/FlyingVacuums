@@ -27,6 +27,8 @@ internal static class Program
         link.Start();
         var control = new SaverControl(link, SaverLocator.Find, HostDefaults.SettingsPath);
         var drafts = new SceneDrafts(control, HostDefaults.DataFolder);
+        drafts.EnsureApprovedList();
+        using var inbox = new ModuleInbox(drafts, Path.Combine(HostDefaults.DataFolder, "imported"));
 
         Microsoft.AspNetCore.Builder.WebApplication? web = null;
         string? problem = null;
@@ -42,7 +44,8 @@ internal static class Program
             HostLog.Write(problem);
         }
 
-        using var tray = new TrayApp(control, drafts, problem);
+        using var tray = new TrayApp(control, drafts, inbox, problem);
+        inbox.Start();
         using var exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, HostDefaults.ExitEventName);
         var waiting = ThreadPool.RegisterWaitForSingleObject(exitSignal, (_, _) => tray.RequestExit(), null, -1, true);
         Application.Run(tray);

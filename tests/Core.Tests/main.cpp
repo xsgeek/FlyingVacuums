@@ -527,6 +527,15 @@ void scene_tests() {
           "scene: a picture outside the folder is refused");
     check(scene_error("\"format\": 1", "\"format\": 2") == "format: must be 1", "scene: another format version");
 
+    std::vector<std::string> approved;
+    check(fv::scene::parse_approved(R"({"version": 1, "modules": ["one", "two"]})", approved) &&
+              approved == std::vector<std::string>{"one", "two"},
+          "scene: the approved list is read");
+    check(fv::scene::parse_approved(R"({"modules": []})", approved) && approved.empty(), "scene: an empty approved list");
+    check(!fv::scene::parse_approved(R"({"modules": ["one", 2]})", approved) && approved.empty() &&
+              !fv::scene::parse_approved("{", approved) && !fv::scene::parse_approved("{}", approved),
+          "scene: an approved list that is not sound approves nothing");
+
     fv::scene::Picture picture{"dot", "dot.svg"};
     std::vector<std::string> errors;
     check(fv::scene::set_picture(picture, R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8,-8 16 16"></svg>)", errors) &&

@@ -94,4 +94,8 @@ bool set_picture(Picture& picture, const std::string& svg, std::vector<std::stri
 // The ids a scene may not take, because built-in modules have them.
 bool reserved_id(const std::string& id);
 
+// Reads approved.json, the host's list of the added scenes a person approved: {"modules": [id, ...]}. False if it is
+// not sound.
+bool parse_approved(const std::string& text, std::vector<std::string>& ids);
+
 } // namespace fv::scene

@@ -186,8 +186,8 @@ module: only the user can, on screen.
 
 - **Single instance:** one host for each signed-in user (a named mutex). `/install` and `/uninstall` ask a running
   host to close through a named event, so its file can be replaced.
-- **Tray menu:** the saver's state, Start, Black screen for an hour, Stop, Settings, Scene drafts (preview or delete
-  each, and open the approved scenes folder), Copy the Claude Code setup command, Exit.
+- **Tray menu:** the saver's state, Start, Black screen for an hour, Stop, Settings, Add a module, New modules to
+  approve (preview or delete each, and open the modules folder), Save a module as a zip, Copy the Claude Code setup command, Exit.
 - **Security:** Kestrel listens on `127.0.0.1` only. Every request needs `Authorization: Bearer <token>` (401
   without it). The `Host` header, and the `Origin` header when there is one, must name `127.0.0.1:5077` or
   `localhost:5077` (421 or 403 otherwise), so a web page can't reach it through DNS rebinding. Only the signed-in
@@ -243,13 +243,24 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
      saver checks the scene again (with a second, simpler SVG fence of its own), plays a minute at 1920 x 1080 and at
      low quality on 800 x 600, checks every frame, times it, draws it once with Direct2D, and prints a report. A
      draft that fails is not kept.
-  3. `preview_module` (or the tray's Scene drafts) runs `/preview-scene <draft>`: the scene in a window, with a small
+  3. `preview_module` (or the tray's New modules to approve, or a click on the notification) runs `/preview-scene <draft>`: the scene in a window, with a small
      **Approve** and **Reject** window under it. The exit code says which (10 or 11).
   4. Only on Approve does the host move the draft to `%LOCALAPPDATA%\FlyingVacuums\modules\<id>`, where the saver
      loads it at start; it then shows up in `list_modules` and the settings window.
 - **Quiet Snow** (`scenes/quiet-snow`) was the first scene an agent made through `submit_module` and a person
   approved; it comes embedded too. Scenes embedded in the `.scr` are listed in `scene_library.cpp` and `saver.rc`.
 - An id that a built-in module or an embedded scene has is refused.
+- **Shared as a zip** (`ModuleZip.cs`): `scene.json` and its pictures. The host reads the text into memory, counts what
+  is really unpacked, and never uses a path from the zip; then the module takes the steps above from
+  `submit_module` on. The saver has no zip code.
+- **Dropped in the modules folder** (`ModuleInbox.cs`): the host watches `modules` and looks once when it starts. A zip,
+  or a folder with a `scene.json` that is not approved, becomes a draft once it has stopped changing. The original
+  moves to `%LOCALAPPDATA%\FlyingVacuums\imported`, sound or not, and a notification says how it went.
+- **`approved.json`** lists the approved ids, and the saver plays only those from `modules`. With no such file it
+  plays every folder there, as versions up to 0.2.0 did; the host makes the first list from those. A list that isn't
+  sound approves nothing. When an approved folder is gone, the host takes its id off the list. This guards against
+  mistakes, not against a program already running as the user: files changed inside an approved folder are not
+  noticed.
 
 ## Running it while developing
 

@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 
@@ -143,6 +144,19 @@ void load_installed_scenes() {
     load_bundled_scenes();
     const std::wstring root = scenes_folder();
     if (root.empty()) return;
+    const std::wstring list = settings_folder() + L"\\approved.json";
+    bool listed = true;
+    if (GetFileAttributesW(list.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        const DWORD error = GetLastError();
+        listed = error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND;
+    }
+    std::vector<std::string> approved;
+    if (listed) {
+        std::string text;
+        bool too_big = false;
+        if (!read_file(list, 1 << 20, text, too_big) || !scene::parse_approved(text, approved))
+            log_line(L"approved.json is not sound: no added scene is played");
+    }
     WIN32_FIND_DATAW found{};
     HANDLE find = FindFirstFileW((root + L"\\*").c_str(), &found);
     if (find == INVALID_HANDLE_VALUE) return;
@@ -151,6 +165,10 @@ void load_installed_scenes() {
         if (!(found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || (found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
             name == L"." || name == L"..")
             continue;
+        if (listed && std::find(approved.begin(), approved.end(), utf8(name)) == approved.end()) {
+            log_line(L"scene %ls: not approved yet", name.c_str());
+            continue;
+        }
         std::vector<std::string> errors;
         load_scene_folder(root + L"\\" + name, errors, utf8(name));
         for (const std::string& e : errors) log_line(L"scene %ls: %hs", name.c_str(), e.c_str());

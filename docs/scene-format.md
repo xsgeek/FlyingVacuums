@@ -129,6 +129,21 @@ shapes:
 
 Original art only: no logos, brands or characters that belong to someone else.
 
+## Sharing a module
+
+A module is shared as a **zip** with `scene.json` and its pictures, at the top of the zip or together in one folder. A
+`README` or `LICENSE` (`.txt`, `.md` or no extension) may be there too and is ignored. Anything else is refused.
+
+```
+quiet-snow.zip
+  scene.json
+  flake.svg
+```
+
+People add it from the tray menu (**Add a module…**) or by putting it in `%LOCALAPPDATA%\FlyingVacuums\modules`. It
+goes through the same checks, test run and approval as a scene from an AI agent. The zip may be up to 4 MB, with at
+most 64 files; the limits below count what is really inside.
+
 ## Limits
 
 | What | Limit |
