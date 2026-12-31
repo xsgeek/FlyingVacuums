@@ -79,7 +79,6 @@
     <ClCompile Include="..\..\src\styles\rotation.cpp" />
     <ClCompile Include="..\..\src\styles\scene\scene_player.cpp" />
     <ClCompile Include="..\..\src\styles\scene\scene.cpp" />
-    <ClCompile Include="..\..\src\styles\starfield\starfield.cpp" />
     <ClCompile Include="..\..\src\platform\windows\command_line.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -13,7 +13,6 @@ END
 
 // The art, as SVG, baked into the texture atlas at start-up.
 #include "../../styles/art/sprites.rc"
-#include "../../styles/starfield/starfield.rc"
 SKY_FADE RCDATA "../../../art/parts/sky-fade.svg"
 
 // Scenes that come with the saver (scene_library.cpp lists them).

@@ -236,9 +236,7 @@ scene player module, so nothing an AI writes ever runs as code inside the saver.
 - **Format 2** (a file says `"format": 2` to use it) adds parts, streaks, colours along the way, counts by the
   screen's area, sizes by its shorter side, and a scene's own speed and density range. Format 1 files are read as before.
 - **Star Field** and **Star Field Warp** are scenes too (`scenes/starfield`, `scenes/starfield-warp`), embedded in the
-  `.scr`. They kept their ids and options, so saved settings still fit. The C++ they replace (`src/styles/starfield`)
-  stays only until the scenes are approved: a bundled scene takes the place of the built-in module with its id
-  (`registry.cpp`), and `CoreTests` compares the two on several screens.
+  `.scr`. They kept their ids and options, so saved settings still fit; those ids are reserved for them.
 - **Star Field II** is the worked example: the stars of Star Field, turning clockwise round the centre as they go out,
   at an adjustable `swirl`. It is in `scenes/star-field-ii` and comes embedded in the `.scr`, so it is always there.
 - **Getting from a draft to a choice:**

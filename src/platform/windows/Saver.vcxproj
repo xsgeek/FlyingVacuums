@@ -109,7 +109,6 @@
     <ClCompile Include="..\..\styles\rotation.cpp" />
     <ClCompile Include="..\..\styles\scene\scene_player.cpp" />
     <ClCompile Include="..\..\styles\scene\scene.cpp" />
-    <ClCompile Include="..\..\styles\starfield\starfield.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="shaders\sprite_vs.hlsl">
@@ -165,7 +164,6 @@
     <ClInclude Include="..\..\styles\rotation.h" />
     <ClInclude Include="..\..\styles\scene\scene_player.h" />
     <ClInclude Include="..\..\styles\scene\scene.h" />
-    <ClInclude Include="..\..\styles\starfield\starfield.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
