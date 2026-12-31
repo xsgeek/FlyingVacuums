@@ -1,4 +1,4 @@
-# Scene format, versions 1 and 2
+# Scene format, versions 1 to 3
 
 A **scene** is a screen-saver module made of data: one `scene.json` and a few SVG pictures. No code runs. The saver
 plays every module this way, the ones that come with it included: the pictures are baked once, and each frame it moves and
@@ -7,7 +7,12 @@ tints copies of them.
 **Format 2** adds groups made of several pictures (`parts`), streaks, colours along the way, counts and sizes that suit
 any shape of screen, a scene's own speed and density range, drop-down options, fleets of different things (`variants`),
 and wings, cords and smoke (`hinge`, `cord`, `trail`). The vacuums (`scenes/vacuums`) use most of it. Keys that need it are marked **(2)**. Format 1 scenes
-play as they always did. For a new scene, use 2.
+play as they always did.
+
+**Format 3** adds a floor that goes back to a horizon and slides from side to side (`ground`), copies that go both ways
+and face ahead (`both_ways`), a `band` of the screen to keep to, a `shuffle`d lineup, `soft` pictures, and room for more
+pictures and variants. The Aquarium (`scenes/aquarium`) uses all of it. Keys that need it are marked **(3)**. For a new
+scene, use the lowest format that has what it needs: 0.3.0 and older savers cannot play format 3.
 
 To make a scene by hand, start with the step-by-step guide, [Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand);
 this page is the reference.
@@ -46,12 +51,13 @@ An AI agent makes a scene through the host's MCP tools:
 
 | Key | What it is |
 | --- | --- |
-| `format` | `1` or `2`. |
-| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a module that comes with the saver (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`). Submitting a scene with the id of a draft replaces the draft. |
+| `format` | `1`, `2` or `3`. |
+| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a module that comes with the saver (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`, `aquarium`). Submitting a scene with the id of a draft replaces the draft. |
 | `name` | What people see, 1 to 40 characters. |
 | `description` | One or two sentences, up to 240 characters. |
 | `sky` | Optional. A colour, `"#rrggbb"` or `"#rgb"`, or `["#top", "#bottom"]` for a gradient. Black if left out. |
-| `pictures` | 1 to 16 pictures: `id` (a lower-case name) and `file` (a `.svg` file name in the scene's folder). |
+| `pictures` | 1 to 16 pictures, **(3)** or 96: `id` (a lower-case name) and `file` (a `.svg` file name in the scene's folder). **(3)** `"soft": true` marks a blur or a glow, which may be drawn much larger than the rest without making every picture's baked copy bigger. |
+| `ground` | **(3)** Optional. The floor that the `ground` motion lies on, below. |
 | `speed`, `density` | **(2)** Optional. The scene's own range for the two options every scene has, below. |
 | `options` | Optional, up to 4. Settings people can change, besides `speed` and `density`, which every scene has. |
 | `groups` | 1 to 16 groups. Each draws `count` copies of one picture. Groups are drawn in order: the first is at the back. |
@@ -97,7 +103,7 @@ what stays the same. `speed` may be from 0.05 to 10, `density` from 0.05 to 4.
 | --- | --- | --- |
 | `picture` | | A picture's `id`. Or use `parts`. |
 | `parts` | | **(2)** Instead of `picture`: 1 to 16 pictures that move as one, below. |
-| `variants` | 2 to 4 | **(2)** Instead of `picture` and `parts`: different things in one group, below. |
+| `variants` | 2 to 4, **(3)** or 64 | **(2)** Instead of `picture` and `parts`: different things in one group, below. |
 | `count` | 1 to 1000 | How many copies at density 1. At most 2000 in the whole scene. **(2)** May be `"$key"`, an option whose `min`, `max`, `step` and `default` are whole numbers; its `max` then counts towards the limits. |
 | `low` | 0 to 1000 | **(2)** Optional: the most copies in low mode (a few things at 2 frames a second). 0: none. Without it, half of them. |
 | `count_by` | | **(2)** Optional: `"screen"` (default) or `"area"`: `count` is then for a 1600 x 900 screen, and bigger screens get more, by their area. Never fewer than 20 (or `count`, if that is less). |
@@ -111,6 +117,7 @@ what stays the same. `speed` may be from 0.05 to 10, `density` from 0.05 to 4.
 | `light` | 0 to 1 | **(2)** Optional: `[far, near]`, darkens far copies. Parts that add light (`additive`) are not darkened. |
 | `tint` | | Optional. A colour that multiplies the picture's colours, or two colours each copy mixes between. Draw pictures in white or light colours to tint them well. |
 | `additive` | | Optional, default false. True adds light (stars, glows) instead of covering what is behind. |
+| `band` | 0 to 1 | **(3)** Optional: `[top, bottom]`, shares of the screen's height: copies start between them. Default `[0, 1]`. |
 | `motion` | | How copies move, below. |
 | `animations` | | Optional, up to 4, below. |
 
@@ -122,6 +129,7 @@ Each copy is one of the variants. `speed` is optional and replaces the motion's.
 
 - `lineup`: optional, 1 to 8 variants' ids. Which one each copy is, in turn, over and over:
   `["wings", "wings", "jets"]` makes every third one a jet. Without it, each variant in turn.
+  **(3)** `"shuffle"`: a random one each time a copy comes in, and no two alike while there are enough variants.
 - `lineup_by`: optional, `"$key"` of a drop-down. `lineup` is then an object with a list for each of its choices:
   `{ "wings": ["wings"], "jets": ["jets"], "mix": ["wings", "wings", "jets"] }`.
 
@@ -215,6 +223,24 @@ Speeds are in screen heights a second, before `speed` and `depth`.
 | `radiate` | `speed` (0 to 2), `grow` (0.1 to 10, the size at the edge compared with at the centre), `swirl` (-360 to 360, degrees a second; positive is clockwise) | Out from the centre, fading in; a new copy starts near the centre. |
 | `cross` **(2)** | `speed`, `angle`, as in `drift` | Straight across and off the screen, then back in somewhere else along the edges it flies away from. It leaves by one `size` first, so keep the art within one `size` of its middle. |
 
+| `ground` **(3)** | `from`, `to` (0 to 1.5, shares of the screen's height) | Lies on the scene's `ground`, between those two lines. Copies are placed evenly and drawn from far to near. Not with `depth`, `spread` or `band`. |
+
+**(3)** `drift` and `cross` also take `"both_ways": true`: about half the copies go the other way across, and are drawn as
+in a mirror. Draw the picture facing the way `angle` points.
+
+#### The ground (3)
+
+`"ground": { "horizon": 0.755, "pan": 0.25, "pan_period": 100 }`
+
+| Key | Range | What it is |
+| --- | --- | --- |
+| `horizon` | 0 to 0.95 | Where the floor would vanish, as a share of the screen's height. Copies must lie below it. |
+| `pan` | 0 to 1 | How far the floor slides each way, in screen heights, at the bottom edge. Default 0. |
+| `pan_period` | 5 to 3600 | Seconds to go there and back. Default 90. |
+
+A copy has its full `size` at the bottom edge of the screen, and gets smaller towards the horizon. Everything on the
+ground slides together, near things further than far ones, so no part of it stays in one place on the screen.
+
 **(2)** `radiate` also takes:
 
 - `until`: how far copies go. `"corner"` (default): as far as the corners, in every direction. `"edge"`: to the edge
@@ -270,7 +296,7 @@ quiet-snow.zip
 
 People add it from the tray menu (**Add a module…**) or by putting it in `%LOCALAPPDATA%\FlyingVacuums\modules`. It
 goes through the same checks, test run and approval as a scene from an AI agent. The zip may be up to 4 MB, with at
-most 64 files; the limits below count what is really inside.
+most 128 files; the limits below count what is really inside.
 
 ## Limits
 
@@ -278,12 +304,12 @@ most 64 files; the limits below count what is really inside.
 | --- | --- |
 | scene.json | 64 KB |
 | A picture | 256 KB; 512 KB in all |
-| Pictures | 16 |
+| Pictures | 16; 96 in format 3 |
 | Groups | 16 |
 | Copies | 1000 a group, 2000 a scene, at density 1 |
 | Pictures drawn | 4000 a scene: each group's most copies (`count` at the highest density, or `max_count`) times the pictures in its biggest variant. A cord counts as 6 and its `end` as one more; a trail as its `count` |
 | Parts | 16 a group or variant |
-| Variants | 4 a group |
+| Variants | 4 a group; 64 in format 3 |
 | Options | 4, besides speed and density |
 | Animations | 4 a group or part |
 | Path points | 32 |

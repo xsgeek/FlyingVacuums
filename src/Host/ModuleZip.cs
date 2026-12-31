@@ -14,7 +14,7 @@ namespace FlyingVacuums.Host;
 internal static partial class ModuleZip
 {
     public const long MaxZipBytes = 4 * 1024 * 1024;
-    public const int MaxFiles = 64;
+    public const int MaxFiles = 128;
 
     public sealed record Module(JsonObject Scene, Dictionary<string, string> Pictures);
 

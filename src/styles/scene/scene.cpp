@@ -76,11 +76,11 @@ struct Reader {
         }
     }
 
-    // Keys that came with format 2.
-    void newer_keys(const Value& object, const std::string& path, std::initializer_list<const char*> keys) {
-        if (version >= 2) return;
+    // Keys that came with a later format than 1.
+    void newer_keys(const Value& object, const std::string& path, std::initializer_list<const char*> keys, int since = 2) {
+        if (version >= since) return;
         for (const char* k : keys)
-            if (object.find(k)) fail(path.empty() ? k : path + "." + k, "needs \"format\": 2");
+            if (object.find(k)) fail(path.empty() ? k : path + "." + k, "needs \"format\": " + std::to_string(since));
     }
 
     // A plain number, or what `out` holds already if it is not there.
@@ -284,19 +284,22 @@ struct Reader {
         if (!v || !v->is_object()) return fail(path, v ? "must be an object" : "missing");
         std::string type;
         if (!text(*v, path + ".", "type", type, 1, 16)) return;
-        static const char* const names[] = {"still", "drift", "fall", "orbit", "wander", "path", "radiate", "cross"};
+        static const char* const names[] = {"still", "drift", "fall", "orbit", "wander", "path", "radiate", "cross", "ground"};
         int found = -1;
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < 9; ++i)
             if (type == names[i]) found = i;
         if (found < 0)
-            return fail(path + ".type", std::string("one of still, drift, fall, orbit, wander, path, radiate") + (version >= 2 ? ", cross" : ""));
+            return fail(path + ".type", std::string("one of still, drift, fall, orbit, wander, path, radiate") + (version >= 2 ? ", cross" : "") + (version >= 3 ? ", ground" : ""));
         if (found == 7 && version < 2) return fail(path + ".type", "cross needs \"format\": 2");
+        if (found == 8 && version < 3) return fail(path + ".type", "ground needs \"format\": 3");
         g.motion = static_cast<Motion>(found);
         switch (g.motion) {
         case Motion::still: known_keys(*v, path, {"type"}); break;
         case Motion::cross:
         case Motion::drift:
-            known_keys(*v, path, {"type", "speed", "angle"});
+            known_keys(*v, path, {"type", "speed", "angle", "both_ways"});
+            newer_keys(*v, path, {"both_ways"}, 3);
+            flag(*v, path, "both_ways", g.both_ways);
             number(*v, path, "speed", g.speed, 0, 2, true);
             number(*v, path, "angle", g.angle, -360, 360, false);
             break;
@@ -341,6 +344,12 @@ struct Reader {
             }
             break;
         }
+        case Motion::ground:
+            known_keys(*v, path, {"type", "from", "to"});
+            plain(*v, path, "from", g.from, 0, 1.5f, true);
+            plain(*v, path, "to", g.to, 0, 1.5f, true);
+            g.even = true; // from far to near, so near things cover far ones
+            break;
         case Motion::radiate:
             known_keys(*v, path, {"type", "speed", "grow", "swirl", "until", "tints"});
             newer_keys(*v, path, {"until", "tints"});
@@ -513,7 +522,8 @@ struct Reader {
     void group(const Value& v, const std::string& path, const Scene& scene, Group& g) {
         if (!v.is_object()) return fail(path, "must be an object");
         known_keys(v, path, {"picture", "parts", "variants", "lineup", "lineup_by", "count", "count_by", "max_count", "low", "size",
-                             "size_by", "units", "opacity", "depth", "spread", "light", "tint", "additive", "motion", "animations"});
+                             "size_by", "units", "opacity", "depth", "spread", "light", "tint", "additive", "motion", "animations", "band"});
+        newer_keys(v, path, {"band"}, 3);
         newer_keys(v, path, {"parts", "variants", "lineup", "lineup_by", "count_by", "max_count", "low", "size_by", "units", "spread", "light"});
         flag(v, path, "additive", g.additive);
         plain(v, path, "units", g.units, 1, max_view_box);
@@ -523,6 +533,8 @@ struct Reader {
             if (!g.even && spread != "random") fail(path + ".spread", "one of random, even");
         }
         pair(v, path, "light", g.light.data(), 0, 1);
+        pair(v, path, "band", g.band.data(), 0, 1);
+        if (g.band[0] > g.band[1]) fail(path + ".band", "the top comes first");
         if ((v.find("picture") != nullptr) + (v.find("parts") != nullptr) + (v.find("variants") != nullptr) > 1)
             fail(path, v.find("variants") ? "give picture, parts or variants, only one of them" : "give picture or parts, not both");
         if (const Value* list = v.find("variants")) {
@@ -578,6 +590,12 @@ struct Reader {
                 fail(path + ".tint", "a colour \"#rrggbb\", or two to mix between");
         }
         motion(v.find("motion"), path + ".motion", g);
+        if (g.motion == Motion::ground) {
+            if (!scene.has_ground) fail(path + ".motion.type", "ground needs the scene's \"ground\"");
+            else if (!(g.from > scene.horizon && g.to > g.from)) fail(path + ".motion", "from must be below the ground's horizon, and to below from");
+            for (const char* key : {"depth", "spread", "band"})
+                if (v.find(key)) fail(path + "." + key, "not with the ground motion, which places things itself");
+        }
         const Value* list = v.find("variants");
         for (std::size_t k = 0; k < g.variants.size(); ++k) {
             Variant& variant = g.variants[k];
@@ -601,8 +619,9 @@ struct Reader {
     }
 
     void variants(const Value& list, const std::string& path, const Scene& scene, Group& g) {
-        if (list.kind != Value::Kind::array || list.items.size() < 2 || list.items.size() > max_variants)
-            return fail(path + ".variants", "a list of 2 to " + std::to_string(max_variants) + " variants");
+        const std::size_t most = version >= 3 ? max_variants : max_variants_before_3;
+        if (list.kind != Value::Kind::array || list.items.size() < 2 || list.items.size() > most)
+            return fail(path + ".variants", "a list of 2 to " + std::to_string(most) + " variants");
         for (std::size_t i = 0; i < list.items.size(); ++i) {
             const Value& v = list.items[i];
             const std::string where = path + ".variants[" + std::to_string(i) + "]";
@@ -644,6 +663,11 @@ struct Reader {
             return;
         }
         if (!by) {
+            if (list && list->kind == Value::Kind::string && list->text == "shuffle") {
+                if (version < 3) return fail(path + ".lineup", "shuffle needs \"format\": 3");
+                g.shuffled = true;
+                list = nullptr;
+            }
             if (list) return lineup_list(list, path + ".lineup", g);
             std::vector<int>& each = g.lineup.emplace_back(); // each in turn
             for (std::size_t i = 0; i < g.variants.size(); ++i) each.push_back(static_cast<int>(i));
@@ -716,13 +740,25 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
         return false;
     }
     Reader r{errors};
-    r.known_keys(doc, "", {"format", "id", "name", "description", "sky", "pictures", "speed", "density", "options", "groups"});
+    r.known_keys(doc, "", {"format", "id", "name", "description", "sky", "pictures", "speed", "density", "options", "groups", "ground"});
     const Value* format = doc.find("format");
-    if (!format || format->kind != Value::Kind::number || (format->number != 1 && format->number != format_version))
-        r.fail("format", "must be 1 or " + std::to_string(format_version));
+    if (!format || format->kind != Value::Kind::number || (format->number != 1 && format->number != 2 && format->number != format_version))
+        r.fail("format", "must be 1, 2 or " + std::to_string(format_version));
     else
         r.version = static_cast<int>(format->number);
     r.newer_keys(doc, "", {"speed", "density"});
+    r.newer_keys(doc, "", {"ground"}, 3);
+    if (const Value* ground = doc.find("ground")) {
+        scene.has_ground = true;
+        if (!ground->is_object()) {
+            r.fail("ground", "must be an object");
+        } else {
+            r.known_keys(*ground, "ground", {"horizon", "pan", "pan_period"});
+            r.plain(*ground, "ground", "horizon", scene.horizon, 0, 0.95f, true);
+            r.plain(*ground, "ground", "pan", scene.pan, 0, 1);
+            r.plain(*ground, "ground", "pan_period", scene.pan_period, 5, 3600);
+        }
+    }
     if (r.text(doc, "", "id", scene.id, 3, 32)) {
         if (!is_name(scene.id, 3, 32, "-")) r.fail("id", "a lower-case name: a letter, then letters, digits or -");
         else if (!bundled && reserved_id(scene.id)) r.fail("id", "'" + scene.id + "' belongs to a module that comes with the saver");
@@ -737,9 +773,10 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
     }
 
     const Value* pictures = doc.find("pictures");
+    const std::size_t most_pictures = r.version >= 3 ? max_pictures : max_pictures_before_3;
     if (!pictures || pictures->kind != Value::Kind::array || pictures->items.empty() ||
-        pictures->items.size() > max_pictures) {
-        r.fail("pictures", "a list of 1 to " + std::to_string(max_pictures) + " pictures");
+        pictures->items.size() > most_pictures) {
+        r.fail("pictures", "a list of 1 to " + std::to_string(most_pictures) + " pictures");
     } else {
         for (std::size_t i = 0; i < pictures->items.size(); ++i) {
             const Value& p = pictures->items[i];
@@ -748,8 +785,10 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
                 r.fail(path, "must be an object");
                 continue;
             }
-            r.known_keys(p, path, {"id", "file"});
+            r.known_keys(p, path, {"id", "file", "soft"});
+            r.newer_keys(p, path, {"soft"}, 3);
             Picture picture;
+            r.flag(p, path, "soft", picture.soft);
             if (r.text(p, path + ".", "id", picture.id, 1, 24) && !is_name(picture.id, 1, 24, "-"))
                 r.fail(path + ".id", "a lower-case name: a letter, then letters, digits or -");
             if (r.text(p, path + ".", "file", picture.file, 5, 48)) {

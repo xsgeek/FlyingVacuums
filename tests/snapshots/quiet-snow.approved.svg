@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600.00 900.00" data-style="quiet-snow">
-  <use href="#SKY_FADE" transform="matrix(16.00,0.00,0.00,9.00,0.00,0.00)" tint="0.11,0.18,0.33,1.00"/>
+  <use href="#SKY_FADE" transform="matrix(16.64,0.00,0.00,9.00,-32.00,0.00)" tint="0.11,0.18,0.33,1.00"/>
   <use href="#scene:quiet-snow:flake" transform="matrix(-0.08,0.12,-0.12,-0.08,1224.57,168.48)" tint="1.00,1.00,1.00,0.56"/>
   <use href="#scene:quiet-snow:flake" transform="matrix(-0.08,-0.18,0.18,-0.08,1121.03,749.65)" tint="1.00,1.00,1.00,0.38"/>
   <use href="#scene:quiet-snow:flake" transform="matrix(0.08,0.11,-0.11,0.08,1091.59,841.58)" tint="1.00,1.00,1.00,0.47"/>

@@ -1,0 +1,894 @@
+{
+  "format": 3,
+  "id": "aquarium",
+  "name": "Aquarium",
+  "description": "Twenty kinds of tropical fish over a pebbly sea floor with a crab, starfish and sand dollars. The floor slides slowly from side to side.",
+  "sky": ["#2aa3d0", "#083a68"],
+  "ground": {"horizon": 0.755, "pan": 0.25, "pan_period": 100},
+  "pictures": [
+    {"id": "water-patch", "file": "water-patch.svg", "soft": true},
+    {"id": "light-net", "file": "light-net.svg", "soft": true},
+    {"id": "light-ray", "file": "light-ray.svg", "soft": true},
+    {"id": "sand-mound", "file": "sand-mound.svg", "soft": true},
+    {"id": "pebbles-a", "file": "pebbles-a.svg"},
+    {"id": "pebbles-b", "file": "pebbles-b.svg"},
+    {"id": "pebbles-c", "file": "pebbles-c.svg"},
+    {"id": "crab", "file": "crab.svg"},
+    {"id": "crab-claw-left", "file": "crab-claw-left.svg"},
+    {"id": "crab-claw-right", "file": "crab-claw-right.svg"},
+    {"id": "starfish", "file": "starfish.svg"},
+    {"id": "sand-dollar", "file": "sand-dollar.svg"},
+    {"id": "back-long", "file": "back-long.svg"},
+    {"id": "back-plume", "file": "back-plume.svg"},
+    {"id": "back-quills", "file": "back-quills.svg"},
+    {"id": "back-sail", "file": "back-sail.svg"},
+    {"id": "back-spiny", "file": "back-spiny.svg"},
+    {"id": "belly-fin", "file": "belly-fin.svg"},
+    {"id": "side-fin", "file": "side-fin.svg"},
+    {"id": "side-quills", "file": "side-quills.svg"},
+    {"id": "tail-fan", "file": "tail-fan.svg"},
+    {"id": "tail-fork", "file": "tail-fork.svg"},
+    {"id": "tail-lyre", "file": "tail-lyre.svg"},
+    {"id": "tail-moon", "file": "tail-moon.svg"},
+    {"id": "tail-round", "file": "tail-round.svg"},
+    {"id": "clownfish", "file": "clownfish.svg"},
+    {"id": "blue-tang", "file": "blue-tang.svg"},
+    {"id": "yellow-tang", "file": "yellow-tang.svg"},
+    {"id": "moorish-idol", "file": "moorish-idol.svg"},
+    {"id": "emperor-angelfish", "file": "emperor-angelfish.svg"},
+    {"id": "queen-angelfish", "file": "queen-angelfish.svg"},
+    {"id": "flame-angelfish", "file": "flame-angelfish.svg"},
+    {"id": "royal-gramma", "file": "royal-gramma.svg"},
+    {"id": "copperband", "file": "copperband.svg"},
+    {"id": "raccoon-butterfly", "file": "raccoon-butterfly.svg"},
+    {"id": "parrotfish", "file": "parrotfish.svg"},
+    {"id": "mandarin", "file": "mandarin.svg"},
+    {"id": "cardinalfish", "file": "cardinalfish.svg"},
+    {"id": "sergeant-major", "file": "sergeant-major.svg"},
+    {"id": "clown-triggerfish", "file": "clown-triggerfish.svg"},
+    {"id": "boxfish", "file": "boxfish.svg"},
+    {"id": "chromis", "file": "chromis.svg"},
+    {"id": "anthias", "file": "anthias.svg"},
+    {"id": "powder-blue-tang", "file": "powder-blue-tang.svg"},
+    {"id": "lionfish", "file": "lionfish.svg"}
+  ],
+  "speed": {"min": 0.25, "max": 3},
+  "density": false,
+  "options": [{"key": "fish", "label": "Fish", "min": 5, "max": 50, "step": 1, "default": 10}],
+  "groups": [
+    {
+      "parts": [{"picture": "water-patch", "scale": 2}],
+      "count": 10,
+      "size": [0.3, 0.5],
+      "opacity": [0.35, 0.6],
+      "tint": ["#06406f", "#4fd0e6"],
+      "band": [0, 0.8],
+      "motion": {"type": "drift", "speed": [0.012, 0.035], "angle": [-12, 12], "both_ways": true},
+      "animations": [{"type": "fade", "rate": [0.02, 0.05], "depth": 0.5}]
+    },
+    {
+      "parts": [{"picture": "light-net", "scale": [2, 1]}],
+      "count": 5,
+      "size": [0.35, 0.5],
+      "opacity": [0.1, 0.17],
+      "tint": "#a8f0ff",
+      "additive": true,
+      "band": [0, 0.35],
+      "motion": {"type": "drift", "speed": [0.01, 0.025], "angle": [-4, 4], "both_ways": true},
+      "animations": [{"type": "fade", "rate": [0.05, 0.11], "depth": 0.8}, {"type": "pulse", "rate": [0.03, 0.06], "depth": 0.08}]
+    },
+    {
+      "parts": [{"picture": "light-ray", "scale": [2.6, 2], "angle": 16}],
+      "count": 9,
+      "size": [0.36, 0.48],
+      "opacity": [0.14, 0.3],
+      "tint": "#c4f4ff",
+      "additive": true,
+      "band": [0.28, 0.34],
+      "motion": {"type": "drift", "speed": [0.006, 0.02], "angle": 0},
+      "animations": [{"type": "fade", "rate": [0.04, 0.1], "depth": 0.85}]
+    },
+    {
+      "picture": "sand-mound",
+      "count": 150,
+      "count_by": "area",
+      "max_count": 330,
+      "low": 330,
+      "size": [0.12, 0.17],
+      "tint": ["#b99a6c", "#e6d0a2"],
+      "light": [0.42, 1],
+      "motion": {"type": "ground", "from": 0.805, "to": 1.06}
+    },
+    {
+      "variants": [
+        {"id": "a", "parts": [{"picture": "pebbles-a"}]},
+        {"id": "b", "parts": [{"picture": "pebbles-b"}]},
+        {"id": "c", "parts": [{"picture": "pebbles-c"}]}
+      ],
+      "count": 420,
+      "count_by": "area",
+      "max_count": 900,
+      "low": 900,
+      "size": [0.055, 0.075],
+      "tint": ["#c8bfb4", "#ffffff"],
+      "light": [0.42, 1],
+      "motion": {"type": "ground", "from": 0.806, "to": 1.05}
+    },
+    {
+      "parts": [{"picture": "light-net", "scale": [1.6, 0.42]}],
+      "count": 16,
+      "size": [0.3, 0.42],
+      "opacity": [0.14, 0.26],
+      "tint": "#d8fbff",
+      "additive": true,
+      "low": 0,
+      "motion": {"type": "ground", "from": 0.83, "to": 1.02},
+      "animations": [{"type": "fade", "rate": [0.07, 0.16], "depth": 0.9}]
+    },
+    {
+      "count": 8,
+      "low": 8,
+      "size": [0.09, 0.115],
+      "units": 252,
+      "light": [0.75, 1],
+      "motion": {"type": "ground", "from": 0.875, "to": 0.985},
+      "lineup": ["crab", "sand-dollar", "sand-dollar", "starfish", "starfish", "starfish", "crab", "crab"],
+      "variants": [
+        {
+          "id": "crab",
+          "parts": [
+            {"picture": "crab"},
+            {"picture": "crab-claw-left", "at": [-96, -15], "animations": [{"type": "bend", "rate": 0.13, "depth": 0.08, "waves": 0.2}]},
+            {"picture": "crab-claw-right", "at": [96, -15], "animations": [{"type": "bend", "rate": 0.13, "depth": 0.08, "waves": 0.2, "phase": 0.4}]}
+          ]
+        },
+        {"id": "starfish", "parts": [{"picture": "starfish", "scale": 0.8}]},
+        {"id": "sand-dollar", "parts": [{"picture": "sand-dollar", "scale": 0.72}]}
+      ]
+    },
+    {
+      "parts": [{"picture": "water-patch", "scale": [5, 1]}],
+      "count": 9,
+      "size": [0.12, 0.18],
+      "opacity": [0.3, 0.5],
+      "tint": ["#0d5688", "#1b79a8"],
+      "band": [0.77, 0.82],
+      "motion": {"type": "drift", "speed": [0.01, 0.03], "angle": 0, "both_ways": true}
+    },
+    {
+      "count": "$fish",
+      "low": 6,
+      "size": [0.14, 0.21],
+      "units": 480,
+      "depth": [0.55, 1],
+      "spread": "even",
+      "light": [0.6, 1],
+      "band": [0.07, 0.76],
+      "motion": {"type": "cross", "speed": [0.035, 0.085], "angle": [-3, 3], "both_ways": true},
+      "animations": [{"type": "bob", "rate": [0.06, 0.14], "height": [0.004, 0.012]}],
+      "lineup": "shuffle",
+      "variants": [
+        {
+          "id": "clownfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-105.3, 0.0],
+              "scale": 0.699,
+              "tint": "#ff8a28",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-9.4, -34.4],
+              "angle": -15.9,
+              "scale": 0.728,
+              "tint": "#ff8a28",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-46.8, 34.5],
+              "angle": 13.7,
+              "scale": 0.728,
+              "tint": "#ff8a28",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "clownfish", "scale": 0.78},
+            {
+              "picture": "side-fin",
+              "at": [30.4, 16.4],
+              "scale": 0.624,
+              "tint": "#ff8a28",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "blue-tang",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-162.0, 0.0],
+              "scale": 1.034,
+              "tint": "#ffd92e",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-12.0, -51.5],
+              "angle": -17.2,
+              "scale": 1.105,
+              "tint": "#1c4fd8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-60.0, 54.0],
+              "angle": 15.5,
+              "scale": 1.105,
+              "tint": "#1c4fd8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "blue-tang", "scale": 1.0},
+            {
+              "picture": "side-fin",
+              "at": [66.0, 21.0],
+              "scale": 0.8,
+              "tint": "#ffd92e",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "yellow-tang",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-136.8, 0.0],
+              "scale": 1.092,
+              "tint": "#ffdf2a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-sail",
+              "at": [-28.5, -62.5],
+              "angle": -29.2,
+              "scale": 0.941,
+              "tint": "#ffdf2a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-74.1, 59.8],
+              "angle": 23.9,
+              "scale": 0.941,
+              "tint": "#ffdf2a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "yellow-tang", "scale": 0.95},
+            {
+              "picture": "side-fin",
+              "at": [45.6, 19.9],
+              "scale": 0.76,
+              "tint": "#ffdf2a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "moorish-idol",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-132.3, 0.0],
+              "scale": 1.208,
+              "tint": "#1a1c26",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-plume",
+              "at": [-37.8, -67.3],
+              "angle": -35.8,
+              "scale": 0.92,
+              "tint": "#fffbe8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-88.2, 57.1],
+              "angle": 25.6,
+              "scale": 0.92,
+              "tint": "#20222c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "moorish-idol", "scale": 1.05},
+            {
+              "picture": "side-fin",
+              "at": [31.5, 22.1],
+              "scale": 0.84,
+              "tint": "#fff3b0",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "emperor-angelfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-194.7, 0.0],
+              "scale": 1.265,
+              "tint": "#ffb52a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-26.4, -76.4],
+              "angle": -20.2,
+              "scale": 1.32,
+              "tint": "#3f7be6",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-79.2, 80.8],
+              "angle": 18.0,
+              "scale": 1.32,
+              "tint": "#2c4fc0",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "emperor-angelfish", "scale": 1.1},
+            {
+              "picture": "side-fin",
+              "at": [95.7, 23.1],
+              "scale": 0.88,
+              "tint": "#6fb2ff",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "queen-angelfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-187.9, 0.0],
+              "scale": 1.242,
+              "tint": "#ffd42a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-sail",
+              "at": [-13.0, -79.7],
+              "angle": -19.6,
+              "scale": 1.275,
+              "tint": "#38a5dc",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-64.8, 81.3],
+              "angle": 17.2,
+              "scale": 1.275,
+              "tint": "#ffc62e",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "queen-angelfish", "scale": 1.08},
+            {
+              "picture": "side-fin",
+              "at": [84.2, 22.7],
+              "scale": 0.864,
+              "tint": "#ffdf5a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "flame-angelfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-110.7, 0.0],
+              "scale": 0.82,
+              "tint": "#ffa22a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-9.8, -40.6],
+              "angle": -19.1,
+              "scale": 0.765,
+              "tint": "#ff3c10",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-49.2, 39.8],
+              "angle": 16.7,
+              "scale": 0.765,
+              "tint": "#3a2ad0",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "flame-angelfish", "scale": 0.82},
+            {
+              "picture": "side-fin",
+              "at": [32.0, 17.2],
+              "scale": 0.656,
+              "tint": "#ff7a1c",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "royal-gramma",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-107.6, 0.0],
+              "scale": 0.551,
+              "tint": "#ffd22e",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-9.4, -23.8],
+              "angle": -11.3,
+              "scale": 0.743,
+              "tint": "#b04cf0",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-46.8, 26.7],
+              "angle": 10.4,
+              "scale": 0.743,
+              "tint": "#ffc21e",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "royal-gramma", "scale": 0.78},
+            {
+              "picture": "side-fin",
+              "at": [42.1, 16.4],
+              "scale": 0.624,
+              "tint": "#c77aff",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "copperband",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-119.7, 0.0],
+              "scale": 1.092,
+              "tint": "#fff4dc",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-sail",
+              "at": [-39.9, -54.3],
+              "angle": -34.3,
+              "scale": 0.832,
+              "tint": "#ffc562",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-85.5, 45.7],
+              "angle": 23.2,
+              "scale": 0.832,
+              "tint": "#ffb648",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "copperband", "scale": 0.95},
+            {
+              "picture": "side-fin",
+              "at": [28.5, 19.9],
+              "scale": 0.76,
+              "tint": "#fff3d6",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "raccoon-butterfly",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-136.8, 0.0],
+              "scale": 1.092,
+              "tint": "#ffd636",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-11.4, -62.7],
+              "angle": -24.5,
+              "scale": 0.941,
+              "tint": "#ffc21c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-57.0, 59.4],
+              "angle": 20.9,
+              "scale": 0.941,
+              "tint": "#ffc21c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "raccoon-butterfly", "scale": 0.95},
+            {
+              "picture": "side-fin",
+              "at": [48.4, 19.9],
+              "scale": 0.76,
+              "tint": "#ffe066",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "parrotfish",
+          "parts": [
+            {
+              "picture": "tail-moon",
+              "at": [-233.6, 0.0],
+              "scale": 1.282,
+              "tint": "#2fd0c4",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [7.1, -73.6],
+              "angle": -9.5,
+              "scale": 1.475,
+              "tint": "#ff8fb8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-49.6, 81.8],
+              "angle": 9.1,
+              "scale": 1.475,
+              "tint": "#ff9cbe",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "parrotfish", "scale": 1.18},
+            {
+              "picture": "side-fin",
+              "at": [120.4, 24.8],
+              "scale": 0.944,
+              "tint": "#ffb24a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "mandarin",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-110.4, 0.0],
+              "scale": 0.607,
+              "tint": "#ff8c26",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-9.6, -26.8],
+              "angle": -11.3,
+              "scale": 0.762,
+              "tint": "#2a8cf0",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-48.0, 31.3],
+              "angle": 11.2,
+              "scale": 0.762,
+              "tint": "#22b8d8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "mandarin", "scale": 0.8},
+            {
+              "picture": "side-fin",
+              "at": [33.6, 16.8],
+              "scale": 0.64,
+              "tint": "#38a0f4",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "cardinalfish",
+          "parts": [
+            {
+              "picture": "tail-lyre",
+              "at": [-93.6, 0.0],
+              "scale": 0.662,
+              "tint": "#40434f",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-9.6, -27.7],
+              "angle": -18.4,
+              "scale": 0.655,
+              "tint": "#3a3d49",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-48.0, 28.2],
+              "angle": 16.7,
+              "scale": 0.655,
+              "tint": "#3a3d49",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "cardinalfish", "scale": 0.8},
+            {
+              "picture": "side-fin",
+              "at": [21.6, 16.8],
+              "scale": 0.64,
+              "tint": "#6a6e7c",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "sergeant-major",
+          "parts": [
+            {
+              "picture": "tail-fork",
+              "at": [-126.7, 0.0],
+              "scale": 0.941,
+              "tint": "#b9c8d2",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-10.6, -47.6],
+              "angle": -19.4,
+              "scale": 0.872,
+              "tint": "#cfd48a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-52.8, 47.5],
+              "angle": 17.2,
+              "scale": 0.872,
+              "tint": "#b9c8d2",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "sergeant-major", "scale": 0.88},
+            {
+              "picture": "side-fin",
+              "at": [42.2, 18.5],
+              "scale": 0.704,
+              "tint": "#d5dfe6",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "clown-triggerfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-187.9, 0.0],
+              "scale": 1.242,
+              "tint": "#ffe07a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-32.4, -59.4],
+              "angle": -18.0,
+              "scale": 1.275,
+              "tint": "#e8ecf4",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-84.2, 70.0],
+              "angle": 17.6,
+              "scale": 1.275,
+              "tint": "#e8ecf4",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "clown-triggerfish", "scale": 1.08},
+            {
+              "picture": "side-fin",
+              "at": [48.6, 22.7],
+              "scale": 0.864,
+              "tint": "#ffd85a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "boxfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-96.0, 0.0],
+              "scale": 0.828,
+              "tint": "#ffc61e",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-9.6, -38.5],
+              "angle": -22.5,
+              "scale": 0.67,
+              "tint": "#ffd83a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-48.0, 37.8],
+              "angle": 20.2,
+              "scale": 0.67,
+              "tint": "#ffd83a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "boxfish", "scale": 0.8},
+            {
+              "picture": "side-fin",
+              "at": [19.2, 16.8],
+              "scale": 0.64,
+              "tint": "#ffe46a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "chromis",
+          "parts": [
+            {
+              "picture": "tail-fork",
+              "at": [-94.5, 0.0],
+              "scale": 0.608,
+              "tint": "#7ae6c8",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-9.0, -26.2],
+              "angle": -17.1,
+              "scale": 0.657,
+              "tint": "#4ccfae",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-45.0, 26.6],
+              "angle": 15.2,
+              "scale": 0.657,
+              "tint": "#7ae6c8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "chromis", "scale": 0.75},
+            {
+              "picture": "side-fin",
+              "at": [22.5, 15.8],
+              "scale": 0.6,
+              "tint": "#b8ffe6",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "anthias",
+          "parts": [
+            {
+              "picture": "tail-lyre",
+              "at": [-124.9, 0.0],
+              "scale": 0.689,
+              "tint": "#ff7a8a",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-10.2, -30.8],
+              "angle": -13.7,
+              "scale": 0.858,
+              "tint": "#e85ad0",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-51.0, 34.0],
+              "angle": 12.8,
+              "scale": 0.858,
+              "tint": "#ff8a7a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "anthias", "scale": 0.85},
+            {
+              "picture": "side-fin",
+              "at": [43.3, 17.9],
+              "scale": 0.68,
+              "tint": "#ffa88a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "powder-blue-tang",
+          "parts": [
+            {
+              "picture": "tail-moon",
+              "at": [-159.0, 0.0],
+              "scale": 1.15,
+              "tint": "#e8f2fa",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-12.0, -62.2],
+              "angle": -20.9,
+              "scale": 1.086,
+              "tint": "#ffe02e",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-60.0, 61.7],
+              "angle": 18.2,
+              "scale": 1.086,
+              "tint": "#f4faff",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "powder-blue-tang", "scale": 1.0},
+            {
+              "picture": "side-fin",
+              "at": [63.0, 21.0],
+              "scale": 0.8,
+              "tint": "#ffe02e",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "lionfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-163.8, 0.0],
+              "scale": 0.996,
+              "tint": "#ffd8b8",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-quills",
+              "at": [-12.6, -45.9],
+              "angle": -14.3,
+              "scale": 1.12,
+              "tint": "#e8603c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-63.0, 54.7],
+              "angle": 14.8,
+              "scale": 1.12,
+              "tint": "#f4b08c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "lionfish", "scale": 1.05},
+            {
+              "picture": "side-quills",
+              "at": [63.0, 22.1],
+              "scale": 0.84,
+              "tint": "#e8704a",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

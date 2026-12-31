@@ -10,6 +10,7 @@ Original vector art for Before Light Flying Vacuums. Everything here is drawn fo
 | `parts.json` | The part catalogue: id, file, kind, pivot, era. |
 | `tools/compose.py` | Builds the first side-view review sheets from the parts. |
 | `tools/views3d.py` | Builds the isometric vacuum in simple 3D: the review sheet, the engine's sprites and the preview. |
+| `tools/aquarium.py` | Draws the Aquarium's pictures and writes its `scene.json`, straight into `scenes/aquarium`. |
 | `atlas/` | Generated: one body sprite per pose, and `atlas.json` (projection, anchors, rules for the moving parts). |
 | `sheets/*.svg`, `sheets/flight-preview.html` | Generated review sheets, and an animated fleet built only from `atlas/`. |
 | `icon/icon.svg`, `icon/icon-small.svg` | The app icon: the full drawing (32 px and up) and a bolder one for 16 to 24 px. |
@@ -21,6 +22,7 @@ Don't edit generated files; run the scripts from the repository root:
 python art/tools/views3d.py
 python art/tools/compose.py
 python art/tools/make_icon.py
+python art/tools/aquarium.py
 ```
 
 ## The isometric vacuum

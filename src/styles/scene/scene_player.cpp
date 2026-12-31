@@ -59,6 +59,8 @@ struct Thing {
     float born;       // radiate: the distance it started at
     float end;        // radiate: the distance it goes to
     float along;      // path: pixels along the path
+    float way;        // -1: goes the other way across, and is drawn as in a mirror
+    uint8_t kind;     // in a shuffled lineup: which variant it was dealt
 };
 
 struct GroupState {
@@ -96,8 +98,39 @@ struct State {
         return low && g.low >= 0 ? std::min(things_now, g.low) : things_now;
     }
 
+    // A shuffled lineup's variant for a thing that comes in: any of those there are fewest of now, but not the one it
+    // was if there is another. So no two are the same while there are enough kinds to go round.
+    uint8_t deal(const Group& g, const GroupState& gs, const Thing& t) {
+        std::array<int, max_variants> there{};
+        for (int i = 0; i < gs.count; ++i) {
+            const Thing& other = things[static_cast<std::size_t>(gs.first + i)];
+            if (&other != &t) ++there[other.kind];
+        }
+        const std::size_t n = g.variants.size();
+        const int fewest = *std::min_element(there.begin(), there.begin() + static_cast<std::ptrdiff_t>(n));
+        std::array<uint8_t, max_variants> pick{};
+        std::size_t picks = 0;
+        for (std::size_t k = 0; k < n; ++k)
+            if (there[k] == fewest && k != t.kind) pick[picks++] = static_cast<uint8_t>(k);
+        return picks ? pick[static_cast<std::size_t>(random.next() * static_cast<float>(picks))] : t.kind;
+    }
+
+    // drift, cross: the way a thing goes, in radians.
+    float heading(const Group& g, const Thing& t) const {
+        const float a = g.angle.at(t.u[d_angle], values) * pi / 180;
+        return t.way < 0 ? pi - a : a;
+    }
+
+    // ground: where between its far and near edges a thing lies, so that the ground is covered evenly, and how large
+    // things are there.
+    float nearness(const Group& g, const Thing& t) const {
+        const float far_edge = 1 / scene().nearness(g.from), near_edge = 1 / scene().nearness(g.to);
+        return 1 / (far_edge + (near_edge - far_edge) * t.u[d_depth]);
+    }
+
     // What the i-th thing of a group is.
-    const Variant& variant(const Group& g, int i) const {
+    const Variant& variant(const Group& g, const Thing& t, int i) const {
+        if (g.shuffled) return g.variants[t.kind];
         if (g.lineup.empty()) return g.variants[0];
         const std::vector<int>& turns = g.lineup[g.lineup_option >= 0 ? static_cast<std::size_t>(values[g.lineup_option]) : 0];
         return g.variants[static_cast<std::size_t>(turns[static_cast<std::size_t>(i) % turns.size()])];
@@ -173,15 +206,17 @@ struct State {
         for (float& p : t.phase) p = random.next();
         const float margin = size_px(g, t);
         t.x = random.next() * width;
-        t.y = random.next() * height;
+        t.y = (g.band[0] + random.next() * (g.band[1] - g.band[0])) * height;
         t.heading = 360 * random.next();
         t.theta = 2 * pi * random.next();
         t.r = g.radius.at(t.u[d_radius], values) * height;
         t.along = random.next() * std::max(1.0f, path_length(gs));
+        t.way = g.both_ways && random.next() < 0.5f ? -1.0f : 1.0f;
+        t.kind = g.shuffled ? deal(g, gs, t) : uint8_t{0};
         if (g.motion == Motion::fall && !anywhere) t.y = -margin;
         if (g.motion == Motion::cross && !anywhere) {
             // Back along its way from there, to just outside the screen.
-            const float a = g.angle.at(t.u[d_angle], values) * pi / 180, c = std::cos(a), n = std::sin(a);
+            const float a = heading(g, t), c = std::cos(a), n = std::sin(a);
             const float across = std::fabs(c) > 1e-4f ? (c > 0 ? t.x + margin : width + margin - t.x) / std::fabs(c) : 1e9f;
             const float down = std::fabs(n) > 1e-4f ? (n > 0 ? t.y + margin : height + margin - t.y) / std::fabs(n) : 1e9f;
             const float back = std::min(across, down);
@@ -202,8 +237,15 @@ struct State {
         if (g.even) // from far to near, which is also the order they are drawn in
             for (int i = 0; i < n; ++i)
                 things[static_cast<std::size_t>(gs.first + i)].u[d_depth] = n > 1 ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.6f;
-        for (int i = gs.count; i < n; ++i) spawn(g, gs, things[static_cast<std::size_t>(gs.first + i)], anywhere);
+        for (; gs.count < n; ++gs.count) spawn(g, gs, things[static_cast<std::size_t>(gs.first + gs.count)], anywhere);
         gs.count = n;
+        if (g.motion == Motion::ground) // side to side by the golden ratio, so none bunch up; x is a share of the ground's width
+            for (int i = 0; i < n; ++i) {
+                Thing& t = things[static_cast<std::size_t>(gs.first + i)];
+                const float x = things[static_cast<std::size_t>(gs.first)].u[d_speed] + 0.618034f * static_cast<float>(i) +
+                                0.3f * t.u[d_angle] / std::sqrt(static_cast<float>(n));
+                t.x = x - std::floor(x);
+            }
     }
 
     // After the number wanted has changed.
@@ -284,14 +326,15 @@ void update(void* p, float dt) {
         for (int i = 0; i < gs.count; ++i) {
             Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
             const float depth = g.depth.at(t.u[d_depth], s.values);
-            const Variant& variant = s.variant(g, i);
+            const Variant& variant = s.variant(g, t, i);
             const float speed = s.speed_of(g, variant, t);
             const float v = speed * s.measure(g) * depth * pace; // pixels this step
             const float margin = s.size_px(g, t) * (g.motion == Motion::radiate ? g.grow.at(t.u[d_grow], s.values) : 1);
             switch (g.motion) {
-            case Motion::still: break;
+            case Motion::still:
+            case Motion::ground: break;
             case Motion::drift: {
-                const float a = g.angle.at(t.u[d_angle], s.values) * pi / 180;
+                const float a = s.heading(g, t);
                 t.x += std::cos(a) * v;
                 t.y += std::sin(a) * v;
                 wrap(t.x, -margin, s.width + margin);
@@ -299,7 +342,7 @@ void update(void* p, float dt) {
                 break;
             }
             case Motion::cross: {
-                const float a = g.angle.at(t.u[d_angle], s.values) * pi / 180, c = std::cos(a), n = std::sin(a);
+                const float a = s.heading(g, t), c = std::cos(a), n = std::sin(a);
                 t.x += c * v;
                 t.y += n * v;
                 if ((c > 1e-4f && t.x > s.width + margin) || (c < -1e-4f && t.x < -margin) ||
@@ -418,7 +461,8 @@ void emit(void* p, fv_frame* frame) {
     if (scene.sky_top != scene.sky_bottom) {
         fv_instance sky{};
         sky.sprite = sky_sprite;
-        sky.m = axes(s.width / sky_units, 0, 0, s.height / sky_units, 0, 0);
+        // A little wider than the screen: the picture's own edges are soft once it is drawn this large.
+        sky.m = axes(1.04f * s.width / sky_units, 0, 0, s.height / sky_units, -0.02f * s.width, 0);
         for (int k = 0; k < 3; ++k) sky.tint[k] = scene.sky_bottom[static_cast<std::size_t>(k)];
         sky.tint[3] = 1;
         push(*frame, sky);
@@ -429,7 +473,7 @@ void emit(void* p, fv_frame* frame) {
         const GroupState& gs = s.groups[gi];
         for (int i = 0; i < gs.count; ++i) {
             const Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
-            const Variant& variant = s.variant(g, i);
+            const Variant& variant = s.variant(g, t, i);
             float x = t.x, y = t.y, size = s.size_px(g, t), alpha = g.opacity.at(t.u[d_opacity], s.values);
             std::array<float, 3> along{1, 1, 1}; // the colour along the way out
             switch (g.motion) {
@@ -442,6 +486,15 @@ void emit(void* p, fv_frame* frame) {
                 y = cy + t.r * std::sin(t.theta);
                 break;
             case Motion::path: s.path_point(gs, t.along, x, y); break;
+            case Motion::ground: {
+                // The ground is as wide as the screen and what the pan shows beside it, and near things slide further.
+                const float near_by = s.nearness(g, t);
+                size *= near_by;
+                const float slide = scene.pan * near_by * s.height, beside = size + slide;
+                x = t.x * (s.width + 2 * beside) - beside + slide * std::sin(2 * pi * s.travel / scene.pan_period);
+                y = (scene.horizon + near_by * (1 - scene.horizon)) * s.height;
+                break;
+            }
             case Motion::radiate: {
                 x = cx + t.r * std::cos(t.theta);
                 y = cy + t.r * std::sin(t.theta);
@@ -467,7 +520,8 @@ void emit(void* p, fv_frame* frame) {
             for (std::size_t k = 0; k < 3; ++k) tint[k] = (g.tint_low[k] + (g.tint_high[k] - g.tint_low[k]) * mix) * along[k];
             const float light = g.light[0] + (g.light[1] - g.light[0]) * t.u[d_depth];
             const float length = g.units > 0 ? size / g.units : size; // pixels in one of a part's lengths
-            const fv_affine place = translate(x, y) * rotate_degrees(whole.angle);
+            fv_affine place = translate(x, y) * rotate_degrees(whole.angle);
+            if (t.way < 0) place = place * axes(-1, 0, 0, 1, 0, 0);
             for (const Part& part : variant.parts) {
                 if (s.low && !part.low) continue;
                 const Pose own = pose(s, t, part.animations, true);
@@ -618,11 +672,13 @@ const fv_style_api* add(Scene scene) {
     for (const Group& g : sc.groups) {
         float biggest = largest(sc, g.size) * largest(sc, g.depth, 1);
         if (g.motion == Motion::radiate) biggest *= std::max(1.0f, largest(sc, g.grow, 1));
+        if (g.motion == Motion::ground) biggest *= sc.nearness(g.to);
         for (const Animate& a : g.animations)
             if (a.type == Animation::pulse) biggest *= 1 + largest(sc, a.depth);
         // A streak is baked for its width: along its length it is only a fade.
         for (const Variant& v : g.variants)
             for (const Part& part : v.parts) {
+                if (sc.pictures[static_cast<std::size_t>(part.picture)].soft) continue;
                 float times = std::max(part.scale[0], part.scale[1]) * (part.shape == Shape::trail ? std::max(part.grow[0], part.grow[1]) : 1);
                 for (const Animate& a : part.animations)
                     if (a.type == Animation::pulse) times *= 1 + largest(sc, a.depth);

@@ -839,6 +839,114 @@ void star_scenes_tests(const std::wstring& root) {
     fv::scene::clear();
 }
 
+// Format 3: the ground and its pan, both ways, shuffled lineups; and the Aquarium, which uses them all.
+void aquarium_tests(const std::wstring& root) {
+    const std::string radiate = "\"type\": \"radiate\"", count = "\"count\": 10";
+    check(scene_error(radiate, "\"type\": \"ground\"") == "groups[0].motion.type: ground needs \"format\": 3" &&
+              scene_error(count, count + ", \"band\": [0, 1]") == "groups[0].band: needs \"format\": 3" &&
+              scene_error("\"file\": \"dot.svg\"", "\"file\": \"dot.svg\", \"soft\": true") == "pictures[0].soft: needs \"format\": 3",
+          "format 3: its keys are refused in format 1");
+    auto error = [](const std::string& ground, const std::string& group) {
+        const std::string text = R"({"format": 3, "id": "test-scene", "name": "T", "description": "T", )" + ground +
+                                 R"("pictures": [{"id": "dot", "file": "dot.svg"}], "groups": [{"count": 5, "size": 0.1, )" + group + "}]}";
+        fv::scene::Scene s;
+        std::vector<std::string> errors;
+        return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
+    };
+    const std::string floor = R"("ground": {"horizon": 0.75, "pan": 0.2, "pan_period": 60}, )", dot = R"("picture": "dot", )",
+                      lies = R"("motion": {"type": "ground", "from": 0.8, "to": 1})", kinds = R"("variants": [{"id": "a", "parts": [{"picture": "dot"}]}, {"id": "b", "parts": [{"picture": "dot"}]}], )";
+    check(error(floor, dot + lies).empty() && error("", dot + lies) == "groups[0].motion.type: ground needs the scene's \"ground\"" &&
+              error(floor, dot + R"("motion": {"type": "ground", "from": 0.7, "to": 1})").rfind("groups[0].motion: from must be below", 0) == 0 &&
+              error(floor, dot + R"("depth": 0.5, )" + lies).rfind("groups[0].depth: not with the ground motion", 0) == 0 &&
+              error(R"("ground": {"horizon": 0.99}, )", dot + lies) == "ground.horizon: must be from 0 to 0.95 (it is 0.99)",
+          "format 3: the ground");
+    check(error("", kinds + R"("lineup": "shuffle", "motion": {"type": "cross", "speed": 0.1, "both_ways": true})").empty() &&
+              error("", dot + R"("motion": {"type": "cross", "speed": 0.1, "both_ways": 1})") == "groups[0].motion.both_ways: true or false" &&
+              error("", dot + R"("band": [0.5, 0.2], "motion": {"type": "still"})") == "groups[0].band: the top comes first",
+          "format 3: shuffle, both_ways and band");
+
+    const fv_style_api* api = load_bundled(root + L"scenes\\aquarium");
+    check(api != nullptr, "aquarium: it loads");
+    if (!api) return;
+    style_tests(api);
+    const fv_style_info& info = *api->describe();
+    check(info.option_count == 2 && std::string(info.options[1].key) == "fish" && info.options[1].min == 5 && info.options[1].max == 50 &&
+              info.options[1].initial == 10,
+          "aquarium: 5 to 50 fish, 10 by default");
+    std::vector<fv_instance> storage(info.max_instances), later(info.max_instances);
+    auto art = [&](const fv_instance& i) { return std::string(info.sprites[i.sprite].resource).substr(std::strlen("scene:")); };
+    std::vector<std::string> fish; // the body pictures: a fish's id is its body's
+    for (const auto& v : fv::scene::scene_of(api)->groups.back().variants) fish.push_back("aquarium:" + v.id);
+    auto is_fish = [&](const fv_instance& i) { return i.sprite > 0 && std::find(fish.begin(), fish.end(), art(i)) != fish.end(); };
+    check(fish.size() >= 20, "aquarium: at least 20 kinds of fish");
+
+    bool right_count = true, all_differ = true, face_ahead = true, above_sand = true;
+    std::vector<std::string> seen;
+    for (const int many : {5, 10, 20, 50}) {
+        void* s = api->create(11);
+        api->resize(s, 1600, 900);
+        api->apply(s, "fish", std::to_string(many).c_str());
+        for (int step = 0; step < (many == 5 ? 9600 : 1200); ++step) { // 40 minutes, or 5
+            fv_frame a{storage.data(), 0, info.max_instances, 1600, 900}, b{later.data(), 0, info.max_instances, 1600, 900};
+            api->emit(s, &a);
+            api->update(s, 0.25f);
+            api->emit(s, &b);
+            std::vector<std::string> now;
+            for (uint32_t i = 0; i < a.count; ++i) {
+                if (!is_fish(storage[i])) continue;
+                now.push_back(art(storage[i]));
+                const float moved = later[i].m.e - storage[i].m.e;
+                const bool same = later[i].sprite == storage[i].sprite && later[i].m.a * storage[i].m.a > 0 && std::fabs(moved) < 100;
+                if (same) face_ahead = face_ahead && moved * storage[i].m.a > 0; // if not, another came in
+                above_sand = above_sand && storage[i].m.f < 900 * 0.97f;
+            }
+            right_count = right_count && now.size() == static_cast<size_t>(many);
+            std::sort(now.begin(), now.end());
+            now.erase(std::unique(now.begin(), now.end()), now.end());
+            all_differ = all_differ && now.size() == std::min(static_cast<size_t>(many), fish.size());
+            if (many == 5) seen.insert(seen.end(), now.begin(), now.end());
+        }
+        api->destroy(s);
+    }
+    std::sort(seen.begin(), seen.end());
+    seen.erase(std::unique(seen.begin(), seen.end()), seen.end());
+    check(right_count, "aquarium: as many fish as asked for");
+    check(all_differ, "aquarium: no two fish alike while there are enough kinds, and every kind among 50");
+    check(seen.size() == fish.size(), "aquarium: every kind turns up in time, even with 5 fish");
+    check(face_ahead, "aquarium: fish face the way they swim");
+    check(above_sand, "aquarium: fish stay off the bottom of the screen");
+
+    // The pan: everything on the sand slides as one, further the nearer it is, and comes back after a period.
+    void* s = api->create(3);
+    api->resize(s, 1600, 900);
+    auto on_sand = [&](const fv_instance& i) {
+        const std::string a = i.sprite ? art(i) : "";
+        return a.rfind("aquarium:pebbles", 0) == 0 || a == "aquarium:sand-mound" || a == "aquarium:starfish" || a == "aquarium:sand-dollar" || a == "aquarium:crab";
+    };
+    fv_frame a{storage.data(), 0, info.max_instances, 1600, 900}, b{later.data(), 0, info.max_instances, 1600, 900};
+    api->emit(s, &a);
+    for (int i = 0; i < 100; ++i) api->update(s, 0.25f); // a quarter of the period: as far as it goes
+    api->emit(s, &b);
+    bool as_one = true;
+    int things = 0;
+    for (uint32_t i = 0; i < a.count; ++i) {
+        if (!on_sand(storage[i])) continue;
+        ++things;
+        const float near_by = (storage[i].m.f / 900 - 0.755f) / (1 - 0.755f);
+        as_one = as_one && std::fabs(later[i].m.e - storage[i].m.e - 0.25f * 900 * near_by) < 1 && std::fabs(later[i].m.f - storage[i].m.f) < 0.01f;
+    }
+    for (int i = 0; i < 300; ++i) api->update(s, 0.25f);
+    b.count = 0;
+    api->emit(s, &b);
+    bool back = true;
+    for (uint32_t i = 0; i < a.count; ++i)
+        if (on_sand(storage[i])) back = back && std::fabs(later[i].m.e - storage[i].m.e) < 1;
+    check(things > 500 && as_one, "aquarium: the sand and what lies on it slide as one, further when nearer");
+    check(back, "aquarium: and come back after a period");
+    api->destroy(s);
+    fv::scene::clear();
+}
+
 void scene_tests() {
     check(scene_error("", "").empty(), "scene: a good scene parses");
     check(scene_error("\"count\": 10", "\"count\": 1001") == "groups[0].count: must be from 1 to 1000 (it is 1001)",
@@ -855,7 +963,7 @@ void scene_tests() {
     check(scene_error("\"size\"", "\"sise\"").rfind("groups[0].sise: not a key here", 0) == 0, "scene: a misspelt key");
     check(scene_error("\"file\": \"dot.svg\"", "\"file\": \"../dot.svg\"").rfind("pictures[0].file:", 0) == 0,
           "scene: a picture outside the folder is refused");
-    check(scene_error("\"format\": 1", "\"format\": 3") == "format: must be 1 or 2", "scene: another format version");
+    check(scene_error("\"format\": 1", "\"format\": 4") == "format: must be 1, 2 or 3", "scene: another format version");
     check(scene_error("\"format\": 1", "\"format\": 2").empty(), "scene: a format 1 scene is a format 2 scene too");
     scene_format_2_tests();
 
@@ -888,6 +996,7 @@ void scene_tests() {
     parts_tests();
     fleet_format_tests();
     star_scenes_tests(root);
+    aquarium_tests(root);
     const std::wstring folder = root + L"scenes\\star-field-ii\\";
     fv::scene::Scene s;
     errors.clear();

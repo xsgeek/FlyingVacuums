@@ -258,6 +258,9 @@ built-in scene player module, so nothing an AI writes ever runs as code inside t
      loads it at start; it then shows up in `list_modules` and the settings window.
 - **Quiet Snow** (`scenes/quiet-snow`) was the first scene an agent made through `submit_module` and a person
   approved; it comes embedded too. Scenes embedded in the `.scr` are listed in `scene_library.cpp` and `saver.rc`.
+- **The Aquarium** (`scenes/aquarium`) is drawn and written by `art/tools/aquarium.py`: to add a fish, add an entry to
+  its list and run it, then list the new picture in `scene_library.cpp` and `saver.rc`. Nothing in it stands still for long, against
+  burn-in: the floor's `pan` moves all of the sand, and the water is soft patches and light that drift over the sky.
 - An id that an embedded scene has is refused.
 - **Shared as a zip** (`ModuleZip.cs`): `scene.json` and its pictures. The host reads the text into memory, counts what
   is really unpacked, and never uses a path from the zip; then the module takes the steps above from

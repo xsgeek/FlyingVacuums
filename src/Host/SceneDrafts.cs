@@ -14,7 +14,7 @@ namespace FlyingVacuums.Host;
 /// </summary>
 internal sealed partial class SceneDrafts(SaverControl control, string dataFolder)
 {
-    public const int MaxPictures = 16;
+    public const int MaxPictures = 96;
     public const int MaxTotalPictureBytes = 512 * 1024;
     public const int MaxSceneBytes = 64 * 1024;
     private const long TestMemory = 512L * 1024 * 1024;

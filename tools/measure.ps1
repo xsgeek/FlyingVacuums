@@ -29,7 +29,7 @@
 param(
     [string]$Saver,
     [int]$Seconds = 60,
-    [string[]]$Cases = @('idle', 'vacuums', 'starfield', 'starfield-warp', 'star-field-ii', 'quiet-snow', 'cycle', 'low', 'black', 'mystify'),
+    [string[]]$Cases = @('idle', 'vacuums', 'starfield', 'starfield-warp', 'star-field-ii', 'quiet-snow', 'aquarium', 'cycle', 'low', 'black', 'mystify'),
     [switch]$Fullscreen,
     [string]$Out
 )

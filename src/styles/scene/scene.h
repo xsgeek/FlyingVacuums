@@ -12,13 +12,14 @@
 
 namespace fv::scene {
 
-inline constexpr int format_version = 2; // the newest; format 1 files play as they always did
+inline constexpr int format_version = 3; // the newest; older files play as they always did
 
 // Limits. A scene over any of them is refused with a message that says which.
 inline constexpr std::size_t max_scene_bytes = 64 * 1024;        // scene.json
 inline constexpr std::size_t max_picture_bytes = 256 * 1024;     // each SVG
 inline constexpr std::size_t max_total_picture_bytes = 512 * 1024;
-inline constexpr std::size_t max_pictures = 16;
+inline constexpr std::size_t max_pictures = 96;     // format 3; before it, 16
+inline constexpr std::size_t max_pictures_before_3 = 16;
 inline constexpr std::size_t max_groups = 16;
 inline constexpr int max_count = 1000;        // things in one group, at density 1
 inline constexpr int max_total_count = 2000;  // things in the whole scene, at density 1
@@ -26,7 +27,8 @@ inline constexpr float usual_density = 2;     // the most density goes to, unles
 inline constexpr float max_density = 4;       // the most it can set
 inline constexpr int max_drawn = 4000;        // things times their parts in the whole scene, at its highest density
 inline constexpr std::size_t max_parts = 16;  // in one group or variant
-inline constexpr std::size_t max_variants = 4;
+inline constexpr std::size_t max_variants = 64;     // format 3; before it, 4
+inline constexpr std::size_t max_variants_before_3 = 4;
 inline constexpr std::size_t max_lineup = 8;
 inline constexpr std::size_t max_choices = 8; // in a drop-down
 inline constexpr int max_trail = 16;          // puffs at once
@@ -45,7 +47,7 @@ struct Number {
     float at(float u, const float* options) const { return option >= 0 ? options[option] : low + (high - low) * u; }
 };
 
-enum class Motion { still, drift, fall, orbit, wander, path, radiate, cross };
+enum class Motion { still, drift, fall, orbit, wander, path, radiate, cross, ground };
 enum class Animation { spin, pulse, fade, twinkle, bend, flap, bob, flicker };
 
 struct Animate {
@@ -100,6 +102,7 @@ struct Group {
     std::vector<Variant> variants;
     std::vector<std::vector<int>> lineup; // which variant each thing is, in turn: one list, or one for each choice
     int lineup_option = -1;  // the drop-down that picks the list
+    bool shuffled = false;   // each thing is dealt a variant when it comes in, all of them before any comes again
     int count = 1;           // at density 1
     int count_option = -1;   // an option that gives the count; `count` is then the most it can be
     int low = -1;            // the most in low mode; -1: half
@@ -115,7 +118,10 @@ struct Group {
     bool additive = false;
     Motion motion = Motion::still;
     Number speed;         // screen heights a second (orbit: degrees a second)
-    Number angle;         // drift: the heading in degrees, 0 = right, 90 = down
+    Number angle;         // drift, cross: the heading in degrees, 0 = right, 90 = down
+    bool both_ways = false; // drift, cross: half of them go the other way across, drawn as in a mirror
+    std::array<float, 2> band{0, 1}; // where things start, from top to bottom, in shares of the screen's height
+    float from = 0, to = 1; // ground: the far and near edges of the part it covers, in shares of the screen's height
     Number sway, sway_rate; // fall
     Number radius;        // orbit: screen heights from the centre
     Number turn{90, 90};  // wander: degrees a second at most
@@ -130,6 +136,7 @@ struct Group {
 
 struct Picture {
     std::string id, file;
+    bool soft = false; // a blur or a glow, which looks the same baked small and drawn large
     float view_box[4] = {0, 0, 0, 0}; // filled by set_picture()
 };
 
@@ -147,6 +154,14 @@ struct Scene {
     std::vector<Option> options; // speed and density first, then the scene's own
     std::vector<Group> groups;
     bool speed_moves_only = false; // the speed option does not change the animations
+
+    // The ground, for the ground motion: a floor that goes back to a horizon, and slides from side to side as one.
+    bool has_ground = false;
+    float horizon = 0.75f;  // the vanishing line, in shares of the screen's height
+    float pan = 0;          // how far the bottom edge slides each way, in screen heights
+    float pan_period = 90;  // seconds there and back
+    // How large things on the ground at y (a share of the screen's height) are, compared with at the bottom edge.
+    float nearness(float y) const { return (y - horizon) / (1 - horizon); }
 
     // The most things a group can have: at the highest density, or its own limit.
     int capacity(const Group& g) const;
