@@ -278,7 +278,7 @@ Besides the standard `/s`, `/p <hwnd>` and `/c`, the `.scr` takes switches for d
 | Switch | Does |
 |---|---|
 | `/w` | Runs in a normal 1280x720 window. Esc closes it. |
-| `/module <id>` | Runs that module: `vacuums` (the default), `starfield` or `starfield-warp`. |
+| `/module <id>` | Runs that module: `vacuums` (the default) or any other id that `/list-modules` prints. |
 | `/set <key>=<value>` | Sets a module option, such as `/set speed=2`; give it as often as needed. |
 | `/snapshot <file.png> [seconds]` | Flies for that many seconds (3 by default) off screen, then saves a 1600x900 PNG. |
 | `/exit-after <seconds>` | Stops by itself. |

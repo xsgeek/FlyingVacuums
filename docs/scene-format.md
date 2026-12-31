@@ -9,6 +9,9 @@ any shape of screen, a scene's own speed and density range, drop-down options, f
 and wings, cords and smoke (`hinge`, `cord`, `trail`). The vacuums (`scenes/vacuums`) use most of it. Keys that need it are marked **(2)**. Format 1 scenes
 play as they always did. For a new scene, use 2.
 
+To make a scene by hand, start with the step-by-step guide, [Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand);
+this page is the reference.
+
 An AI agent makes a scene through the host's MCP tools:
 
 1. `get_module_format`: this guide and the Star Field II example.

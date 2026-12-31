@@ -12,6 +12,19 @@
 
 ![A fleet of flying vacuum cleaners over a starry sky](docs/images/module-vacuums.png)
 
+> [!IMPORTANT]
+> **Breaking change in 0.3.0: every module is a data file now, and modules written in C++ are gone.**
+>
+> - **You only use the screen saver:** nothing breaks. Your settings and approved scenes are kept.
+> - **You wrote a module in C++, or your fork changes the vacuums' code:** `src/styles/vacuums` and
+>   `src/styles/starfield` are gone. Describe the module as a scene, or stay on the
+>   [0.2.0 code](https://github.com/xsgeek/FlyingVacuums/tree/v0.2.0).
+> - **You copy scenes into the modules folder by hand:** they now wait until you approve them on screen. Scene files in
+>   format 1 still work.
+>
+> How it works now: **[Modules are data](https://github.com/xsgeek/FlyingVacuums/wiki/Modules-Are-Data)**. To write one yourself:
+> **[Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand)**.
+
 ## Support this project
 
 If you like Flying Vacuums, you can help keep it going:
@@ -59,7 +72,8 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 **Modules are data; no module contains code.** That goes for the five that come with it, the vacuums included, and for
 every module that you or an AI add. A module is a *scene*: a text file that says which pictures to show and how they
-move, plus the pictures as SVG. The screen saver is the player: it reads the scene and does the moving.
+move, plus the pictures as SVG. The screen saver is the player: it reads the scene and does the moving. More about it, and what
+changed in 0.3.0: [Modules are data](https://github.com/xsgeek/FlyingVacuums/wiki/Modules-Are-Data).
 
 ### Add a module someone shared
 
@@ -75,8 +89,13 @@ running; if it isn't, the zip waits until it is.
 
 ### Share one
 
-In the tray menu, choose **Save a module as a zip** and pick a module you added. Send the zip to anyone. To make one
-by hand, see [docs/scene-format.md](docs/scene-format.md#sharing-a-module).
+In the tray menu, choose **Save a module as a zip** and pick a module you added. Send the zip to anyone.
+
+### Make one
+
+You need a text editor, nothing else. **[Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand)** goes step by step from an empty
+folder to a module in your list; [docs/scene-format.md](docs/scene-format.md) has every key and limit. Or
+[ask your AI assistant](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Scene).
 
 ## Screenshots
 
@@ -191,7 +210,7 @@ screen, and now comes with it too. Drafts also wait in the tray menu, under New 
 
 Fork it and change anything. Some starting points:
 
-- **Make a scene.** No C++ needed: see [docs/scene-format.md](docs/scene-format.md).
+- **Make a module.** No C++ needed: [by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand), step by step.
 - **Teach the player something new.** The scene player is portable C++20 in `src/styles/scene`, with no Windows code. It
   reads the scene once, then sends a list of parts each frame; it never draws. `CoreTests` checks the bundled scenes
   against recorded frames.
