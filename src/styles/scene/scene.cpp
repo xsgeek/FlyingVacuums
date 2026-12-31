@@ -702,7 +702,6 @@ bool parse_approved(const std::string& text, std::vector<std::string>& ids) {
 bool parse(const std::string& text, Scene& scene, std::vector<std::string>& errors, bool bundled) {
     errors.clear();
     scene = Scene{};
-    scene.bundled = bundled;
     if (text.size() > max_scene_bytes) {
         errors.push_back("scene.json: at most " + std::to_string(max_scene_bytes / 1024) + " KB");
         return false;
@@ -726,7 +725,7 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
     r.newer_keys(doc, "", {"speed", "density"});
     if (r.text(doc, "", "id", scene.id, 3, 32)) {
         if (!is_name(scene.id, 3, 32, "-")) r.fail("id", "a lower-case name: a letter, then letters, digits or -");
-        else if (!bundled && reserved_id(scene.id)) r.fail("id", "'" + scene.id + "' belongs to a built-in module");
+        else if (!bundled && reserved_id(scene.id)) r.fail("id", "'" + scene.id + "' belongs to a module that comes with the saver");
     }
     r.text(doc, "", "name", scene.name, 1, 40);
     r.text(doc, "", "description", scene.description, 1, 240);

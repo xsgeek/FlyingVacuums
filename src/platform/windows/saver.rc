@@ -11,12 +11,21 @@ END
 // The app icon: the first icon group is the one Explorer, Start and Settings show. Built by art/tools/make_icon.py.
 1 ICON "../../../art/icon/flying-vacuums.ico"
 
-// The art, as SVG, baked into the texture atlas at start-up.
-#include "../../styles/art/sprites.rc"
+// Every scene's two-colour sky. All the art is SVG, baked into the texture atlas at start-up.
 SKY_FADE RCDATA "../../../art/parts/sky-fade.svg"
 
 // Scenes that come with the saver (scene_library.cpp lists them).
 SCENE_VACUUMS RCDATA "../../../scenes/vacuums/scene.json"
+SCENE_VACUUMS_STAR RCDATA "../../../scenes/vacuums/star.svg"
+SCENE_VACUUMS_BODY_WINGS RCDATA "../../../scenes/vacuums/body-wings.svg"
+SCENE_VACUUMS_BODY_JETS RCDATA "../../../scenes/vacuums/body-jets.svg"
+SCENE_VACUUMS_WING_METAL RCDATA "../../../scenes/vacuums/wing-metal.svg"
+SCENE_VACUUMS_JET_FLAME RCDATA "../../../scenes/vacuums/jet-flame.svg"
+SCENE_VACUUMS_EXHAUST_PUFF RCDATA "../../../scenes/vacuums/exhaust-puff.svg"
+SCENE_VACUUMS_HEADLIGHT_GLOW RCDATA "../../../scenes/vacuums/headlight-glow.svg"
+SCENE_VACUUMS_SPEED_STREAK RCDATA "../../../scenes/vacuums/speed-streak.svg"
+SCENE_VACUUMS_CORD RCDATA "../../../scenes/vacuums/cord.svg"
+SCENE_VACUUMS_CORD_PLUG RCDATA "../../../scenes/vacuums/cord-plug.svg"
 SCENE_STARFIELD RCDATA "../../../scenes/starfield/scene.json"
 SCENE_STARFIELD_STAR RCDATA "../../../scenes/starfield/star.svg"
 SCENE_STARFIELD_WARP RCDATA "../../../scenes/starfield-warp/scene.json"

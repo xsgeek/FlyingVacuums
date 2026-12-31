@@ -586,9 +586,7 @@ std::pair<Describe, Create> entry(std::size_t i, std::index_sequence<N...>) {
 } // namespace
 
 const fv_style_api* add(Scene scene) {
-    // A bundled scene takes the place of the built-in module with its id (registry.cpp); no other scene may.
-    const fv_style_api* same = fv::styles::find(scene.id.c_str());
-    if (slot_count >= max_loaded || (same && (!scene.bundled || scene_of(same)))) return nullptr;
+    if (slot_count >= max_loaded || fv::styles::find(scene.id.c_str())) return nullptr;
     auto slot = std::make_unique<Slot>();
     slot->scene = std::move(scene);
     Slot& s = *slot;

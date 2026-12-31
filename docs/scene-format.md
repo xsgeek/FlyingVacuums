@@ -1,7 +1,7 @@
 # Scene format, versions 1 and 2
 
 A **scene** is a screen-saver module made of data: one `scene.json` and a few SVG pictures. No code runs. The saver
-draws a scene the same way it draws its built-in modules: the pictures are baked once, and each frame it moves and
+plays every module this way, the ones that come with it included: the pictures are baked once, and each frame it moves and
 tints copies of them.
 
 **Format 2** adds groups made of several pictures (`parts`), streaks, colours along the way, counts and sizes that suit
@@ -44,7 +44,7 @@ An AI agent makes a scene through the host's MCP tools:
 | Key | What it is |
 | --- | --- |
 | `format` | `1` or `2`. |
-| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a built-in module (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`). Submitting a scene with the id of a draft replaces the draft. |
+| `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a module that comes with the saver (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`). Submitting a scene with the id of a draft replaces the draft. |
 | `name` | What people see, 1 to 40 characters. |
 | `description` | One or two sentences, up to 240 characters. |
 | `sky` | Optional. A colour, `"#rrggbb"` or `"#rgb"`, or `["#top", "#bottom"]` for a gradient. Black if left out. |

@@ -34,7 +34,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Five modules**, each with options (all of them [made of data](#two-kinds-of-module)):
+- **Five modules**, each with options (all of them [made of data](#modules-are-data)):
 
   | Module | Options |
   |---|---|
@@ -55,13 +55,11 @@ scenes, port it. See [Make it yours](#make-it-yours).
 - **Installs for you only**, with no admin rights, and uninstalls cleanly from Settings > Apps.
 - **Native ARM64 and x64** builds.
 
-## Two kinds of module
+## Modules are data
 
-- **Made of data, called scenes:** the five that come with it, the vacuums included, and every module that you or an AI
-  add. A scene is a text file that says which pictures to show and how they move, plus the pictures as SVG. The screen
-  saver reads it and does the moving. **There is no code in it, so none of it ever runs.**
-- **Built in, written in C++:** part of the program, like the rest of it. None of the five needs this now. The vacuums'
-  C++ is still here, unused, until their scene is approved.
+**Modules are data; no module contains code.** That goes for the five that come with it, the vacuums included, and for
+every module that you or an AI add. A module is a *scene*: a text file that says which pictures to show and how they
+move, plus the pictures as SVG. The screen saver is the player: it reads the scene and does the moving.
 
 ### Add a module someone shared
 
@@ -194,10 +192,9 @@ screen, and now comes with it too. Drafts also wait in the tray menu, under New 
 Fork it and change anything. Some starting points:
 
 - **Make a scene.** No C++ needed: see [docs/scene-format.md](docs/scene-format.md).
-- **Add a built-in module.** It is portable C++20 in `src/styles`, with no Windows code. It describes its pictures and
-  options once, then sends a list of parts each frame; it never draws. Look at `src/styles/vacuums`, add yours to
-  `src/styles/registry.cpp`, and it appears in the settings window, options and all. `CoreTests` checks it against a
-  recorded frame.
+- **Teach the player something new.** The scene player is portable C++20 in `src/styles/scene`, with no Windows code. It
+  reads the scene once, then sends a list of parts each frame; it never draws. `CoreTests` checks the bundled scenes
+  against recorded frames.
 - **Change the art.** Everything is original SVG in `art/`. `art/tools/views3d.py` builds the isometric vacuum;
   `art/README.md` explains the parts.
 - **Port it.** `src/core` and `src/styles` have no OS headers, threads or file I/O. Another platform needs only a
@@ -225,7 +222,7 @@ Handy switches while developing: `/w` (in a window), `/module <id>`, `/set key=v
 | Folder | What |
 |---|---|
 | `src/core` | Portable C++20: parts, frames, the module interface, JSON and settings. No OS headers. |
-| `src/styles` | The modules (portable C++20). |
+| `src/styles` | The scene format, its player, and Cycle and Random (portable C++20). |
 | `src/platform/windows` | The `.scr`: Win32 shell, Direct3D 11 renderer, settings window, install. |
 | `src/Host` | The companion app (.NET 10), for F5. |
 | `tests` | Tests and approved snapshots. |

@@ -97,7 +97,7 @@ internal sealed partial class SceneDrafts(SaverControl control, string dataFolde
         if (id is null || !IdPattern().IsMatch(id))
             throw new HostException("id: 3 to 32 characters, a lower-case letter, then letters, digits or -.");
         if (!Directory.Exists(Path.Combine(ModulesFolder, id)) && control.Catalog().Modules.ContainsKey(id))
-            throw new HostException($"id: '{id}' belongs to a built-in module; choose another.");
+            throw new HostException($"id: '{id}' belongs to a module that comes with the saver; choose another.");
         lock (gate)
         {
             if (states.GetValueOrDefault(id) == "previewing")

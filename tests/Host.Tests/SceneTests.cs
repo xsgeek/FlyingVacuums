@@ -75,7 +75,7 @@ public sealed class SceneTests
         var pictures = new Dictionary<string, string> { ["star.svg"] = SceneTools.Embedded("star-field-ii.star.svg") };
 
         var builtIn = await Assert.ThrowsExactlyAsync<HostException>(() => drafts.SubmitAsync(scene, pictures));
-        StringAssert.Contains(builtIn.Message, "belongs to a built-in module");
+        StringAssert.Contains(builtIn.Message, "belongs to a module that comes with the saver");
 
         scene["id"] = "spiral-test";
         var (report, png) = await drafts.SubmitAsync(scene, pictures);

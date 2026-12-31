@@ -1,5 +1,5 @@
 // Scenes: modules made of data, not code. A scene is one JSON file and its SVG pictures; the scene player (scene_player.h)
-// plays it like any built-in module. Everything here is portable C++20 and has no file I/O: the platform reads the
+// plays it. Everything here is portable C++20 and has no file I/O: the platform reads the
 // files and hands over their text. The format is described for people and AI agents in docs/scene-format.md, and
 // every limit below is the one source of truth for it.
 #pragma once
@@ -146,8 +146,6 @@ struct Scene {
     std::vector<Picture> pictures;
     std::vector<Option> options; // speed and density first, then the scene's own
     std::vector<Group> groups;
-    bool bundled = false; // it comes with the saver, so it may have a built-in module's id
-
     bool speed_moves_only = false; // the speed option does not change the animations
 
     // The most things a group can have: at the highest density, or its own limit.
@@ -163,7 +161,7 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
 // Gives a picture its SVG text: checks the size and reads the root element's viewBox. False with an error if not.
 bool set_picture(Picture& picture, const std::string& svg, std::vector<std::string>& errors);
 
-// The ids a scene may not take, because built-in modules have them.
+// The ids an added scene may not take, because modules that come with the saver have them.
 bool reserved_id(const std::string& id);
 
 // Reads approved.json, the host's list of the added scenes a person approved: {"modules": [id, ...]}. False if it is

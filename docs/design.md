@@ -230,7 +230,7 @@ built-in scene player module, so nothing an AI writes ever runs as code inside t
     option (`"$swirl"`), so people change it in the settings.
   - Every number has a range and every list a limit, so a scene can't be slow or run away.
 - **Code:** the parser and limits are in `src/styles/scene/scene.cpp`; the player (`scene_player.cpp`) gives each
-  loaded scene its own module entry, so the registry, settings and MCP treat it like a built-in one. Picture `i` is
+  loaded scene its own module entry, for the registry, settings and MCP. Picture `i` is
   sprite `i + 1`, named `scene:<id>:<picture>`; the renderer gets those from the saver's scene library
   (`scene_library.cpp`) instead of the resources. Up to 32 scenes load.
 - **Format 2** (a file says `"format": 2` to use it) adds parts, streaks, colours along the way, counts by the
@@ -238,9 +238,7 @@ built-in scene player module, so nothing an AI writes ever runs as code inside t
   (`hinge`), cords, smoke (`trail`), variants of a thing, drop-down options and an even spread from far to near. Format 1
   files are read as before.
 - **The vacuums** are the scene `scenes/vacuums`, embedded in the `.scr`; it is the default module. `views3d.py` writes
-  the places where its moving parts attach, and its pictures. Its C++ (`src/styles/vacuums`) stays only until the scene
-  is approved: a bundled scene takes the place of the built-in module with its id (`registry.cpp`), and `CoreTests`
-  compares every part of the two.
+  the places where its moving parts attach, and its pictures.
 - **One atlas scale.** Every picture of a module is baked at one scale. In a group with `units`, a part drawn up to half
   as large again as the rest does not raise it: it is only a little softer, and the atlas stays small.
 - **Star Field** and **Star Field Warp** are scenes too (`scenes/starfield`, `scenes/starfield-warp`), embedded in the
@@ -260,7 +258,7 @@ built-in scene player module, so nothing an AI writes ever runs as code inside t
      loads it at start; it then shows up in `list_modules` and the settings window.
 - **Quiet Snow** (`scenes/quiet-snow`) was the first scene an agent made through `submit_module` and a person
   approved; it comes embedded too. Scenes embedded in the `.scr` are listed in `scene_library.cpp` and `saver.rc`.
-- An id that a built-in module or an embedded scene has is refused.
+- An id that an embedded scene has is refused.
 - **Shared as a zip** (`ModuleZip.cs`): `scene.json` and its pictures. The host reads the text into memory, counts what
   is really unpacked, and never uses a path from the zip; then the module takes the steps above from
   `submit_module` on. The saver has no zip code.

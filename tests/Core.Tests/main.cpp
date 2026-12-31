@@ -20,12 +20,10 @@
 #include "core/settings_model.h"
 #include "core/svg_recorder.h"
 #include "platform/windows/command_line.h"
-#include "styles/art/rig.h"
 #include "styles/registry.h"
 #include "styles/rotation.h"
 #include "styles/scene/scene_player.h"
 #include "styles/scene/scene.h"
-#include "styles/vacuums/vacuums.h"
 
 namespace {
 
@@ -290,7 +288,7 @@ void activity_tests() {
 
 void saved_settings_tests() {
     using fv::json::Value;
-    const fv_style_info& vac = *fv::styles::vacuums()->describe();
+    const fv_style_info& vac = *fv::styles::find("vacuums")->describe();
     const std::vector<std::string> ids = {"vacuums", "starfield", "starfield-warp"};
     Value doc;
     check(fv::json::parse("{\"module\": \"starfield\", \"host\": {\"token\": \"keep\"}, \"modules\": {\"vacuums\": "
@@ -302,10 +300,10 @@ void saved_settings_tests() {
     unknown.at("module") = Value::of(std::string("rockets"));
     check(fv::settings::module_id(unknown, ids, "vacuums") == "vacuums", "settings: an unknown module falls back");
     const auto options = fv::settings::options_for(doc, vac);
-    check(options.size() == 3 && options[0].second == "jets" && options[1].second == "11" && options[2].second == "1",
+    check(options.size() == 3 && options[0].second == "1" && options[1].second == "jets" && options[2].second == "11",
           "settings: good values are kept, bad ones fall back to defaults");
-    fv::settings::set_option(doc, "vacuums", vac.options[2], "0.3");
-    fv::settings::set_option(doc, "vacuums", vac.options[1], "7.4");
+    fv::settings::set_option(doc, "vacuums", vac.options[0], "0.3");
+    fv::settings::set_option(doc, "vacuums", vac.options[2], "7.4");
     fv::settings::set_module_id(doc, "vacuums");
     const std::string text = fv::json::dump(doc);
     check(text.find("\"speed\": 0.3\n") != std::string::npos && text.find("\"count\": 7,\n") != std::string::npos,
@@ -338,7 +336,7 @@ void saved_settings_tests() {
 }
 
 void settings_tests() {
-    const fv_style_api* api = fv::styles::vacuums();
+    const fv_style_api* api = fv::styles::find("vacuums");
     const fv_style_info* info = api->describe();
     std::vector<fv_instance> storage(info->max_instances);
     void* s = api->create(7);
@@ -347,7 +345,7 @@ void settings_tests() {
           "style, count and speed are accepted");
     check(frames_are_sound(api, s, storage, 120), "24 jets at full speed fit and stay finite");
     check(api->apply(s, "style", "rockets") == 0 && api->apply(s, "count", "0") == 0 && api->apply(s, "count", "25") == 0 &&
-              api->apply(s, "count", "3x") == 0 && api->apply(s, "speed", "9") == 0 && api->apply(s, "colour", "red") == 0,
+              api->apply(s, "count", "3x") == 0 && api->apply(s, "speed", "9") == 0 && api->apply(s, "density", "1") == 0 && api->apply(s, "colour", "red") == 0,
           "bad settings are refused");
     api->set_quality(s, FV_QUALITY_LOW);
     check(frames_are_sound(api, s, storage, 60), "low quality frames are sound");
@@ -356,7 +354,7 @@ void settings_tests() {
     api->emit(s, &frame);
     int bodies = 0;
     for (uint32_t i = 0; i < frame.count; ++i)
-        if (frame.items[i].sprite == fv::art::body_wings || frame.items[i].sprite == fv::art::body_jets) ++bodies;
+        bodies += std::string(info->sprites[frame.items[i].sprite].resource).rfind("scene:vacuums:body", 0) == 0;
     check(bodies == 3, "low quality shows 3 vacuums");
     api->apply(s, "style", "wings");
     api->apply(s, "count", "1");
@@ -366,7 +364,7 @@ void settings_tests() {
 }
 
 // Every module: sound frames, the same seed gives the same frame, and frame 300 matches its approved snapshot.
-void style_tests(const fv_style_api* api, const std::string& snapshot = {}) { // snapshot: its name, if not the id
+void style_tests(const fv_style_api* api) {
     const fv_style_info* info = api->describe();
     const std::string id = info->id;
     auto say = [&](const char* what) { return id + ": " + what; };
@@ -407,8 +405,7 @@ void style_tests(const fv_style_api* api, const std::string& snapshot = {}) { //
     api->destroy(a);
     api->destroy(b);
 
-    const std::string file = snapshot.empty() ? id : snapshot;
-    const std::wstring dir = snapshot_dir(), name(file.begin(), file.end());
+    const std::wstring dir = snapshot_dir(), name(id.begin(), id.end());
     std::ifstream approved(dir + name + L".approved.svg", std::ios::binary);
     std::stringstream text;
     text << approved.rdbuf();
@@ -702,170 +699,107 @@ void fleet_format_tests() {
           "fleet format: refused in format 1");
 }
 
-// The range each number of the k-th instance takes over 20 seconds, for one vacuum: its matrix and tint, seen from
-// the vacuum's body, and its bend or curve.
-struct Ranges {
-    std::vector<std::array<float, 18>> low, high;
-    std::vector<unsigned> flags;
-    std::vector<std::string> art;
-};
-Ranges ranges_of(const fv_style_api* api, const char* style, int quality) {
+// The vacuums: what is drawn, how the parts move on their body, and the fleet.
+void vacuums_tests(const fv_style_api* api) {
     const fv_style_info& info = *api->describe();
     std::vector<fv_instance> storage(info.max_instances);
-    Ranges out;
-    void* s = api->create(11);
-    api->resize(s, 1600, 900);
-    api->apply(s, "count", "1");
-    api->apply(s, "style", style);
-    api->set_quality(s, quality);
-    auto art = [&](const fv_instance& n) { // both kinds name the art; make the names alike
-        std::string name = info.sprites[n.sprite].resource;
-        if (name.rfind("scene:vacuums:", 0) == 0) name = name.substr(14);
-        for (char& c : name) c = c == '_' ? '-' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-        const std::pair<const char*, const char*> same[] = {{"wing-metal", "wing"}, {"jet-flame", "flame"}, {"exhaust-puff", "puff"},
-                                                            {"headlight-glow", "beam"}, {"speed-streak", "rush"}, {"cord-plug", "plug"}};
-        for (const auto& [from, to] : same)
-            if (name == from) name = to;
-        return name;
+    fv_frame frame{storage.data(), 0, info.max_instances, 1600, 900};
+    auto art = [&](uint32_t i) { return std::string(info.sprites[storage[i].sprite].resource).substr(std::strlen("scene:vacuums:")); };
+    auto start = [&](const char* style, const char* count, int quality) {
+        void* s = api->create(5);
+        api->resize(s, 1600, 900);
+        api->apply(s, "style", style);
+        api->apply(s, "count", count);
+        api->set_quality(s, quality);
+        return s;
     };
-    for (int step = 0; step < 1200; ++step) {
-        api->update(s, 1.0f / 60);
-        fv_frame frame{storage.data(), 0, info.max_instances, 1600, 900};
+    auto emit = [&](void* s) {
+        frame.count = 0;
         api->emit(s, &frame);
-        uint32_t first = 0, body = 0;
-        while (first < frame.count && art(storage[first]) == "star") ++first;
-        for (uint32_t i = first; i < frame.count; ++i)
-            if (art(storage[i]).rfind("body", 0) == 0) body = i;
-        const fv_affine place = storage[body].m;
-        for (uint32_t i = first; i < frame.count; ++i) {
-            const fv_instance& n = storage[i];
-            const std::size_t k = i - first;
-            float v[18] = {n.m.a / place.a, n.m.b / place.a, n.m.c / place.a, n.m.d / place.a, (n.m.e - place.e) / place.a, (n.m.f - place.f) / place.a,
-                                 n.tint[0], n.tint[1], n.tint[2], n.tint[3], n.shape[0], n.shape[1], n.shape[2], n.shape[3],
-                                 n.shape[4], n.shape[5], n.shape[6], n.shape[7]};
-            if (n.flags & FV_CURVE) { // its points, wherever its matrix starts from
-                for (std::size_t j = 10; j < 18; ++j) v[j] += v[4 + j % 2];
-                v[4] = v[5] = 0;
-            }
-            if (k == out.low.size()) {
-                out.low.emplace_back();
-                out.high.emplace_back();
-                std::copy(std::begin(v), std::end(v), out.low.back().begin());
-                out.high.back() = out.low.back();
-                out.flags.push_back(n.flags);
-                out.art.push_back(art(n));
-            }
-            for (std::size_t j = 0; j < 18; ++j) {
-                out.low[k][j] = std::min(out.low[k][j], v[j]);
-                out.high[k][j] = std::max(out.high[k][j], v[j]);
-            }
-        }
+    };
+
+    // What one vacuum is made of, back to front, after the stars.
+    const std::string cord = "cord cord cord cord cord cord plug ", puffs = "puff puff puff puff puff puff puff puff ", rush = "rush rush rush rush ";
+    const struct { const char* style; int quality; uint32_t stars; std::string parts; } made[] = {
+        {"wings", FV_QUALITY_FULL, 150, cord + "wing body-wings beam wing "},
+        {"wings", FV_QUALITY_LOW, 0, cord + "wing body-wings beam wing "},
+        {"jets", FV_QUALITY_FULL, 150, puffs + rush + cord + "flame body-jets beam flame "},
+        {"jets", FV_QUALITY_LOW, 0, rush + cord + "flame body-jets beam flame "},
+    };
+    bool whole = true;
+    for (const auto& m : made) {
+        void* s = start(m.style, "1", m.quality);
+        emit(s);
+        std::string parts;
+        for (uint32_t i = m.stars; i < frame.count; ++i) parts += art(i) + " ";
+        whole = whole && parts == m.parts && (m.stars == 0 || art(m.stars - 1) == "star");
+        api->destroy(s);
     }
+    check(whole, "vacuums: every part, in its order; no stars or smoke in low mode");
+
+    // Ten seconds of one with wings, after the 150 stars and the cord's 6 pieces.
+    constexpr uint32_t plug = 156, far_wing = 157, body_at = 158, near_wing = 160;
+    void* s = start("wings", "1", FV_QUALITY_FULL);
+    float low[2] = {99, 99}, high[2] = {-99, -99}, plug_low = 1e9f, plug_high = -1e9f;
+    bool together = true, rooted = true;
+    for (int step = 0; step < 600; ++step) {
+        api->update(s, 1.0f / 60);
+        emit(s);
+        const fv_affine body = storage[body_at].m;
+        float up[2];
+        for (int k = 0; k < 2; ++k) { // each wing's lift in degrees, from where its tip points in the isometric view
+            const fv_instance& wing = storage[k ? near_wing : far_wing];
+            const float size = body.a * (k ? 1.0f : 0.95f), side = k ? 1.0f : -1.0f;
+            const float out = side * wing.m.c / size / 0.7071f; // its cosine
+            const float rise = (wing.m.d / size + side * out * 0.4083f) / 0.8165f; // its sine
+            up[k] = std::atan2(rise, out) * 57.29578f;
+            low[k] = std::min(low[k], up[k]);
+            high[k] = std::max(high[k], up[k]);
+        }
+        together = together && std::fabs((up[1] - 18) - (up[0] - 30)) < 0.5f;
+        rooted = rooted && std::fabs((storage[near_wing].m.e - body.e) / body.a + 184.38f) < 0.1f &&
+                 std::fabs((storage[near_wing].m.f - body.f) / body.a + 208.65f) < 0.1f;
+        plug_low = std::min(plug_low, (storage[plug].m.f - body.f) / body.a);
+        plug_high = std::max(plug_high, (storage[plug].m.f - body.f) / body.a);
+    }
+    check(std::fabs(low[1] + 22) < 1 && std::fabs(high[1] - 58) < 1 && std::fabs(low[0] + 10) < 1 && std::fabs(high[0] - 70) < 1 && together && rooted,
+          "vacuums: the wings beat together, 40 degrees each way about their own lift, on their hinges");
+    check(plug_high - plug_low > 25 && plug_high - plug_low < 35, "vacuums: the plug swings on its cord");
     api->destroy(s);
-    return out;
-}
 
-// The vacuums as data against the C++ ones, until the C++ goes.
-void vacuums_scene_tests(const std::wstring& root) {
-    const fv_style_api* old = fv::styles::vacuums();
-    const fv_style_api* api = load_bundled(root + L"scenes\\vacuums");
-    std::size_t count = 0;
-    fv::styles::all(count);
-    check(api && count == 1 && fv::styles::find("vacuums") == api && fv::styles::default_style() == api, "vacuums scene: it plays instead of the C++");
-    if (!api) return;
-    const fv_style_info &info = *api->describe(), &was = *old->describe();
-    bool same = info.option_count == was.option_count && std::string(info.name) == was.name && std::string(info.description) == was.description;
-    for (uint32_t i = 0; same && i < was.option_count; ++i) {
-        bool found = false;
-        for (uint32_t k = 0; k < info.option_count; ++k) {
-            const fv_option &a = was.options[i], &b = info.options[k];
-            if (std::string(a.key) != b.key) continue;
-            found = std::string(a.label) == b.label && a.kind == b.kind && a.initial == b.initial &&
-                    (a.kind == FV_OPTION_CHOICE ? std::string(a.choices) == b.choices && std::string(a.choice_labels) == b.choice_labels
-                                                : a.min == b.min && a.max == b.max && a.step == b.step);
-        }
-        same = found;
-    }
-    check(same, "vacuums scene: the same name and options, so saved settings fit");
-    check(std::fabs(info.bake_scale_per_height / was.bake_scale_per_height - 1) < 0.01f, "vacuums scene: the art is baked at the same size");
-    style_tests(api, "vacuums-scene");
-
-    for (const char* style : {"wings", "jets"})
-        for (int quality : {FV_QUALITY_FULL, FV_QUALITY_LOW}) {
-            const Ranges a = ranges_of(old, style, quality), b = ranges_of(api, style, quality);
-            bool alike = a.art == b.art && a.flags == b.flags;
-            // How far apart the ends may be: matrix (shares), place (drawing units), tint, shape (units or cycles).
-            for (std::size_t k = 0; alike && k < a.art.size(); ++k)
-                for (std::size_t j = 0; j < 18; ++j) {
-                    const bool bend = (a.flags[k] & FV_BEND) != 0;
-                    if (bend && j >= 11 && j != 12) continue; // the waves and the reach are stated another way, for the same curve
-                    if (a.art[k] == "rush" && j >= 6 && j < 10) continue; // darkened, not faded
-                    if (bend && j == 10) { // so is the size of the bend: the same slope far out
-                        const float ra = a.high[k][10] / a.high[k][13], rb = b.high[k][10] / b.high[k][13];
-                        if (std::fabs(ra / rb - 1) > 0.25f) alike = false;
-                        continue;
-                    }
-                    const bool turned = a.art[k] == "flame" && (j == 2 || j == 3); // drawn the other way up; it is symmetric
-                    const float al = turned ? -a.high[k][j] : a.low[k][j], ah = turned ? -a.low[k][j] : a.high[k][j];
-                    const float room = j < 4 ? 0.03f : j < 6 ? 2.5f : j < 10 ? 0.02f : bend ? 0.05f : 2.5f;
-                    if (std::fabs(al - b.low[k][j]) > room || std::fabs(ah - b.high[k][j]) > room) {
-                        std::printf("      %s %s #%zu value %zu: %.3f to %.3f, now %.3f to %.3f\n", style, a.art[k].c_str(), k, j, al, ah, b.low[k][j], b.high[k][j]);
-                        alike = false;
-                    }
-                }
-            check(alike, (std::string("vacuums scene: every part of the ") + style + (quality ? " moves" : " in low mode moves") + " as in C++").c_str());
-        }
-
-    // The fleet: how many of what, from far to near, for each style and count.
-    std::vector<fv_instance> one(was.max_instances), two(info.max_instances);
+    // The fleet for every style and count: far to near, every third one a jet in a mix, and always coming back.
     bool fleet = true, flying = true;
-    for (const char* style : {"wings", "jets", "mix"})
-        for (const char* many : {"1", "2", "11", "24"})
-            for (int quality : {FV_QUALITY_FULL, FV_QUALITY_LOW}) {
-                void *a = old->create(5), *b = api->create(5);
-                for (const auto& [m, s] : {std::pair{old, a}, std::pair{api, b}}) {
-                    m->resize(s, 1600, 900);
-                    m->apply(s, "style", style);
-                    m->apply(s, "count", many);
-                    m->set_quality(s, quality);
+    for (const std::string style : {"wings", "jets", "mix"})
+        for (const int many : {1, 2, 11, 24})
+            for (const int quality : {FV_QUALITY_FULL, FV_QUALITY_LOW}) {
+                s = start(style.c_str(), std::to_string(many).c_str(), quality);
+                emit(s);
+                int bodies = 0;
+                float size = 0;
+                for (uint32_t i = 0; i < frame.count; ++i) {
+                    if (art(i).rfind("body", 0) != 0) continue;
+                    const bool jet = style == "jets" || (style == "mix" && bodies % 3 == 2);
+                    fleet = fleet && art(i) == (jet ? "body-jets" : "body-wings") && storage[i].m.a > size;
+                    size = storage[i].m.a;
+                    ++bodies;
                 }
-                fv_frame fa{one.data(), 0, was.max_instances, 1600, 900}, fb{two.data(), 0, info.max_instances, 1600, 900};
-                old->emit(a, &fa);
-                api->emit(b, &fb);
-                fleet = fleet && fa.count == fb.count;
-                for (uint32_t i = 0; fleet && i < fa.count; ++i) {
-                    const std::string art = was.sprites[one[i].sprite].resource;
-                    if (art.rfind("BODY", 0) != 0) continue;
-                    const float size = one[i].m.a / two[i].m.a;
-                    fleet = std::string(info.sprites[two[i].sprite].resource) == (art == "BODY_JETS" ? "scene:vacuums:body-jets" : "scene:vacuums:body-wings") &&
-                            std::fabs(size - 1) < 0.01f && std::fabs(one[i].tint[0] - two[i].tint[0]) < 0.01f;
-                }
-                // Then a long flight: they keep down and to the right, and always come back.
+                fleet = fleet && bodies == (quality == FV_QUALITY_LOW ? std::min(many, 3) : many);
                 int seen = 0;
                 for (int step = 0; step < 600; ++step) {
-                    api->update(b, 0.1f);
-                    fb.count = 0;
-                    api->emit(b, &fb);
-                    for (uint32_t i = 0; i < fb.count; ++i) {
-                        if (std::string(info.sprites[two[i].sprite].resource).rfind("scene:vacuums:body", 0) != 0) continue;
-                        const float x = two[i].m.e, y = two[i].m.f;
+                    api->update(s, 0.1f);
+                    emit(s);
+                    for (uint32_t i = 0; i < frame.count; ++i) {
+                        if (art(i).rfind("body", 0) != 0) continue;
+                        const float x = storage[i].m.e, y = storage[i].m.f;
                         flying = flying && x > -900 && x < 2100 && y > -900 && y < 1400;
                         seen += x > 0 && x < 1600 && y > 0 && y < 900;
                     }
                 }
                 flying = flying && seen > 100;
-                old->destroy(a);
-                api->destroy(b);
+                api->destroy(s);
             }
-    check(fleet, "vacuums scene: the same fleet for every style and count, far to near");
-    check(flying, "vacuums scene: the fleet keeps coming back");
-
-    void* s = api->create(7);
-    check(api->apply(s, "style", "rockets") == 0 && api->apply(s, "count", "0") == 0 && api->apply(s, "count", "25") == 0 && api->apply(s, "count", "3x") == 0 &&
-              api->apply(s, "speed", "9") == 0 && api->apply(s, "density", "1") == 0 && api->apply(s, "speed", "3") == 1,
-          "vacuums scene: bad settings are refused");
-    api->destroy(s);
-    fv::scene::clear();
+    check(fleet, "vacuums: the right fleet for every style and count, far to near");
+    check(flying, "vacuums: the fleet keeps coming back");
 }
 
 void star_scenes_tests(const std::wstring& root) {
@@ -876,7 +810,8 @@ void star_scenes_tests(const std::wstring& root) {
           "star fields: they join the module list once");
     std::size_t count = 0;
     const fv_style_api* const* list = fv::styles::all(count);
-    check(count == 3 && list[0] == fv::styles::vacuums() && list[1] == plain && list[2] == warp, "star fields: after the vacuums");
+    check(count == 2 && list[0] == plain && list[1] == warp && fv::styles::default_style() == plain,
+          "star fields: in the order they were added, and the first is the default without the vacuums");
     if (!plain || !warp) return;
     for (const fv_style_api* api : {plain, warp}) {
         const fv_style_info& info = *api->describe();
@@ -915,8 +850,8 @@ void scene_tests() {
     check(scene_error("\"max\": 90", "\"max\": 900") ==
               "groups[0].motion.swirl: option 'turn' goes from 0 to 900, but this takes from -360 to 360",
           "scene: an option out of a value's range");
-    check(scene_error("\"id\": \"test-scene\"", "\"id\": \"starfield\"") == "id: 'starfield' belongs to a built-in module",
-          "scene: a built-in id is refused");
+    check(scene_error("\"id\": \"test-scene\"", "\"id\": \"starfield\"") == "id: 'starfield' belongs to a module that comes with the saver",
+          "scene: the id of a module that comes with the saver is refused");
     check(scene_error("\"size\"", "\"sise\"").rfind("groups[0].sise: not a key here", 0) == 0, "scene: a misspelt key");
     check(scene_error("\"file\": \"dot.svg\"", "\"file\": \"../dot.svg\"").rfind("pictures[0].file:", 0) == 0,
           "scene: a picture outside the folder is refused");
@@ -952,7 +887,6 @@ void scene_tests() {
     root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
     parts_tests();
     fleet_format_tests();
-    vacuums_scene_tests(root);
     star_scenes_tests(root);
     const std::wstring folder = root + L"scenes\\star-field-ii\\";
     fv::scene::Scene s;
@@ -1033,13 +967,15 @@ void rotation_tests() {
     root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
     const fv_style_api* starfield = load_bundled(root + L"scenes\\starfield");
     const fv_style_api* warp = load_bundled(root + L"scenes\\starfield-warp");
-    check(starfield && warp, "rotation: with the vacuums and two scenes");
+    const fv_style_api* vacuums = load_bundled(root + L"scenes\\vacuums");
+    const fv_style_api* snow = load_bundled(root + L"scenes\\quiet-snow");
+    check(starfield && warp && vacuums && snow && fv::styles::default_style() == vacuums, "rotation: with four modules");
     std::size_t count = 0, modules = 0;
     const fv_style_api* const* list = fv::styles::choices(count);
     const fv_style_api* const* all = fv::styles::all(modules);
     check(count == modules + 2 && list[count - 2] == fv::styles::cycle() && list[count - 1] == fv::styles::random_order() &&
               fv::styles::find_choice("cycle") == fv::styles::cycle() && fv::styles::find_choice("random") == fv::styles::random_order() &&
-              !fv::styles::find("cycle") && fv::styles::find_choice("vacuums") == fv::styles::vacuums(),
+              !fv::styles::find("cycle") && fv::styles::find_choice("vacuums") == vacuums,
           "rotation: Cycle and Random come after the modules, and are not modules");
     const fv_style_info& ci = *fv::styles::cycle()->describe();
     check(ci.option_count == 1 && std::string(ci.options[0].key) == "minutes" && ci.options[0].min == 1 &&
@@ -1113,14 +1049,19 @@ void rotation_tests() {
 
 int main() {
     command_line_tests();
-    json_tests();
+    std::wstring root = snapshot_dir();
+    root = root.substr(0, root.size() - std::wstring(L"tests\\snapshots\\").size());
+    const fv_style_api* vacuums = load_bundled(root + L"scenes\\vacuums");
+    check(vacuums && fv::styles::find("vacuums") == vacuums && fv::styles::default_style() == vacuums && !fv::styles::find("nope"), "the module list");
+    if (vacuums) {
+        json_tests();
+        saved_settings_tests();
+        settings_tests();
+        style_tests(vacuums);
+        vacuums_tests(vacuums);
+        fv::scene::clear();
+    }
     activity_tests();
-    saved_settings_tests();
-    settings_tests();
-    std::size_t count = 0;
-    const fv_style_api* const* list = fv::styles::all(count);
-    check(count == 1 && fv::styles::find("vacuums") && !fv::styles::find("nope"), "the module list");
-    for (std::size_t i = 0; i < count; ++i) style_tests(list[i]);
     scene_tests();
     rotation_tests();
     std::printf("%s: %d failure(s)\n", g_failures ? "FAILED" : "ok", g_failures);

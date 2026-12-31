@@ -44,7 +44,7 @@ What it shows:
   committed memory, mapped once and not touched. Black lets the device go and drops to 9 MB.
 - **GPU:** about 3 % of the 3D engine at full, a quarter of a percent in low, nothing in black. It holds 16 to 21 MB of
   GPU memory for a window this size (more on big screens: the swap chains grow with the pixels). Black holds none.
-- **Scenes cost the same as built-in modules.** A module made of data plays as cheaply as the C++ ones.
+- **Scenes cost the same as C++ modules.** Some modules were still C++ then; a module made of data played as cheaply.
 
 ## Full screen, and Mystify
 
