@@ -14,9 +14,11 @@ internal sealed class SceneTools(SceneDrafts drafts)
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
     [McpServerTool(Name = "get_module_format", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("How to make a new screen-saver module (a scene): the scene.json format, its motions, animations " +
-                 "and limits, the rules for its SVG pictures, and Star Field II as a worked example in the shape " +
-                 "submit_module takes. Read this before submit_module.")]
+    [Description("How to make a new screen-saver module (a scene): what is possible, the scene.json format, its motions, " +
+                 "animations and limits, and the rules for its SVG pictures. Things can have many parts with tails, wings, " +
+                 "joints, smoke or bubbles, come in many kinds, visit now and then, or lie on a floor that goes back to a " +
+                 "horizon. With two worked examples; Star Field II is in the shape submit_module takes. Read this before " +
+                 "submit_module, each time: the format grows with new versions.")]
     public CallToolResult GetModuleFormat()
     {
         var example = new JsonObject

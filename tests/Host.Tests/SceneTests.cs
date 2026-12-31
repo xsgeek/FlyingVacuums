@@ -39,6 +39,7 @@ public sealed class SceneTests
     public void TheFormatAndExampleAreEmbedded()
     {
         StringAssert.Contains(SceneTools.Embedded("scene-format.md"), "# Scene format, versions 1 to 4");
+        StringAssert.Contains(SceneTools.Embedded("scene-format.md"), "## Worked example");
         Assert.AreEqual("star-field-ii", JsonNode.Parse(SceneTools.Embedded("star-field-ii.scene.json"))!["id"]!.GetValue<string>());
         CollectionAssert.AreEqual(Array.Empty<string>(), SvgCheck.Check("star.svg", SceneTools.Embedded("star-field-ii.star.svg")));
     }
@@ -53,6 +54,33 @@ public sealed class SceneTests
             if (File.Exists(scr)) return scr;
         }
         return null;
+    }
+
+    // As an AI agent would: what the guide prints, sent in as it is.
+    [TestMethod]
+    public async Task TheGuidesWorkedExampleWorks()
+    {
+        var scr = BuiltSaver();
+        if (scr is null) Assert.Inconclusive("Build the solution first: the test runs FlyingVacuums.scr.");
+        var guide = SceneTools.Embedded("scene-format.md").Replace("\r\n", "\n");
+        var blocks = guide[guide.IndexOf("## Worked example", StringComparison.Ordinal)..].Split("```");
+        var scene = JsonNode.Parse(blocks[1]["json".Length..])!.AsObject();
+        var pictures = blocks[3].Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .ToDictionary(line => line[..line.IndexOf(' ')], line => line[line.IndexOf('<')..]);
+        Assert.HasCount(3, pictures);
+        var data = TempFolder();
+        try
+        {
+            var control = new SaverControl(new SaverLink("FlyingVacuums-test-" + Guid.NewGuid().ToString("N")), () => scr,
+                Path.Combine(data, "settings.json"));
+            var (report, png) = await new SceneDrafts(control, data).SubmitAsync(scene, pictures);
+            Assert.IsTrue(report["ok"]!.GetValue<bool>(), report.ToJsonString());
+            Assert.IsNotNull(png);
+        }
+        finally
+        {
+            Directory.Delete(data, true);
+        }
     }
 
     private static string TempFolder()

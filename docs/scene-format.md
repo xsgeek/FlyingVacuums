@@ -19,6 +19,25 @@ and vary, such as a diver's breath, and joints that `swing`. The Aquarium's dive
 For a new scene, use the lowest format that has what it needs: 0.3.0 and older savers cannot play format 3, and 0.4.0
 cannot play format 4.
 
+**What to reach for:**
+
+| You want | Use |
+| --- | --- |
+| Stars, sparks, a tunnel | `radiate`, with `streak` parts and `tints` **(2)** |
+| Snow, leaves, rain | `fall` with `sway` |
+| Fish, birds, boats that go by | `cross` or `drift`, with `both_ways` **(3)**, `depth`, and `"spread": "even"` **(2)** |
+| Many different kinds of a thing | `variants` **(2)**, with `"lineup": "shuffle"` **(3)** |
+| Tails, fins, flags, weeds | `flap` or `bend` on a part |
+| Knees, elbows, flippers, pendulums | `swing` on a part **(4)** |
+| Wings and cords in the isometric view | `hinge`, `cord` **(2)** |
+| Smoke, exhaust, a wake | `trail` **(2)** |
+| Breath, puffs, bubbles in bursts | `trail` with `bursts`, `wobble`, `vary` **(4)** |
+| A floor that goes back to a horizon and slides | `ground` **(3)** |
+| Something that turns up now and then, one at a time | `cross` with `rest` **(4)** |
+| A slider for how many | `"count": "$key"` **(2)** |
+
+A complete example of the newest parts is near the end, under "Worked example".
+
 To make a scene by hand, start with the step-by-step guide, [Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand);
 this page is the reference.
 
@@ -233,7 +252,6 @@ Speeds are in screen heights a second, before `speed` and `depth`.
 | `path` | `speed` (0 to 2), `points` (2 to 32 `[x, y]`, shares of the screen from -0.5 to 1.5), `closed` (default true) | Along a line through the points, at even speed. |
 | `radiate` | `speed` (0 to 2), `grow` (0.1 to 10, the size at the edge compared with at the centre), `swirl` (-360 to 360, degrees a second; positive is clockwise) | Out from the centre, fading in; a new copy starts near the centre. |
 | `cross` **(2)** | `speed`, `angle`, as in `drift` | Straight across and off the screen, then back in somewhere else along the edges it flies away from. It leaves by one `size` first, so keep the art within one `size` of its middle. |
-
 | `ground` **(3)** | `from`, `to` (0 to 1.5, shares of the screen's height) | Lies on the scene's `ground`, between those two lines. Copies are placed evenly and drawn from far to near. Not with `depth`, `spread` or `band`. |
 
 **(3)** `drift` and `cross` also take `"both_ways": true`: about half the copies go the other way across, and are drawn as
@@ -300,6 +318,58 @@ shapes:
   grows about its middle.
 
 Original art only: no logos, brands or characters that belong to someone else.
+
+## Worked example: a visitor with joints and bubbles (4)
+
+A turtle crosses now and then, from either side, paddling with a flipper that turns at its shoulder and breathing out
+bubbles that rise from where they were let out.
+
+```json
+{
+  "format": 4,
+  "id": "turtle-visit",
+  "name": "Turtle Visit",
+  "description": "A quiet blue sea, and now and then a turtle that paddles by.",
+  "sky": ["#1f86b4", "#06304f"],
+  "pictures": [
+    { "id": "turtle", "file": "turtle.svg" },
+    { "id": "flipper", "file": "flipper.svg" },
+    { "id": "bubble", "file": "bubble.svg" }
+  ],
+  "density": false,
+  "groups": [
+    {
+      "count": 1,
+      "low": 0,
+      "size": 0.16,
+      "units": 100,
+      "band": [0.3, 0.6],
+      "motion": { "type": "cross", "speed": 0.06, "angle": [-2, 2], "both_ways": true, "rest": [20, 60] },
+      "animations": [{ "type": "bob", "rate": 0.1, "height": 0.015 }],
+      "parts": [
+        { "picture": "turtle" },
+        { "picture": "flipper", "at": [18, 8], "angle": -35, "animations": [{ "type": "swing", "rate": 0.35, "degrees": 25 }] },
+        { "picture": "bubble", "at": [56, -10],
+          "trail": { "count": 12, "rate": 3, "from": [0, 0], "to": [-150, -375], "scale": [0.4, 1.2], "opacity": [0.9, 0.6],
+                     "bursts": { "every": 6, "lasts": 1.5 }, "wobble": 5, "vary": 0.5 } }
+      ]
+    }
+  ]
+}
+```
+
+```
+turtle.svg   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -30 110 60"><circle cx="46" cy="-6" r="11" fill="#7fae5a"/><circle cx="50" cy="-9" r="2" fill="#10202a"/><path d="M-42 8C-34 -30 28 -32 38 6C20 16 -24 18 -42 8Z" fill="#4d7a3a"/></svg>
+flipper.svg  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -10 52 24"><path d="M4 -6C-14 -8 -34 -2 -42 10C-24 12 -6 10 4 6Z" fill="#7fae5a"/></svg>
+bubble.svg   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12"><circle cx="0" cy="0" r="5" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="1"/></svg>
+```
+
+- **Joints:** draw a moving part with its joint at `0 0`, and put that point on the body with `at`. `swing` turns it there. For a
+  leg with a knee, use two parts; opposite legs get `"phase"` 0 and 0.5.
+- **Bubbles that stay where they were let out:** one screen height is `units` / `size` = 100 / 0.16 = 625 units. A puff lives
+  `count` / `rate` = 12 / 3 = 4 seconds, in which the turtle goes 0.06 x 4 x 625 = 150 units, so `to` goes back 150.
+- **Seeing it:** the picture `submit_module` answers with is taken 5 seconds in, when a visitor is seldom there. To look at its
+  drawing first, submit a trial with `"motion": { "type": "still" }`, then the real one under the same id.
 
 ## Sharing a module
 
