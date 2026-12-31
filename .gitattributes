@@ -8,3 +8,4 @@
 *.svg text
 *.png binary
 *.ico binary
+*.zip binary

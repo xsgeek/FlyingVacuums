@@ -12,6 +12,10 @@
 
 ![A fleet of flying vacuum cleaners over a starry sky](docs/images/module-vacuums.png)
 
+### 🐠 [See and download the finished modules](https://github.com/xsgeek/FlyingVacuums/wiki/Finished-Modules)
+
+Every module so far, with a picture, its settings and a zip to download.
+
 > [!IMPORTANT]
 > **Breaking change in 0.3.0: every module is a data file now, and modules written in C++ are gone.**
 >
@@ -47,7 +51,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## What it does now
 
-- **Five modules**, each with options (all of them [made of data](#modules-are-data)):
+- **Six modules**, each with options (all of them [made of data](#modules-are-data)):
 
   | Module | Options |
   |---|---|
@@ -56,6 +60,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
   | **Star Field Warp**: a scene: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
   | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
   | **Quiet Snow**: a scene: snow drifts down through a deep blue night, swaying as it falls | Speed, density, sway |
+  | **Aquarium** (new, after 0.3.0): a scene: twenty kinds of tropical fish over a pebbly sea floor with crabs, starfish and sand dollars. The floor and the water keep moving, to be kind to the screen | Number of fish (5 to 50), speed |
 
   Or **Cycle** through them in the order of the list (picking up where it stopped last time), or play them in
   **Random** order, each for a time span you set (1 to 120 minutes) and with its own settings.
@@ -70,7 +75,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
 
 ## Modules are data
 
-**Modules are data; no module contains code.** That goes for the five that come with it, the vacuums included, and for
+**Modules are data; no module contains code.** That goes for the six that come with it, the vacuums included, and for
 every module that you or an AI add. A module is a *scene*: a text file that says which pictures to show and how they
 move, plus the pictures as SVG. The screen saver is the player: it reads the scene and does the moving. More about it, and what
 changed in 0.3.0: [Modules are data](https://github.com/xsgeek/FlyingVacuums/wiki/Modules-Are-Data).

@@ -137,7 +137,9 @@ public sealed class ModuleZipTests
         inbox.Failed += (file, _) => failed.Add(file);
 
         // A zip, a folder, a bad zip, the id of a bundled scene, and a folder that is not a module (left alone).
-        Zip(@"modules\one.zip", ("scene.json", Scene("zip-one")), ("star.svg", Star));
+        // The first zip is marked as Windows marks a download: it needs no "Unblock".
+        var one = Zip(@"modules\one.zip", ("scene.json", Scene("zip-one")), ("star.svg", Star));
+        File.WriteAllText(one + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");
         var folder = Directory.CreateDirectory(Path.Combine(data, "modules", "Folder Two")).FullName;
         File.WriteAllText(Path.Combine(folder, "scene.json"), Scene("folder-two"));
         File.WriteAllText(Path.Combine(folder, "star.svg"), Star);
@@ -174,6 +176,30 @@ public sealed class ModuleZipTests
         drafts.NewInModulesFolder();
         Directory.CreateDirectory(Path.Combine(drafts.ModulesFolder, "zip-one"));
         Assert.IsFalse(drafts.IsApproved("zip-one"));
+    }
+
+    // tools\Make-Modules.ps1 makes them: run it again after changing a scene.
+    [TestMethod]
+    public void TheFinishedModulesAreGoodAndUpToDate()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "finished-modules"))) root = root.Parent;
+        Assert.IsNotNull(root);
+        static string Lines(string text) => text.Replace("\r\n", "\n");
+        foreach (var path in Directory.GetFiles(Path.Combine(root.FullName, "finished-modules"), "*.zip"))
+        {
+            var module = ModuleZip.Read(path);
+            Assert.AreEqual(Path.GetFileNameWithoutExtension(path), module.Scene["id"]!.GetValue<string>());
+            foreach (var (file, svg) in module.Pictures) Assert.IsEmpty(SvgCheck.Check(file, svg), file);
+        }
+        foreach (var folder in Directory.GetDirectories(Path.Combine(root.FullName, "scenes")))
+        {
+            var id = Path.GetFileName(folder);
+            var module = ModuleZip.Read(Path.Combine(root.FullName, "finished-modules", id + ".zip"));
+            Assert.IsTrue(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(Path.Combine(folder, "scene.json"))), module.Scene), id);
+            foreach (var (file, svg) in module.Pictures)
+                Assert.AreEqual(Lines(File.ReadAllText(Path.Combine(folder, file))), Lines(svg), $"{id}: {file}");
+        }
     }
 
     [TestMethod]
