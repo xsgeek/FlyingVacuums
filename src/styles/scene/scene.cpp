@@ -380,15 +380,16 @@ struct Reader {
         if (!v.is_object()) return fail(path, "must be an object");
         std::string type;
         if (!text(v, path + ".", "type", type, 1, 16)) return;
-        static const char* const names[] = {"spin", "pulse", "fade", "twinkle", "bend", "flap", "bob", "flicker"};
+        static const char* const names[] = {"spin", "pulse", "fade", "twinkle", "bend", "flap", "bob", "flicker", "swing"};
         int found = -1;
-        for (int i = 0; i < 8; ++i)
+        for (int i = 0; i < 9; ++i)
             if (type == names[i]) found = i;
         if (found == (in_part ? 6 : 7)) return fail(path + ".type", in_part ? "bob is for groups, not parts" : "flicker is for parts, not groups");
         if (found < 0)
             return fail(path + ".type", std::string("one of spin, pulse, fade, twinkle, bend, flap") +
-                                            (in_part ? ", flicker" : version >= 2 ? ", bob" : ""));
+                                            (in_part ? ", flicker" : version >= 2 ? ", bob" : "") + (version >= 4 ? ", swing" : ""));
         if (found == 6 && version < 2) return fail(path + ".type", "bob needs \"format\": 2");
+        if (found == 8 && version < 4) return fail(path + ".type", "swing needs \"format\": 4");
         a.type = static_cast<Animation>(found);
         if (in_part) plain(v, path, "phase", a.phase, 0, 1);
         else if (v.find("phase")) fail(path + ".phase", "only in a part's animations");
@@ -401,6 +402,12 @@ struct Reader {
         if (a.type == Animation::spin) {
             known_keys(v, path, {"type", "speed", "phase"});
             number(v, path, "speed", a.speed, -720, 720, true);
+            return;
+        }
+        if (a.type == Animation::swing) {
+            known_keys(v, path, {"type", "rate", "degrees", "phase"});
+            number(v, path, "rate", a.rate, 0, 10, true);
+            number(v, path, "degrees", a.depth, 0, 180, true);
             return;
         }
         const bool bends = a.type == Animation::bend || a.type == Animation::flap;
@@ -531,7 +538,7 @@ struct Reader {
         if (const Value* streak = v.find("streak")) {
             p.shape = Shape::streak;
             for (const Animate& a : p.animations)
-                if (a.type == Animation::spin || a.type == Animation::flicker) return fail(path + ".animations", "a streak cannot spin or flicker");
+                if (a.type == Animation::spin || a.type == Animation::swing || a.type == Animation::flicker) return fail(path + ".animations", "a streak cannot spin, swing or flicker");
             if (!two_numbers(*streak, 0, 2, p.length)) fail(path + ".streak", "[length at the centre, length at the end], each from 0 to 2");
             if (v.find("angle")) fail(path + ".angle", "not with streak, which turns the picture itself");
         }

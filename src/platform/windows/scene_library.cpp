@@ -134,8 +134,10 @@ const Bundled bundled[] = { // in the order of the module list
       {"coral-grouper.svg", "SCENE_AQUARIUM_CORAL_GROUPER"},
       {"six-line-wrasse.svg", "SCENE_AQUARIUM_SIX_LINE_WRASSE"},
       {"spotted-puffer.svg", "SCENE_AQUARIUM_SPOTTED_PUFFER"},
-      {"diver-leg.svg", "SCENE_AQUARIUM_DIVER_LEG"},
+      {"diver-thigh.svg", "SCENE_AQUARIUM_DIVER_THIGH"},
+      {"diver-shin.svg", "SCENE_AQUARIUM_DIVER_SHIN"},
       {"diver.svg", "SCENE_AQUARIUM_DIVER"},
+      {"diver-head.svg", "SCENE_AQUARIUM_DIVER_HEAD"},
       {"diver-arm.svg", "SCENE_AQUARIUM_DIVER_ARM"},
       {"bubble.svg", "SCENE_AQUARIUM_BUBBLE"}}},
 };

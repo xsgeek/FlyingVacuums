@@ -466,7 +466,7 @@ def crab():
 
 
 # The diver, facing right, about the middle: the hips are at (-15, 0). The arm hangs from the shoulder at y = 0 and the leg
-# reaches back from the hip at x = 0, so that each can move by itself.
+# reaches back from the hip and the knee at x = 0, so that each can move by itself.
 
 SUIT, SEAM, TRIM = "#1d2638", "#0a0f1a", "#19b7c9"
 
@@ -478,40 +478,46 @@ def limb(points, w, colour):
 
 
 def diver():
-    # Leg and fin.
-    blade = "M-76 -7C-92 -10 -118 -13 -134 -11C-138 -4 -138 5 -133 12C-116 11 -92 8 -76 6Z"
-    save("diver-leg", (-140, -18, 156, 36),
-         limb([(4, 0), (-44, 3)], 19, SUIT) + limb([(-44, 3), (-78, 0)], 14, SUIT) + line([(2, -3), (-40, 0), (-74, -2)], "#40506e", 3) +
+    # The thigh, from the hip at (0, 0) back to the knee, and the lower leg with its fin, from the knee at (0, 0).
+    save("diver-thigh", (-58, -14, 74, 32), limb([(4, 0), (-44, 3)], 18, SUIT) + line([(2, -3), (-20, -1.5), (-42, 0)], "#40506e", 3))
+    blade = "M-32 -7C-48 -10 -74 -13 -90 -11C-94 -4 -94 5 -89 12C-72 11 -48 8 -32 6Z"
+    save("diver-shin", (-96, -18, 108, 36),
+         limb([(0, 0), (-34, 0)], 14, SUIT) + line([(-4, -3), (-18, -2.6), (-30, -2)], "#40506e", 2.6) +
          f'<path d="{blade}" fill="url(#f)" stroke="#7a5200" stroke-width="1.6" stroke-linejoin="round"/>'
-         '<path d="M-84 -4L-130 -7M-84 0L-132 0M-84 3L-129 7" fill="none" stroke="#8a5c00" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>' +
-         limb([(-70, 0), (-84, 0)], 13, "#e8a40c") + line([(-46, -6), (-47, 2), (-46, 11)], TRIM, 3),
+         '<path d="M-40 -4L-86 -7M-40 0L-88 0M-40 3L-85 7" fill="none" stroke="#8a5c00" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>' +
+         limb([(-26, 0), (-40, 0)], 13, "#e8a40c") + line([(-14, -6.5), (-15, 0), (-14, 6.5)], TRIM, 3),
          '<linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe24a"/><stop offset="1" stop-color="#f0a80e"/></linearGradient>')
     # Arm, with a watch and a glove.
     save("diver-arm", (-12, -10, 66, 50),
          limb([(0, 0), (9, 25)], 14, SUIT) + limb([(9, 25), (36, 27)], 11, SUIT) + line([(-2, 2), (3, 14), (6, 23)], "#40506e", 2.6) +
          line([(27, 21), (28, 27), (27, 33)], "#f2f5fa", 4) + limb([(38, 27), (45, 25)], 10, "#33415c") + limb([(40, 23), (47, 19)], 4, "#33415c"))
-    # Tank, body, vest, hood, mask and regulator.
+    # Tank, body and vest.
     torso = "M-24 -11C-6 -17 30 -21 52 -18C66 -16 72 -8 68 2C62 13 34 17 6 15C-10 14 -22 12 -26 7C-30 0 -30 -6 -24 -11Z"
     vest = "M4 -18C22 -21 42 -20 55 -17C64 -12 66 -4 62 5C52 14 30 17 8 15C2 6 1 -8 4 -18Z"
     tank = ('<rect x="-20" y="-41" width="76" height="22" rx="10.5" fill="url(#t)" stroke="#7a5200" stroke-width="1.6"/>'
             '<path d="M-6 -41V-19M36 -41V-19" fill="none" stroke="#1a2030" stroke-width="4"/>'
             '<rect x="55" y="-34" width="9" height="8" rx="2" fill="#aeb8c6" stroke="#3c4658" stroke-width="1.4"/><rect x="60" y="-39" width="6" height="7" rx="2" fill="#252c3a"/>')
-    head = (f'<path d="M62 -14L78 -12" stroke="{SUIT}" stroke-width="19" stroke-linecap="round"/>' + dot(88, -13, 18, SEAM, 17) + dot(88, -13, 17, SUIT, 16) +
-            blob("M92 -27C102 -26 107 -18 106 -9C105 -2 99 3 93 2C89 -6 88 -18 92 -27Z", "#e8b48c") + line([(74, -21), (82, -25), (92, -24)], "#40506e", 2.6))
-    mask = ('<path d="M72 -17L92 -19" stroke="#0a0f1a" stroke-width="4.4" stroke-linecap="round"/>'
-            '<path d="M91 -26C99 -29 109 -26 110 -20C111 -14 108 -10 104 -10C99 -9 93 -10 91 -13C89 -17 89 -23 91 -26Z" fill="url(#m)" stroke="#ff6a1e" stroke-width="3"/>'
-            '<path d="M96 -23L101 -24.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>')
-    hose = ('<path d="M62 -31C74 -32 66 3 82 6C92 8 98 2 104 -3" fill="none" stroke="#05080e" stroke-width="4.6" stroke-linecap="round"/>'
-            '<path d="M62 -31C74 -32 66 3 82 6C92 8 98 2 104 -3" fill="none" stroke="#3a465c" stroke-width="2" stroke-linecap="round"/>')
-    regulator = dot(105, -4, 6.6, "#0a0f1a", 6) + dot(106, -4, 4.6, "#8e9bb0", 4.2) + dot(106.6, -4.4, 2, "#dfe6f0")
-    save("diver", (-34, -46, 158, 66),
+    save("diver", (-34, -46, 110, 66),
          tank + f'<path d="{torso}" fill="{SUIT}" stroke="{SEAM}" stroke-width="1.6"/>' + line([(-20, 3), (-8, 7), (4, 8)], TRIM, 3) +
          f'<path d="{vest}" fill="url(#v)" stroke="#5a1408" stroke-width="1.6"/>' + line([(20, -19), (16, 0), (22, 15)], "#5a1408", 3) + line([(48, -18), (43, -4), (47, 12)], "#5a1408", 3) +
-         '<rect x="24" y="1" width="15" height="10" rx="2.5" fill="#a82a12" stroke="#5a1408" stroke-width="1.2"/>' + line([(8, -13), (30, -16), (54, -13)], "#ffb48a", 2.4) +
-         head + mask + hose + regulator,
+         '<rect x="24" y="1" width="15" height="10" rx="2.5" fill="#a82a12" stroke="#5a1408" stroke-width="1.2"/>' + line([(8, -13), (30, -16), (54, -13)], "#ffb48a", 2.4),
          '<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="0.35" stop-color="#ffd21e"/><stop offset="1" stop-color="#b87a04"/></linearGradient>'
-         '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7440"/><stop offset="1" stop-color="#b8300f"/></linearGradient>'
-         '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f6ff"/><stop offset="1" stop-color="#3a9cc4"/></linearGradient>')
+         '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7440"/><stop offset="1" stop-color="#b8300f"/></linearGradient>')
+    # The head, upright on its neck, whose foot is at (0, 0): hood, face, mask, regulator, and the hose from the tank.
+    hood = "M26 -45C10 -48 0 -38 1 -25C2 -15 6 -8 13 -4C19 -1 25 -1 30 -4C24 -9 22 -16 23 -24C24 -33 27 -39 33 -42C31 -44 29 -45 26 -45Z"
+    face = "M33 -42C37 -39 38 -35 38 -31L42 -20C42 -18 40 -17 38 -16L39 -10C38 -5 34 -3 30 -4C24 -9 22 -16 23 -24C24 -33 27 -39 33 -42Z"
+    glass = "M27 -37C32 -39 39 -38 41 -35C44 -30 46 -24 45 -19C42 -16 37 -17 35 -20C32 -22 28 -22 27 -25C26 -29 26 -33 27 -37Z"
+    hose = "M-6 -21C-12 -8 2 7 20 8C34 9 44 4 46 -5"
+    save("diver-head", (-16, -50, 74, 66), '<g transform="scale(0.88)">' + limb([(-6, 4), (12, -14)], 18, SUIT) + line([(-7, -4), (0, -11), (4, -16)], "#40506e", 2.4) +
+         f'<path d="{hose}" fill="none" stroke="#05080e" stroke-width="5" stroke-linecap="round"/><path d="{hose}" fill="none" stroke="#3a465c" stroke-width="2.2" stroke-linecap="round"/>'
+         f'<path d="{hood}" fill="{SUIT}" stroke="{SEAM}" stroke-width="1.8" stroke-linejoin="round"/><path d="{face}" fill="#eab88f" stroke="#6b4326" stroke-width="1.2" stroke-linejoin="round"/>' +
+         line([(8, -38), (15, -43), (25, -42)], "#40506e", 2.6) +
+         '<path d="M2 -27L27 -31" fill="none" stroke="#ff6a1e" stroke-width="4.6"/>'
+         f'<path d="{glass}" fill="url(#m)" stroke="#ff6a1e" stroke-width="3.2" stroke-linejoin="round"/>' +
+         dot(37.4, -29, 3.2, "#ffffff", 3.8) + dot(38.8, -28.8, 1.7, "#1a2030", 2.3) + line([(33, -34.6), (37, -35.4), (40, -33.6)], "#4a2c18", 1.6) +
+         line([(30, -35), (29.4, -31), (30, -27)], "#ffffff", 1.6) +
+         limb([(38, -11), (44, -10)], 5, "#33415c") + dot(47, -9.5, 7.4, "#0a0f1a", 8) + dot(47.8, -9.5, 5.4, "#8e9bb0", 6) + dot(48.6, -10, 2.6, "#dfe6f0", 3) + '</g>',
+         '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f6ff"/><stop offset="1" stop-color="#6cc0de"/></linearGradient>')
     save("bubble", (-12, -12, 24, 24), '<circle cx="0" cy="0" r="10" fill="url(#b)" stroke="#e8fbff" stroke-opacity="0.85" stroke-width="1.4"/>'
          '<path d="M-6 -3C-5 -6 -3 -7 0 -7.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' + dot(4, 4.6, 1.5, "#ffffff", opacity=0.7),
          '<radialGradient id="b"><stop offset="0" stop-color="#bff2ff" stop-opacity="0.1"/><stop offset="0.7" stop-color="#bff2ff" stop-opacity="0.22"/><stop offset="1" stop-color="#e6fbff" stop-opacity="0.6"/></radialGradient>')
@@ -525,23 +531,33 @@ def diver_group():
     big, units = 1.15, 160 * FINE
     height = units / DIVER_SIZE  # of the screen, in drawing units
 
-    def at(x, y):
-        return [round(x * big * FINE, 1), round(y * big * FINE, 1)]
+    tilt = -11  # the head end up
 
-    def leg(y, phase, **more):
-        return {"picture": "diver-leg", "at": at(-17, y), "scale": big, **more,
-                "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": phase}]}
+    def at(x, y, ahead=0, above=0):
+        """A place on the level body, once that is tilted, and from there straight ahead and above."""
+        c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        return [round((x * c - y * s + ahead) * big * FINE, 1), round((x * s + y * c - above) * big * FINE, 1)]
+
+    def leg(y, turned, phase, **more):
+        """The lower leg turns about the knee, and its fin trails a little behind. The thigh, over it, holds still."""
+        a = math.radians(turned)
+        knee = (-17 - 44 * math.cos(a) - 3 * math.sin(a), y - 44 * math.sin(a) + 3 * math.cos(a))
+        kick = 0.4  # a second
+        return [{"picture": "diver-shin", "at": at(*knee), "angle": 7 + tilt, "scale": big, **more,
+                 "animations": [{"type": "swing", "rate": kick, "degrees": 15, "phase": phase},
+                                {"type": "flap", "rate": kick, "depth": 0.07, "waves": 0.2, "phase": round((phase + 0.8) % 1, 2)}]},
+                {"picture": "diver-thigh", "at": at(-17, y), "angle": turned + tilt, "scale": big, **more}]
 
     def bubbles(count, rise, scale, phase):
         life = 5.0
-        return {"picture": "bubble", "at": at(110, -8),
+        return {"picture": "bubble", "at": at(64, -11, 42, 10),
                 "trail": {"count": count, "rate": round(count / life, 3), "from": [0, 0], "to": [round(-DIVER_SPEED * life * height), round(-rise * life * height)],
                           "scale": scale, "opacity": [0.95, 0.7], "phase": phase, "bursts": {"every": 4.6, "lasts": 1.9}, "wobble": 7 * FINE, "vary": 0.5}}
     return {"count": 1, "low": 0, "size": DIVER_SIZE, "units": units, "band": [0.28, 0.5],
             "motion": {"type": "cross", "speed": DIVER_SPEED, "angle": [-1.5, 1.5], "both_ways": True, "rest": [60, 180]},
             "animations": [{"type": "bob", "rate": 0.09, "height": 0.022}],
-            "parts": [leg(-3, 0.5, tint="#a8b0c0"), leg(4, 0), {"picture": "diver", "scale": big},
-                      {"picture": "diver-arm", "at": at(50, -3), "scale": big, "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]},
+            "parts": [*leg(-3, 3, 0.5, tint="#a8b0c0"), *leg(4, -3, 0), {"picture": "diver-head", "at": at(64, -11), "scale": big}, {"picture": "diver", "scale": big, "angle": tilt},
+                      {"picture": "diver-arm", "at": at(50, -3), "scale": big, "angle": tilt, "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]},
                       bubbles(16, 0.16, [0.5, 1.7], 0), bubbles(16, 0.145, [0.4, 1.2], 0.4), bubbles(16, 0.135, [0.25, 0.8], 0.7), bubbles(16, 0.15, [0.15, 0.5], 0.2)]}
 
 
@@ -554,7 +570,7 @@ def scene():
         for p in fish_parts(f):
             if p["picture"] != f["id"] and p["picture"] not in fin_names:
                 fin_names.append(p["picture"])
-    pictures += sorted(fin_names) + [f["id"] for f in FISH] + ["diver-leg", "diver", "diver-arm", "bubble"]
+    pictures += sorted(fin_names) + [f["id"] for f in FISH] + ["diver-thigh", "diver-shin", "diver-head", "diver", "diver-arm", "bubble"]
     lying = {"type": "ground", "from": 0.875, "to": 0.985}
     return {
         "format": 4,

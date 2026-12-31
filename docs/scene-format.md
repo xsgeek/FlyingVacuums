@@ -13,8 +13,8 @@ play as they always did.
 and face ahead (`both_ways`), a `band` of the screen to keep to, a `shuffle`d lineup, `soft` pictures, and room for more
 pictures and variants. The Aquarium (`scenes/aquarium`) uses all of it. Keys that need it are marked **(3)**.
 
-**Format 4** adds visitors that come now and then, on one screen at a time (`rest`), and trails that come in bursts, wobble
-and vary, such as a diver's breath. The Aquarium's diver uses all of it. Keys that need it are marked **(4)**.
+**Format 4** adds visitors that come now and then, on one screen at a time (`rest`), trails that come in bursts, wobble
+and vary, such as a diver's breath, and joints that `swing`. The Aquarium's diver uses all of it. Keys that need it are marked **(4)**.
 
 For a new scene, use the lowest format that has what it needs: 0.3.0 and older savers cannot play format 3, and 0.4.0
 cannot play format 4.
@@ -278,6 +278,7 @@ Rates are cycles a second, before `speed`. Each copy starts at its own point in 
 | `bend` | `rate`, `depth` (0 to 1), `waves` (0 to 3, default 0.5) | Waves the picture from side to side, more towards its bottom; the top (y = 0 of the viewBox) stays put. |
 | `flap` | `rate`, `depth`, `waves` | The same along x: the left edge (x = 0) stays put. For wings and flags. |
 | `bob` **(2)** | `rate`, `height` (0 to 0.2, screen heights) | Rises and falls. For groups only. |
+| `swing` **(4)** | `rate`, `degrees` (0 to 180) | Turns back and forth about its middle (x = 0, y = 0 of the picture), by `degrees` each way, like a knee or a pendulum. |
 | `flicker` **(2)** | `rate`, `depth` (0 to 0.9) | Stretches and shrinks the picture along its x, unevenly, like a flame. For parts only. |
 
 A group or part has at most one `bend` or `flap`; a part's own takes the place of its group's.

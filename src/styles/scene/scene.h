@@ -48,13 +48,13 @@ struct Number {
 };
 
 enum class Motion { still, drift, fall, orbit, wander, path, radiate, cross, ground };
-enum class Animation { spin, pulse, fade, twinkle, bend, flap, bob, flicker };
+enum class Animation { spin, pulse, fade, twinkle, bend, flap, bob, flicker, swing };
 
 struct Animate {
     Animation type = Animation::spin;
     Number speed; // spin: degrees a second
     Number rate;  // the others: cycles a second
-    Number depth; // pulse: of the size; fade, twinkle: of the opacity; bend, flap: of the picture's height or width
+    Number depth; // pulse: of the size; fade, twinkle: of the opacity; bend, flap: of the picture's height or width; swing: degrees
     Number waves; // bend, flap
     float phase = 0; // in a part: how far into its cycle it starts
 };

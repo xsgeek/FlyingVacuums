@@ -56,7 +56,9 @@
     {"id": "coral-grouper", "file": "coral-grouper.svg"},
     {"id": "six-line-wrasse", "file": "six-line-wrasse.svg"},
     {"id": "spotted-puffer", "file": "spotted-puffer.svg"},
-    {"id": "diver-leg", "file": "diver-leg.svg"},
+    {"id": "diver-thigh", "file": "diver-thigh.svg"},
+    {"id": "diver-shin", "file": "diver-shin.svg"},
+    {"id": "diver-head", "file": "diver-head.svg"},
     {"id": "diver", "file": "diver.svg"},
     {"id": "diver-arm", "file": "diver-arm.svg"},
     {"id": "bubble", "file": "bubble.svg"}
@@ -1089,23 +1091,34 @@
       "animations": [{"type": "bob", "rate": 0.09, "height": 0.022}],
       "parts": [
         {
-          "picture": "diver-leg",
-          "at": [-58.6, -10.3],
+          "picture": "diver-shin",
+          "at": [-208.4, 32.4],
+          "angle": -4,
           "scale": 1.15,
           "tint": "#a8b0c0",
-          "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": 0.5}]
+          "animations": [{"type": "swing", "rate": 0.4, "degrees": 15, "phase": 0.5}, {"type": "flap", "rate": 0.4, "depth": 0.07, "waves": 0.2, "phase": 0.3}]
         },
+        {"picture": "diver-thigh", "at": [-59.5, 1.0], "angle": -8, "scale": 1.15, "tint": "#a8b0c0"},
         {
-          "picture": "diver-leg",
-          "at": [-58.6, 13.8],
+          "picture": "diver-shin",
+          "at": [-199.7, 71.5],
+          "angle": -4,
           "scale": 1.15,
-          "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": 0}]
+          "animations": [{"type": "swing", "rate": 0.4, "degrees": 15, "phase": 0}, {"type": "flap", "rate": 0.4, "depth": 0.07, "waves": 0.2, "phase": 0.8}]
         },
-        {"picture": "diver", "scale": 1.15},
-        {"picture": "diver-arm", "at": [172.5, -10.3], "scale": 1.15, "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]},
+        {"picture": "diver-thigh", "at": [-54.9, 24.7], "angle": -14, "scale": 1.15},
+        {"picture": "diver-head", "at": [209.5, -79.4], "scale": 1.15},
+        {"picture": "diver", "scale": 1.15, "angle": -11},
+        {
+          "picture": "diver-arm",
+          "at": [167.4, -43.1],
+          "scale": 1.15,
+          "angle": -11,
+          "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]
+        },
         {
           "picture": "bubble",
-          "at": [379.5, -27.6],
+          "at": [354.4, -113.9],
           "trail": {
             "count": 16,
             "rate": 3.2,
@@ -1121,7 +1134,7 @@
         },
         {
           "picture": "bubble",
-          "at": [379.5, -27.6],
+          "at": [354.4, -113.9],
           "trail": {
             "count": 16,
             "rate": 3.2,
@@ -1137,7 +1150,7 @@
         },
         {
           "picture": "bubble",
-          "at": [379.5, -27.6],
+          "at": [354.4, -113.9],
           "trail": {
             "count": 16,
             "rate": 3.2,
@@ -1153,7 +1166,7 @@
         },
         {
           "picture": "bubble",
-          "at": [379.5, -27.6],
+          "at": [354.4, -113.9],
           "trail": {
             "count": 16,
             "rate": 3.2,

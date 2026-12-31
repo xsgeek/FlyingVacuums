@@ -472,6 +472,7 @@ Pose pose(const State& s, const Thing& t, const std::vector<Animate>& animations
         const float cycle = rate * s.clock + phase;
         switch (a.type) {
         case Animation::spin: out.angle += (in_part ? 360 * a.phase : 360 * phase) + a.speed.at(t.u[base], s.values) * s.clock; break;
+        case Animation::swing: out.angle += depth * std::sin(2 * pi * cycle); break;
         case Animation::pulse: out.size *= 1 + depth * std::sin(2 * pi * cycle); break;
         case Animation::fade: out.alpha *= 1 - depth * (0.5f + 0.5f * std::sin(2 * pi * cycle)); break;
         case Animation::twinkle:

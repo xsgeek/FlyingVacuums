@@ -895,6 +895,32 @@ void diver_tests(const fv_style_api* api) {
     check(right_speed, "diver: a little faster than the fastest fish");
     check(bobs, "diver: drifts up and down");
 
+    // The kick: the lower legs turn about their knees, slowly, and one goes up as the other comes down.
+    {
+        void* k = api->create(5);
+        api->resize(k, 1600, height);
+        float apart_most = 0, apart_least = 0;
+        int crossings = 0;
+        float seen_for = 0, last = 0;
+        for (int step = 0; step < 20000 && seen_for < 20; ++step) {
+            api->update(k, 0.05f);
+            fv_frame f{storage.data(), 0, info.max_instances, 1600, height};
+            api->emit(k, &f);
+            std::vector<float> angles;
+            for (uint32_t i = 0; i < f.count; ++i)
+                if (named(storage[i], "scene:aquarium:diver-shin"))
+                    angles.push_back(std::atan2(storage[i].m.b, std::fabs(storage[i].m.a)) * 57.29578f * (storage[i].m.a < 0 ? -1.0f : 1.0f));
+            if (angles.size() != 2) continue;
+            const float apart = std::fabs(angles[0]) < 90 ? angles[0] - angles[1] : 0;
+            if (seen_for > 0 && (apart > 0) != (last > 0)) ++crossings;
+            last = apart;
+            seen_for += 0.05f;
+            apart_most = std::max(apart_most, apart), apart_least = std::min(apart_least, apart);
+        }
+        api->destroy(k);
+        check(apart_most > 20 && apart_least < -20 && crossings >= 12 && crossings <= 20, "diver: the legs scissor slowly at the knees");
+    }
+
     // Breathing: count the small new bubbles near the mouth, step by step.
     void* s = api->create(5);
     api->resize(s, 1600, height);
@@ -906,7 +932,7 @@ void diver_tests(const fv_style_api* api) {
         api->emit(s, &f);
         float mouth = -1;
         for (uint32_t i = 0; i < f.count; ++i)
-            if (named(storage[i], "scene:aquarium:diver")) mouth = storage[i].m.f;
+            if (named(storage[i], "scene:aquarium:diver-head")) mouth = storage[i].m.f;
         if (mouth < 0) continue;
         seen += 0.05f;
         bool fresh = false;
@@ -963,6 +989,11 @@ void aquarium_tests(const std::wstring& root) {
     check(error_4(trail + R"("bursts": {"every": 4, "lasts": 2}, "wobble": 0.1, "vary": 0.5}}])").empty() &&
               error_4(trail + R"("bursts": {"every": 2, "lasts": 4}}}])") == "groups[0].parts[0].trail.bursts: lasts must be at most every",
           "format 4: bursts, wobble and vary");
+    const std::string swing = R"("count": 1, "motion": {"type": "still"}, "parts": [{"picture": "dot", "animations": [{"type": "swing", "rate": 0.4, "degrees": )";
+    check(error_4(swing + "14}]}]").empty() && error_4(swing + "200}]}]") == "groups[0].parts[0].animations[0].degrees: must be from 0 to 180 (it is 200)" &&
+              error("", R"("motion": {"type": "still"}, "parts": [{"picture": "dot", "animations": [{"type": "swing", "rate": 1, "degrees": 10}]}])") ==
+                  "groups[0].parts[0].animations[0].type: swing needs \"format\": 4",
+          "format 4: swing");
 
     const fv_style_api* api = load_bundled(root + L"scenes\\aquarium");
     check(api != nullptr, "aquarium: it loads");
