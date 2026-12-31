@@ -237,6 +237,9 @@ built-in scene player module, so nothing an AI writes ever runs as code inside t
   screen's area, sizes by its shorter side, and a scene's own speed and density range. For the vacuums it also has wings
   (`hinge`), cords, smoke (`trail`), variants of a thing, drop-down options and an even spread from far to near. Format 1
   files are read as before.
+- **Visitors** (`rest`, format 4), such as the Aquarium's diver: each monitor plays its own copy of a scene, and the copies
+  share one `Visit` for each group that visits, so there is one visitor on all monitors together. Full screen, the seed
+  comes from the clock, so that waits and places differ each time; windows and snapshots always use the same one.
 - **The vacuums** are the scene `scenes/vacuums`, embedded in the `.scr`; it is the default module. `views3d.py` writes
   the places where its moving parts attach, and its pictures.
 - **One atlas scale.** Every picture of a module is baked at one scale. In a group with `units`, a part drawn up to half

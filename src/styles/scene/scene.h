@@ -12,7 +12,7 @@
 
 namespace fv::scene {
 
-inline constexpr int format_version = 3; // the newest; older files play as they always did
+inline constexpr int format_version = 4; // the newest; older files play as they always did
 
 // Limits. A scene over any of them is refused with a message that says which.
 inline constexpr std::size_t max_scene_bytes = 64 * 1024;        // scene.json
@@ -86,6 +86,8 @@ struct Part {
     float end_scale = 1;
     int puffs = 0;          // trail
     float from[2] = {0, 0}, grow[2] = {1, 1}, fade[2] = {1, 0}, phase = 0; // trail
+    float every = 0, lasts = 0; // trail: puffs come only in the first `lasts` seconds of every `every`; 0: always
+    float wobble = 0, vary = 0; // trail: how far puffs swing sideways, and how much smaller some are
 
     int drawn() const { return shape == Shape::cord ? cord_pieces + (end >= 0) : shape == Shape::trail ? puffs : 1; }
 };
@@ -121,6 +123,8 @@ struct Group {
     Number angle;         // drift, cross: the heading in degrees, 0 = right, 90 = down
     bool both_ways = false; // drift, cross: half of them go the other way across, drawn as in a mirror
     std::array<float, 2> band{0, 1}; // where things start, from top to bottom, in shares of the screen's height
+    bool visits = false;  // cross: it comes in now and then, on one screen at a time
+    std::array<float, 2> rest{0, 0}; // visits: seconds with nobody there, picked anew each time
     float from = 0, to = 1; // ground: the far and near edges of the part it covers, in shares of the screen's height
     Number sway, sway_rate; // fall
     Number radius;        // orbit: screen heights from the centre

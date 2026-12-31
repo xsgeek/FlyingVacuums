@@ -261,6 +261,24 @@ FISH = [
     fish("lionfish", 112, 27, 28, 8, ("#a8281c", "#d8482c", "#f4b48c"),
          "".join(bar(x, w, "#fff2e0", 3) for x, w in ((36, 3), (28, 3), (17, 4), (8, 2.4), (-2, 4), (-11, 2.4), (-20, 4), (-29, 2.4), (-38, 4), (-48, 3))),
          "tail-round", "back-quills", ("#ffd8b8", "#e8603c", "#f4b08c", "#e8704a"), 1.05, scales=False, side="side-quills"),
+    fish("bicolour-angelfish", 108, 32, 31, 9, ("#f4b800", "#ffd824", "#ffe75a"),
+         blob("M12 -44Q2 0 12 44L-42 44Q-34 0 -42 -44Z", "#1a2fae") + blob("M12 -44Q2 0 12 44L4 44Q-6 0 4 -44Z", "#3452dc") +
+         blob("M30 -40L46 -40Q42 -22 44 -13L34 -13Q36 -24 30 -40Z", "#1a2fae"),
+         "tail-round", "back-long", ("#ffdc30", "#2844cc", "#2844cc", "#ffe25c"), 0.9, scales=False),
+    fish("foxface", 112, 31, 30, 7, ("#f0ac00", "#ffcf14", "#ffe04e"),
+         blob("M24 -44Q12 -4 22 44L70 44L70 -44Z", "#fdfbf2") + blob("M70 -1L30 -40L14 -40Q30 -20 44 0L62 6Z", "#17131a") +
+         blob("M22 44Q12 10 18 2Q34 10 40 44Z", "#17131a") + dot(-20, -9, 7, "#3a2410", 5.5, 0.8),
+         "tail-fan", "back-spiny", ("#ffd020", "#f6b80c", "#ffd84a", "#fff0b0"), 0.95, beak=7, ny=4, scales=False, eye_back=20),
+    fish("coral-grouper", 132, 32, 31, 12, ("#b81c14", "#e63a22", "#ff7a50"),
+         "".join(bar(x, 13, "#8e120e", 3) for x in (-46, -14, 18)).replace("/>", ' fill-opacity="0.3"/>') + dots("#0d3f86", 2.6, 13, -64, 56, -30, 28) + dots("#8fe0ff", 1.5, 13, -64, 56, -30, 28),
+         "tail-round", "back-spiny", ("#d42c1c", "#c4261a", "#e2482c", "#f06a44"), 1.12, lips="#ff9a78", nose=0.7, eye=5.6, eye_back=24, eye_y=-10, peak=10, scales=False),
+    fish("six-line-wrasse", 104, 19, 18, 8, ("#7a2cc0", "#a63ed8", "#d676e8"),
+         "".join(line([(-66, -15 + i * 5.6), (-10, -17 + i * 6.2), (34, -11 + i * 4)], "#ff9424", 2.6) for i in range(6)) +
+         line([(52, -9), (34, -6), (16, -6)], "#ffe0a0", 1.8) + dot(-44, 0, 4.4, "#1a0c2a"),
+         "tail-fan", "back-long", ("#58d08c", "#c860d8", "#c860d8", "#e6a0f0"), 0.74, scales=False, iris="#ff5a3c", eye=5, eye_back=16, nose=0.4),
+    fish("spotted-puffer", 92, 32, 35, 8, ("#3c4a78", "#c8b888", "#fff8e4"),
+         dots("#28345c", 3.2, 13, -44, 26, -32, 2) + dots("#5a6a9c", 1.4, 9, -44, 30, 4, 14) + line([(40, 12), (24, 20), (4, 22)], "#ffffff", 2),
+         "tail-round", "back-long", ("#d8c078", "#c8b070", "#e4d090", "#efe0a8"), 0.84, scales=False, nose=0.95, eye=8, eye_y=-11, eye_back=20, iris="#4ed0a0", lips="#f0c8a0"),
 ]
 
 
@@ -447,6 +465,86 @@ def crab():
              f'<path d="{claw}" fill="#f25c30" stroke="#7a1c10" stroke-width="1.8" stroke-linejoin="round"/>' + dot(s * 17, -22, 3.4, "#ffb07a", 5, 0.6))
 
 
+# The diver, facing right, about the middle: the hips are at (-15, 0). The arm hangs from the shoulder at y = 0 and the leg
+# reaches back from the hip at x = 0, so that each can move by itself.
+
+SUIT, SEAM, TRIM = "#1d2638", "#0a0f1a", "#19b7c9"
+
+
+def limb(points, w, colour):
+    d = f"M{n(points[0][0])} {n(points[0][1])}" + "".join(f"L{n(x)} {n(y)}" for x, y in points[1:])
+    return (f'<path d="{d}" fill="none" stroke="{SEAM}" stroke-width="{n(w + 2)}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{n(w)}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def diver():
+    # Leg and fin.
+    blade = "M-76 -7C-92 -10 -118 -13 -134 -11C-138 -4 -138 5 -133 12C-116 11 -92 8 -76 6Z"
+    save("diver-leg", (-140, -18, 156, 36),
+         limb([(4, 0), (-44, 3)], 19, SUIT) + limb([(-44, 3), (-78, 0)], 14, SUIT) + line([(2, -3), (-40, 0), (-74, -2)], "#40506e", 3) +
+         f'<path d="{blade}" fill="url(#f)" stroke="#7a5200" stroke-width="1.6" stroke-linejoin="round"/>'
+         '<path d="M-84 -4L-130 -7M-84 0L-132 0M-84 3L-129 7" fill="none" stroke="#8a5c00" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>' +
+         limb([(-70, 0), (-84, 0)], 13, "#e8a40c") + line([(-46, -6), (-47, 2), (-46, 11)], TRIM, 3),
+         '<linearGradient id="f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe24a"/><stop offset="1" stop-color="#f0a80e"/></linearGradient>')
+    # Arm, with a watch and a glove.
+    save("diver-arm", (-12, -10, 66, 50),
+         limb([(0, 0), (9, 25)], 14, SUIT) + limb([(9, 25), (36, 27)], 11, SUIT) + line([(-2, 2), (3, 14), (6, 23)], "#40506e", 2.6) +
+         line([(27, 21), (28, 27), (27, 33)], "#f2f5fa", 4) + limb([(38, 27), (45, 25)], 10, "#33415c") + limb([(40, 23), (47, 19)], 4, "#33415c"))
+    # Tank, body, vest, hood, mask and regulator.
+    torso = "M-24 -11C-6 -17 30 -21 52 -18C66 -16 72 -8 68 2C62 13 34 17 6 15C-10 14 -22 12 -26 7C-30 0 -30 -6 -24 -11Z"
+    vest = "M4 -18C22 -21 42 -20 55 -17C64 -12 66 -4 62 5C52 14 30 17 8 15C2 6 1 -8 4 -18Z"
+    tank = ('<rect x="-20" y="-41" width="76" height="22" rx="10.5" fill="url(#t)" stroke="#7a5200" stroke-width="1.6"/>'
+            '<path d="M-6 -41V-19M36 -41V-19" fill="none" stroke="#1a2030" stroke-width="4"/>'
+            '<rect x="55" y="-34" width="9" height="8" rx="2" fill="#aeb8c6" stroke="#3c4658" stroke-width="1.4"/><rect x="60" y="-39" width="6" height="7" rx="2" fill="#252c3a"/>')
+    head = (f'<path d="M62 -14L78 -12" stroke="{SUIT}" stroke-width="19" stroke-linecap="round"/>' + dot(88, -13, 18, SEAM, 17) + dot(88, -13, 17, SUIT, 16) +
+            blob("M92 -27C102 -26 107 -18 106 -9C105 -2 99 3 93 2C89 -6 88 -18 92 -27Z", "#e8b48c") + line([(74, -21), (82, -25), (92, -24)], "#40506e", 2.6))
+    mask = ('<path d="M72 -17L92 -19" stroke="#0a0f1a" stroke-width="4.4" stroke-linecap="round"/>'
+            '<path d="M91 -26C99 -29 109 -26 110 -20C111 -14 108 -10 104 -10C99 -9 93 -10 91 -13C89 -17 89 -23 91 -26Z" fill="url(#m)" stroke="#ff6a1e" stroke-width="3"/>'
+            '<path d="M96 -23L101 -24.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>')
+    hose = ('<path d="M62 -31C74 -32 66 3 82 6C92 8 98 2 104 -3" fill="none" stroke="#05080e" stroke-width="4.6" stroke-linecap="round"/>'
+            '<path d="M62 -31C74 -32 66 3 82 6C92 8 98 2 104 -3" fill="none" stroke="#3a465c" stroke-width="2" stroke-linecap="round"/>')
+    regulator = dot(105, -4, 6.6, "#0a0f1a", 6) + dot(106, -4, 4.6, "#8e9bb0", 4.2) + dot(106.6, -4.4, 2, "#dfe6f0")
+    save("diver", (-34, -46, 158, 66),
+         tank + f'<path d="{torso}" fill="{SUIT}" stroke="{SEAM}" stroke-width="1.6"/>' + line([(-20, 3), (-8, 7), (4, 8)], TRIM, 3) +
+         f'<path d="{vest}" fill="url(#v)" stroke="#5a1408" stroke-width="1.6"/>' + line([(20, -19), (16, 0), (22, 15)], "#5a1408", 3) + line([(48, -18), (43, -4), (47, 12)], "#5a1408", 3) +
+         '<rect x="24" y="1" width="15" height="10" rx="2.5" fill="#a82a12" stroke="#5a1408" stroke-width="1.2"/>' + line([(8, -13), (30, -16), (54, -13)], "#ffb48a", 2.4) +
+         head + mask + hose + regulator,
+         '<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="0.35" stop-color="#ffd21e"/><stop offset="1" stop-color="#b87a04"/></linearGradient>'
+         '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7440"/><stop offset="1" stop-color="#b8300f"/></linearGradient>'
+         '<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f6ff"/><stop offset="1" stop-color="#3a9cc4"/></linearGradient>')
+    save("bubble", (-12, -12, 24, 24), '<circle cx="0" cy="0" r="10" fill="url(#b)" stroke="#e8fbff" stroke-opacity="0.85" stroke-width="1.4"/>'
+         '<path d="M-6 -3C-5 -6 -3 -7 0 -7.4" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' + dot(4, 4.6, 1.5, "#ffffff", opacity=0.7),
+         '<radialGradient id="b"><stop offset="0" stop-color="#bff2ff" stop-opacity="0.1"/><stop offset="0.7" stop-color="#bff2ff" stop-opacity="0.22"/><stop offset="1" stop-color="#e6fbff" stop-opacity="0.6"/></radialGradient>')
+
+
+DIVER_SIZE, DIVER_SPEED = 0.21, 0.105  # in screen heights, and a second: the fastest fish does 0.085
+
+
+def diver_group():
+    """One diver, now and then. About 13 breaths a minute, and the bubbles of each go straight up from where it was let out."""
+    big, units = 1.15, 160 * FINE
+    height = units / DIVER_SIZE  # of the screen, in drawing units
+
+    def at(x, y):
+        return [round(x * big * FINE, 1), round(y * big * FINE, 1)]
+
+    def leg(y, phase, **more):
+        return {"picture": "diver-leg", "at": at(-17, y), "scale": big, **more,
+                "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": phase}]}
+
+    def bubbles(count, rise, scale, phase):
+        life = 5.0
+        return {"picture": "bubble", "at": at(110, -8),
+                "trail": {"count": count, "rate": round(count / life, 3), "from": [0, 0], "to": [round(-DIVER_SPEED * life * height), round(-rise * life * height)],
+                          "scale": scale, "opacity": [0.95, 0.7], "phase": phase, "bursts": {"every": 4.6, "lasts": 1.9}, "wobble": 7 * FINE, "vary": 0.5}}
+    return {"count": 1, "low": 0, "size": DIVER_SIZE, "units": units, "band": [0.28, 0.5],
+            "motion": {"type": "cross", "speed": DIVER_SPEED, "angle": [-1.5, 1.5], "both_ways": True, "rest": [60, 180]},
+            "animations": [{"type": "bob", "rate": 0.09, "height": 0.022}],
+            "parts": [leg(-3, 0.5, tint="#a8b0c0"), leg(4, 0), {"picture": "diver", "scale": big},
+                      {"picture": "diver-arm", "at": at(50, -3), "scale": big, "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]},
+                      bubbles(16, 0.16, [0.5, 1.7], 0), bubbles(16, 0.145, [0.4, 1.2], 0.4), bubbles(16, 0.135, [0.25, 0.8], 0.7), bubbles(16, 0.15, [0.15, 0.5], 0.2)]}
+
+
 def scene():
     pictures = ["water-patch", "light-net", "light-ray", "sand-mound", "pebbles-a", "pebbles-b", "pebbles-c",
                 "crab", "crab-claw-left", "crab-claw-right", "starfish", "sand-dollar"]
@@ -456,13 +554,13 @@ def scene():
         for p in fish_parts(f):
             if p["picture"] != f["id"] and p["picture"] not in fin_names:
                 fin_names.append(p["picture"])
-    pictures += sorted(fin_names) + [f["id"] for f in FISH]
+    pictures += sorted(fin_names) + [f["id"] for f in FISH] + ["diver-leg", "diver", "diver-arm", "bubble"]
     lying = {"type": "ground", "from": 0.875, "to": 0.985}
     return {
-        "format": 3,
+        "format": 4,
         "id": "aquarium",
         "name": "Aquarium",
-        "description": "Twenty kinds of tropical fish over a pebbly sea floor with a crab, starfish and sand dollars. The floor slides slowly from side to side.",
+        "description": "Twenty-five kinds of tropical fish over a pebbly sea floor with crabs, starfish and sand dollars, and now and then a scuba diver. The floor slides slowly from side to side.",
         "sky": ["#2aa3d0", "#083a68"],
         "ground": {"horizon": 0.755, "pan": 0.25, "pan_period": 100},
         "pictures": [{"id": p, "file": f"{p}.svg", **({"soft": True} if p in soft_ones else {})} for p in pictures],
@@ -502,6 +600,7 @@ def scene():
              "animations": [{"type": "bob", "rate": [0.06, 0.14], "height": [0.004, 0.012]}],
              "lineup": "shuffle",
              "variants": [{"id": f["id"], "parts": fish_parts(f)} for f in FISH]},
+            diver_group(),
         ],
     }
 
@@ -525,6 +624,7 @@ def main():
     fins()
     soft("water-patch", (-80, -80, 160, 160), [(0, "#ffffff", 1), (0.35, "#ffffff", 0.7), (0.7, "#ffffff", 0.2), (1, "#ffffff", 0)])
     soft("sand-mound", (-100, -30, 200, 60), [(0, "#ffffff", 1), (0.55, "#ffffff", 0.95), (0.8, "#ffffff", 0.5), (1, "#ffffff", 0)])
+    rnd.seed(7)  # so that a new fish does not change the sand
     pebbles("pebbles-a", 70, 3, 7)
     pebbles("pebbles-b", 95, 2, 5.5)
     pebbles("pebbles-c", 50, 4, 9)
@@ -533,6 +633,7 @@ def main():
     starfish()
     sand_dollar()
     crab()
+    diver()
     (OUT / "scene.json").write_text(dump(scene()) + "\n", encoding="utf-8", newline="\n")
     files = sorted(OUT.iterdir())
     print(len(FISH), "fish,", len(files) - 1, "pictures,", sum(f.stat().st_size for f in files) // 1024, "KB; scene.json", (OUT / "scene.json").stat().st_size // 1024, "KB")

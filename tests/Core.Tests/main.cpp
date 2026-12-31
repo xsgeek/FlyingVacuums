@@ -376,13 +376,10 @@ void style_tests(const fv_style_api* api) {
     fv_frame frame{storage.data(), 0, static_cast<uint32_t>(storage.size()), 1600, 900};
 
     void* a = api->create(42);
-    void* b = api->create(42);
     api->resize(a, 1600, 900);
-    api->resize(b, 1600, 900);
     bool fits = true, finite = true, known = true;
     for (int i = 0; i < 300; ++i) { // ten seconds at 30 frames a second
         api->update(a, 1.0f / 30);
-        api->update(b, 1.0f / 30);
         frame.count = 0;
         api->emit(a, &frame);
         fits = fits && frame.count < info->max_instances;
@@ -399,10 +396,13 @@ void style_tests(const fv_style_api* api) {
     check(known, say("every sprite is one the style described").c_str());
 
     const std::string recorded = fv::record_svg(frame, *info);
+    api->destroy(a); // one after the other: screens that play together share what visits
+    void* b = api->create(42);
+    api->resize(b, 1600, 900);
+    for (int i = 0; i < 300; ++i) api->update(b, 1.0f / 30);
     frame.count = 0;
     api->emit(b, &frame);
     check(fv::record_svg(frame, *info) == recorded, say("the same seed gives the same frame").c_str());
-    api->destroy(a);
     api->destroy(b);
 
     const std::wstring dir = snapshot_dir(), name(id.begin(), id.end());
@@ -839,6 +839,90 @@ void star_scenes_tests(const std::wstring& root) {
     fv::scene::clear();
 }
 
+// The Aquarium's diver, on two screens at once: format 4's visits and bursts.
+void diver_tests(const fv_style_api* api) {
+    const fv_style_info& info = *api->describe();
+    std::vector<fv_instance> storage(info.max_instances);
+    auto named = [&](const fv_instance& i, const char* name) { return std::strcmp(info.sprites[i.sprite].resource, name) == 0; };
+    constexpr float dt = 0.1f, height = 900;
+    void* screens[2] = {api->create(5), api->create(77)};
+    for (void* s : screens) api->resize(s, 1600, height);
+    int visits = 0, on[2] = {0, 0}, left_to_right = 0, bubbles_most = 0;
+    bool one_at_a_time = true, rests = true, right_speed = true, faces_ahead = true, bobs = false, rises = true, first_soon = false;
+    float shortest = 1e9f, longest = 0, alone = 0, last_x = 0, last_y = 0;
+    int last_screen = -1;
+    for (int step = 0; step < 72000; ++step) { // two hours
+        int divers = 0, bubbles = 0, screen = -1;
+        float x = 0, y = 0, way = 0;
+        for (int k = 0; k < 2; ++k) {
+            api->update(screens[k], dt);
+            fv_frame f{storage.data(), 0, info.max_instances, 1600, height};
+            api->emit(screens[k], &f);
+            for (uint32_t i = 0; i < f.count; ++i) {
+                if (named(storage[i], "scene:aquarium:bubble")) ++bubbles;
+                if (!named(storage[i], "scene:aquarium:diver")) continue;
+                ++divers;
+                screen = k;
+                x = storage[i].m.e, y = storage[i].m.f, way = storage[i].m.a;
+            }
+        }
+        one_at_a_time = one_at_a_time && divers <= 1 && (divers == 1 || bubbles == 0);
+        bubbles_most = std::max(bubbles_most, bubbles);
+        if (divers == 0) {
+            alone += dt;
+        } else if (last_screen < 0) {
+            if (visits == 0) first_soon = alone <= 61;
+            else shortest = std::min(shortest, alone), longest = std::max(longest, alone);
+            ++visits;
+            ++on[screen];
+            left_to_right += way > 0;
+            alone = 0;
+        } else {
+            const float v = std::fabs(x - last_x) / height / dt;
+            right_speed = right_speed && v > 0.1f && v < 0.11f;
+            faces_ahead = faces_ahead && (x - last_x) * way > 0;
+            bobs = bobs || std::fabs(y - last_y) > 0.5f;
+        }
+        rests = rests && alone < 181;
+        last_screen = screen;
+        last_x = x, last_y = y;
+    }
+    for (void* s : screens) api->destroy(s);
+    check(one_at_a_time, "diver: one at a time, on all screens together, with the bubbles");
+    check(visits > 40 && on[0] > 5 && on[1] > 5, "diver: comes again and again, on either screen");
+    check(left_to_right > 5 && visits - left_to_right > 5 && faces_ahead, "diver: from either side, facing ahead");
+    check(first_soon && rests && shortest >= 59 && longest <= 181 && longest - shortest > 60, "diver: 1 to 3 minutes between visits, and the first within one");
+    check(right_speed, "diver: a little faster than the fastest fish");
+    check(bobs, "diver: drifts up and down");
+
+    // Breathing: count the small new bubbles near the mouth, step by step.
+    void* s = api->create(5);
+    api->resize(s, 1600, height);
+    int breaths = 0;
+    float quiet = 0, seen = 0;
+    for (int step = 0; step < 20000 && seen < 60; ++step) {
+        api->update(s, 0.05f);
+        fv_frame f{storage.data(), 0, info.max_instances, 1600, height};
+        api->emit(s, &f);
+        float mouth = -1;
+        for (uint32_t i = 0; i < f.count; ++i)
+            if (named(storage[i], "scene:aquarium:diver")) mouth = storage[i].m.f;
+        if (mouth < 0) continue;
+        seen += 0.05f;
+        bool fresh = false;
+        for (uint32_t i = 0; i < f.count; ++i)
+            if (named(storage[i], "scene:aquarium:bubble")) {
+                fresh = fresh || mouth - storage[i].m.f < 0.05f * height;
+                rises = rises && storage[i].m.f < mouth;
+            }
+        if (fresh && quiet > 1) ++breaths;
+        quiet = fresh ? 0 : quiet + 0.05f;
+    }
+    api->destroy(s);
+    check(bubbles_most > 10 && rises, "diver: bubbles go up from the mouth");
+    check(seen >= 59 && breaths >= 10 && breaths <= 17, "diver: 10 to 17 breaths a minute, with a pause between them");
+}
+
 // Format 3: the ground and its pan, both ways, shuffled lineups; and the Aquarium, which uses them all.
 void aquarium_tests(const std::wstring& root) {
     const std::string radiate = "\"type\": \"radiate\"", count = "\"count\": 10";
@@ -864,6 +948,21 @@ void aquarium_tests(const std::wstring& root) {
               error("", dot + R"("motion": {"type": "cross", "speed": 0.1, "both_ways": 1})") == "groups[0].motion.both_ways: true or false" &&
               error("", dot + R"("band": [0.5, 0.2], "motion": {"type": "still"})") == "groups[0].band: the top comes first",
           "format 3: shuffle, both_ways and band");
+    auto error_4 = [](const std::string& group) {
+        const std::string text = R"({"format": 4, "id": "test-scene", "name": "T", "description": "T", "pictures": [{"id": "dot", "file": "dot.svg"}], "groups": [{"size": 0.1, )" + group + "}]}";
+        fv::scene::Scene s;
+        std::vector<std::string> errors;
+        return fv::scene::parse(text, s, errors) ? std::string() : errors.front();
+    };
+    const std::string trail = R"("count": 1, "motion": {"type": "still"}, "parts": [{"picture": "dot", "trail": {"count": 4, "rate": 1, "from": [0, 0], "to": [0, -1], )";
+    check(error_4(R"("count": 1, "picture": "dot", "motion": {"type": "cross", "speed": 0.1, "rest": [60, 180]})").empty() &&
+              error_4(R"("count": 2, "picture": "dot", "motion": {"type": "cross", "speed": 0.1, "rest": [60, 180]})") == "groups[0].motion.rest: only with \"count\": 1" &&
+              error_4(R"("count": 1, "picture": "dot", "motion": {"type": "cross", "speed": 0.1, "rest": [180, 60]})") == "groups[0].motion.rest: the shorter comes first" &&
+              error("", dot + R"("motion": {"type": "cross", "speed": 0.1, "rest": [60, 180]})") == "groups[0].motion.rest: needs \"format\": 4",
+          "format 4: visits");
+    check(error_4(trail + R"("bursts": {"every": 4, "lasts": 2}, "wobble": 0.1, "vary": 0.5}}])").empty() &&
+              error_4(trail + R"("bursts": {"every": 2, "lasts": 4}}}])") == "groups[0].parts[0].trail.bursts: lasts must be at most every",
+          "format 4: bursts, wobble and vary");
 
     const fv_style_api* api = load_bundled(root + L"scenes\\aquarium");
     check(api != nullptr, "aquarium: it loads");
@@ -876,9 +975,11 @@ void aquarium_tests(const std::wstring& root) {
     std::vector<fv_instance> storage(info.max_instances), later(info.max_instances);
     auto art = [&](const fv_instance& i) { return std::string(info.sprites[i.sprite].resource).substr(std::strlen("scene:")); };
     std::vector<std::string> fish; // the body pictures: a fish's id is its body's
-    for (const auto& v : fv::scene::scene_of(api)->groups.back().variants) fish.push_back("aquarium:" + v.id);
+    for (const auto& g : fv::scene::scene_of(api)->groups)
+        if (g.shuffled)
+            for (const auto& v : g.variants) fish.push_back("aquarium:" + v.id);
     auto is_fish = [&](const fv_instance& i) { return i.sprite > 0 && std::find(fish.begin(), fish.end(), art(i)) != fish.end(); };
-    check(fish.size() >= 20, "aquarium: at least 20 kinds of fish");
+    check(fish.size() >= 25, "aquarium: at least 25 kinds of fish");
 
     bool right_count = true, all_differ = true, face_ahead = true, above_sand = true;
     std::vector<std::string> seen;
@@ -915,6 +1016,8 @@ void aquarium_tests(const std::wstring& root) {
     check(seen.size() == fish.size(), "aquarium: every kind turns up in time, even with 5 fish");
     check(face_ahead, "aquarium: fish face the way they swim");
     check(above_sand, "aquarium: fish stay off the bottom of the screen");
+
+    diver_tests(api);
 
     // The pan: everything on the sand slides as one, further the nearer it is, and comes back after a period.
     void* s = api->create(3);
@@ -963,7 +1066,7 @@ void scene_tests() {
     check(scene_error("\"size\"", "\"sise\"").rfind("groups[0].sise: not a key here", 0) == 0, "scene: a misspelt key");
     check(scene_error("\"file\": \"dot.svg\"", "\"file\": \"../dot.svg\"").rfind("pictures[0].file:", 0) == 0,
           "scene: a picture outside the folder is refused");
-    check(scene_error("\"format\": 1", "\"format\": 4") == "format: must be 1, 2 or 3", "scene: another format version");
+    check(scene_error("\"format\": 1", "\"format\": 5") == "format: must be 1, 2, 3 or 4", "scene: another format version");
     check(scene_error("\"format\": 1", "\"format\": 2").empty(), "scene: a format 1 scene is a format 2 scene too");
     scene_format_2_tests();
 

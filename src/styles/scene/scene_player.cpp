@@ -27,8 +27,21 @@ constexpr int area_least = 20;   // things in a group counted by area, however s
 enum Draw : int { d_size, d_opacity, d_depth, d_tint, d_speed, d_angle, d_sway, d_sway_rate, d_radius, d_turn, d_grow,
                   d_swirl, d_animations, draw_count = d_animations + 3 * static_cast<int>(max_animations) };
 
+// A group that visits: whose turn it is. Every screen has its own State, and they share this, so that there is one
+// visitor at a time on all of them together.
+struct Visit {
+    const void* host = nullptr; // the State it is in now
+    bool started = false;
+    float wait = 0;       // seconds until the next one
+    int turn = -1;        // screens to pass over before it comes in; -1: it is not time yet
+    uint32_t round = 0;   // goes up once each time all screens have been updated
+    int screens = 0, counted = 0; // that could have it: in the last round, and so far in this one
+};
+
 struct Slot {
     Scene scene;
+    std::array<Visit, max_groups> visits{};
+    int playing = 0; // States
     std::vector<std::string> names; // sprite resource names
     std::vector<fv_sprite_def> sprites;
     std::vector<std::array<std::string, 2>> choices; // a drop-down's values and labels, each joined by |
@@ -68,10 +81,19 @@ struct GroupState {
     float path[max_path_points + 1][2]; // in pixels, with the first point again at the end when closed
     float cumulative[max_path_points + 1];
     int path_points = 0;
+    uint32_t round = 0; // visits: the last round this screen was in
 };
 
+// A puff's own number from 0 to 1, always the same for the same puff.
+float puff_random(int puff, uint32_t which) {
+    uint32_t h = static_cast<uint32_t>(puff) * 2654435761u + which * 40503u;
+    h = (h ^ (h >> 15)) * 2246822519u;
+    h = (h ^ (h >> 13)) * 3266489917u;
+    return static_cast<float>((h ^ (h >> 16)) >> 8) / 16777216.0f;
+}
+
 struct State {
-    const Slot* slot = nullptr;
+    Slot* slot = nullptr;
     Random random{1};
     float width = 1280, height = 720;
     float clock = 0;  // for the animations
@@ -230,6 +252,43 @@ struct State {
         }
     }
 
+    bool here(std::size_t gi) const { return !scene().groups[gi].visits || slot->visits[gi].host == this; }
+
+    // The visitor has gone, or its screen has: nobody comes for a while.
+    void leave(std::size_t gi) {
+        Visit& v = slot->visits[gi];
+        if (v.host != this) return;
+        const auto& rest = scene().groups[gi].rest;
+        v.host = nullptr;
+        v.wait = rest[0] + (rest[1] - rest[0]) * random.next();
+    }
+
+    // One step of a group that visits. True if the visitor is on this screen.
+    bool visit(std::size_t gi, float dt) {
+        const Group& g = scene().groups[gi];
+        GroupState& gs = groups[gi];
+        Visit& v = slot->visits[gi];
+        if (gs.round == v.round) { // all the others have had their turn: time goes on, once for all screens
+            ++v.round;
+            v.screens = v.counted;
+            v.counted = 0;
+            if (!v.host && v.turn < 0) {
+                if (!v.started) v.wait = g.rest[0] * random.next(); // the first one comes sooner
+                v.started = true;
+                v.wait -= dt;
+                if (v.wait <= 0) v.turn = static_cast<int>(random.next() * static_cast<float>(v.screens));
+            }
+        }
+        gs.round = v.round;
+        if (gs.count == 0) return false;
+        ++v.counted;
+        if (v.host || v.turn < 0) return v.host == this;
+        if (v.turn-- > 0) return false;
+        v.host = this;
+        spawn(g, gs, things[static_cast<std::size_t>(gs.first)], false);
+        return true;
+    }
+
     void fill(std::size_t gi, bool anywhere) {
         const Group& g = scene().groups[gi];
         GroupState& gs = groups[gi];
@@ -239,6 +298,7 @@ struct State {
                 things[static_cast<std::size_t>(gs.first + i)].u[d_depth] = n > 1 ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.6f;
         for (; gs.count < n; ++gs.count) spawn(g, gs, things[static_cast<std::size_t>(gs.first + gs.count)], anywhere);
         gs.count = n;
+        if (g.visits && n == 0) leave(gi);
         if (g.motion == Motion::ground) // side to side by the golden ratio, so none bunch up; x is a share of the ground's width
             for (int i = 0; i < n; ++i) {
                 Thing& t = things[static_cast<std::size_t>(gs.first + i)];
@@ -264,6 +324,7 @@ void* create_in(std::size_t index, uint32_t seed) {
     State* s = new (std::nothrow) State();
     if (!s) return nullptr;
     s->slot = slots[index].get();
+    if (s->slot->playing++ == 0) s->slot->visits = {};
     s->random.state = seed ? seed : 1u;
     const Scene& scene = s->scene();
     for (std::size_t i = 0; i < scene.options.size(); ++i) s->values[i] = scene.options[i].initial;
@@ -272,6 +333,7 @@ void* create_in(std::size_t index, uint32_t seed) {
     for (std::size_t gi = 0; gi < scene.groups.size(); ++gi) {
         GroupState& gs = s->groups[gi];
         gs.first = first;
+        gs.round = s->slot->visits[gi].round - 1;
         gs.capacity = scene.capacity(scene.groups[gi]);
         first += gs.capacity;
         s->layout_path(scene.groups[gi], gs);
@@ -296,6 +358,7 @@ void resize(void* p, float width, float height) {
     s.height = height;
     for (std::size_t gi = 0; gi < s.groups.size(); ++gi) {
         s.groups[gi].count = 0; // a new shape of screen: start again
+        if (s.scene().groups[gi].visits) s.leave(gi);
         s.layout_path(s.scene().groups[gi], s.groups[gi]);
     }
     s.fill_all(true);
@@ -323,6 +386,7 @@ void update(void* p, float dt) {
     for (std::size_t gi = 0; gi < scene.groups.size(); ++gi) {
         const Group& g = scene.groups[gi];
         const GroupState& gs = s.groups[gi];
+        if (g.visits && !s.visit(gi, dt)) continue;
         for (int i = 0; i < gs.count; ++i) {
             Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
             const float depth = g.depth.at(t.u[d_depth], s.values);
@@ -345,9 +409,16 @@ void update(void* p, float dt) {
                 const float a = s.heading(g, t), c = std::cos(a), n = std::sin(a);
                 t.x += c * v;
                 t.y += n * v;
-                if ((c > 1e-4f && t.x > s.width + margin) || (c < -1e-4f && t.x < -margin) ||
-                    (n > 1e-4f && t.y > s.height + margin) || (n < -1e-4f && t.y < -margin))
-                    s.spawn(g, gs, t, false);
+                float out = margin;
+                if (g.visits) // what it leaves behind goes off the screen too, before it is gone
+                    for (const Part& part : variant.parts)
+                        if (part.shape == Shape::trail)
+                            out = std::max(out, margin + std::hypot(part.to[0], part.to[1]) * s.size_px(g, t) / (g.units > 0 ? g.units : 1));
+                if ((c > 1e-4f && t.x > s.width + out) || (c < -1e-4f && t.x < -out) ||
+                    (n > 1e-4f && t.y > s.height + out) || (n < -1e-4f && t.y < -out)) {
+                    if (g.visits) s.leave(gi);
+                    else s.spawn(g, gs, t, false);
+                }
                 break;
             }
             case Motion::fall:
@@ -471,6 +542,7 @@ void emit(void* p, fv_frame* frame) {
     for (std::size_t gi = 0; gi < scene.groups.size(); ++gi) {
         const Group& g = scene.groups[gi];
         const GroupState& gs = s.groups[gi];
+        if (!s.here(gi)) continue;
         for (int i = 0; i < gs.count; ++i) {
             const Thing& t = s.things[static_cast<std::size_t>(gs.first + i)];
             const Variant& variant = s.variant(g, t, i);
@@ -571,9 +643,19 @@ void emit(void* p, fv_frame* frame) {
                     const float cycle = part.rate * s.clock + t.phase[0] + part.phase;
                     for (int k = 0; k < part.puffs; ++k) {
                         const float u = (static_cast<float>(k) + cycle - std::floor(cycle)) / static_cast<float>(part.puffs);
-                        const float grown = part.grow[0] + (part.grow[1] - part.grow[0]) * u;
+                        float grown = part.grow[0] + (part.grow[1] - part.grow[0]) * u, aside = 0;
+                        const int puff = static_cast<int>(std::floor(cycle)) - k; // which one it is, since the start
+                        if (part.every > 0) {
+                            const float began = (static_cast<float>(puff) - t.phase[0] - part.phase) / part.rate;
+                            const float turn = began / part.every + t.phase[0];
+                            if ((turn - std::floor(turn)) * part.every >= part.lasts) continue;
+                        }
+                        if (part.vary > 0) grown *= 1 - part.vary * puff_random(puff, 1);
+                        if (part.wobble > 0)
+                            aside = part.wobble * std::min(1.0f, 4 * u) *
+                                    std::sin(2 * pi * ((1.5f + 1.5f * puff_random(puff, 2)) * u + puff_random(puff, 3)));
                         item.tint[3] = std::clamp(opacity * (part.fade[0] + (part.fade[1] - part.fade[0]) * u), 0.0f, 1.0f);
-                        item.m = at * translate((part.from[0] + (part.to[0] - part.from[0]) * u) * length,
+                        item.m = at * translate((part.from[0] + (part.to[0] - part.from[0]) * u + aside) * length,
                                                 (part.from[1] + (part.to[1] - part.from[1]) * u) * length) *
                                  rotate_degrees(angle) * axes(unit_x * grown, 0, 0, unit_y * grown, 0, 0);
                         push(*frame, item);
@@ -619,7 +701,14 @@ int apply(void* p, const char* key, const char* value) {
     return 0;
 }
 
-void destroy(void* p) { delete static_cast<State*>(p); }
+void destroy(void* p) {
+    State* s = static_cast<State*>(p);
+    if (!s) return;
+    for (std::size_t gi = 0; gi < s->groups.size(); ++gi)
+        if (s->scene().groups[gi].visits) s->leave(gi);
+    --s->slot->playing;
+    delete s;
+}
 
 // The largest a picture is ever drawn, in screen heights, so the art is baked sharp enough.
 float largest(const Scene& scene, const Number& n, float fallback = 0) {

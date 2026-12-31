@@ -1,8 +1,8 @@
 {
-  "format": 3,
+  "format": 4,
   "id": "aquarium",
   "name": "Aquarium",
-  "description": "Twenty kinds of tropical fish over a pebbly sea floor with a crab, starfish and sand dollars. The floor slides slowly from side to side.",
+  "description": "Twenty-five kinds of tropical fish over a pebbly sea floor with crabs, starfish and sand dollars, and now and then a scuba diver. The floor slides slowly from side to side.",
   "sky": ["#2aa3d0", "#083a68"],
   "ground": {"horizon": 0.755, "pan": 0.25, "pan_period": 100},
   "pictures": [
@@ -50,7 +50,16 @@
     {"id": "chromis", "file": "chromis.svg"},
     {"id": "anthias", "file": "anthias.svg"},
     {"id": "powder-blue-tang", "file": "powder-blue-tang.svg"},
-    {"id": "lionfish", "file": "lionfish.svg"}
+    {"id": "lionfish", "file": "lionfish.svg"},
+    {"id": "bicolour-angelfish", "file": "bicolour-angelfish.svg"},
+    {"id": "foxface", "file": "foxface.svg"},
+    {"id": "coral-grouper", "file": "coral-grouper.svg"},
+    {"id": "six-line-wrasse", "file": "six-line-wrasse.svg"},
+    {"id": "spotted-puffer", "file": "spotted-puffer.svg"},
+    {"id": "diver-leg", "file": "diver-leg.svg"},
+    {"id": "diver", "file": "diver.svg"},
+    {"id": "diver-arm", "file": "diver-arm.svg"},
+    {"id": "bubble", "file": "bubble.svg"}
   ],
   "speed": {"min": 0.25, "max": 3},
   "density": false,
@@ -887,6 +896,276 @@
               "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
             }
           ]
+        },
+        {
+          "id": "bicolour-angelfish",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-135.0, 0.0],
+              "scale": 0.978,
+              "tint": "#ffdc30",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-10.8, -49.6],
+              "angle": -17.9,
+              "scale": 0.926,
+              "tint": "#2844cc",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-54.0, 52.3],
+              "angle": 16.6,
+              "scale": 0.926,
+              "tint": "#2844cc",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "bicolour-angelfish", "scale": 0.9},
+            {
+              "picture": "side-fin",
+              "at": [48.6, 18.9],
+              "scale": 0.72,
+              "tint": "#ffe25c",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "foxface",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-148.2, 0.0],
+              "scale": 0.999,
+              "tint": "#ffd020",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-11.4, -48.8],
+              "angle": -17.9,
+              "scale": 1.013,
+              "tint": "#f6b80c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-57.0, 52.4],
+              "angle": 16.7,
+              "scale": 1.013,
+              "tint": "#ffd84a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "foxface", "scale": 0.95},
+            {
+              "picture": "side-fin",
+              "at": [54.2, 19.9],
+              "scale": 0.76,
+              "tint": "#fff0b0",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "coral-grouper",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-208.3, 0.0],
+              "scale": 1.217,
+              "tint": "#d42c1c",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-spiny",
+              "at": [-6.7, -66.3],
+              "angle": -11.9,
+              "scale": 1.4,
+              "tint": "#c4261a",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-60.5, 74.1],
+              "angle": 11.3,
+              "scale": 1.4,
+              "tint": "#e2482c",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "coral-grouper", "scale": 1.12},
+            {
+              "picture": "side-fin",
+              "at": [84.0, 23.5],
+              "scale": 0.896,
+              "tint": "#f06a44",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "six-line-wrasse",
+          "parts": [
+            {
+              "picture": "tail-fan",
+              "at": [-106.6, 0.0],
+              "scale": 0.518,
+              "tint": "#58d08c",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-8.9, -19.5],
+              "angle": -9.2,
+              "scale": 0.733,
+              "tint": "#c860d8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-44.4, 23.0],
+              "angle": 8.4,
+              "scale": 0.733,
+              "tint": "#c860d8",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "six-line-wrasse", "scale": 0.74},
+            {
+              "picture": "side-fin",
+              "at": [42.2, 15.5],
+              "scale": 0.592,
+              "tint": "#e6a0f0",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        },
+        {
+          "id": "spotted-puffer",
+          "parts": [
+            {
+              "picture": "tail-round",
+              "at": [-105.8, 0.0],
+              "scale": 0.966,
+              "tint": "#d8c078",
+              "animations": [{"type": "flicker", "rate": 0.9, "depth": 0.3}, {"type": "flap", "rate": 0.9, "depth": 0.05, "waves": 0.6, "phase": 0.25}]
+            },
+            {
+              "picture": "back-long",
+              "at": [-10.1, -44.9],
+              "angle": -22.3,
+              "scale": 0.736,
+              "tint": "#c8b070",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.13, "waves": 0.4}]
+            },
+            {
+              "picture": "belly-fin",
+              "at": [-50.4, 49.4],
+              "angle": 22.2,
+              "scale": 0.736,
+              "tint": "#e4d090",
+              "animations": [{"type": "bend", "rate": 0.55, "depth": 0.16, "waves": 0.4, "phase": 0.5}]
+            },
+            {"picture": "spotted-puffer", "scale": 0.84},
+            {
+              "picture": "side-fin",
+              "at": [22.7, 17.6],
+              "scale": 0.672,
+              "tint": "#efe0a8",
+              "animations": [{"type": "flicker", "rate": 1.1, "depth": 0.4, "phase": 0.3}, {"type": "flap", "rate": 1.1, "depth": 0.12, "waves": 0.3}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "count": 1,
+      "low": 0,
+      "size": 0.21,
+      "units": 480,
+      "band": [0.28, 0.5],
+      "motion": {"type": "cross", "speed": 0.105, "angle": [-1.5, 1.5], "both_ways": true, "rest": [60, 180]},
+      "animations": [{"type": "bob", "rate": 0.09, "height": 0.022}],
+      "parts": [
+        {
+          "picture": "diver-leg",
+          "at": [-58.6, -10.3],
+          "scale": 1.15,
+          "tint": "#a8b0c0",
+          "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": 0.5}]
+        },
+        {
+          "picture": "diver-leg",
+          "at": [-58.6, 13.8],
+          "scale": 1.15,
+          "animations": [{"type": "flap", "rate": 0.65, "depth": 0.17, "waves": 0.4, "phase": 0}]
+        },
+        {"picture": "diver", "scale": 1.15},
+        {"picture": "diver-arm", "at": [172.5, -10.3], "scale": 1.15, "animations": [{"type": "bend", "rate": 0.2, "depth": 0.06, "waves": 0.2}]},
+        {
+          "picture": "bubble",
+          "at": [379.5, -27.6],
+          "trail": {
+            "count": 16,
+            "rate": 3.2,
+            "from": [0, 0],
+            "to": [-1200, -1829],
+            "scale": [0.5, 1.7],
+            "opacity": [0.95, 0.7],
+            "phase": 0,
+            "bursts": {"every": 4.6, "lasts": 1.9},
+            "wobble": 21,
+            "vary": 0.5
+          }
+        },
+        {
+          "picture": "bubble",
+          "at": [379.5, -27.6],
+          "trail": {
+            "count": 16,
+            "rate": 3.2,
+            "from": [0, 0],
+            "to": [-1200, -1657],
+            "scale": [0.4, 1.2],
+            "opacity": [0.95, 0.7],
+            "phase": 0.4,
+            "bursts": {"every": 4.6, "lasts": 1.9},
+            "wobble": 21,
+            "vary": 0.5
+          }
+        },
+        {
+          "picture": "bubble",
+          "at": [379.5, -27.6],
+          "trail": {
+            "count": 16,
+            "rate": 3.2,
+            "from": [0, 0],
+            "to": [-1200, -1543],
+            "scale": [0.25, 0.8],
+            "opacity": [0.95, 0.7],
+            "phase": 0.7,
+            "bursts": {"every": 4.6, "lasts": 1.9},
+            "wobble": 21,
+            "vary": 0.5
+          }
+        },
+        {
+          "picture": "bubble",
+          "at": [379.5, -27.6],
+          "trail": {
+            "count": 16,
+            "rate": 3.2,
+            "from": [0, 0],
+            "to": [-1200, -1714],
+            "scale": [0.15, 0.5],
+            "opacity": [0.95, 0.7],
+            "phase": 0.2,
+            "bursts": {"every": 4.6, "lasts": 1.9},
+            "wobble": 21,
+            "vary": 0.5
+          }
         }
       ]
     }

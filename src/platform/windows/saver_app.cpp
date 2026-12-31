@@ -269,7 +269,7 @@ bool switch_module(App& app, const fv_style_api* api, const Options& options, co
     app.api = api;
     app.options = options;
     app.scale = scale;
-    uint32_t seed = 1950;
+    uint32_t seed = rotation_seed();
     bool ok = true;
     for (auto& o : app.outputs) {
         ok = o->restart(api, options, seed) && ok;
@@ -691,7 +691,8 @@ int run_saver(const SaverCommand& command) {
     RegisterClassExW(&wc);
 
     GetCursorPos(&app.first_mouse);
-    uint32_t seed = 1950;
+    // Different every time on the real screens; windows and snapshots always start the same, to compare them.
+    uint32_t seed = command.mode == SaverMode::Fullscreen ? rotation_seed() : 1950u;
     for (const RECT& r : places) {
         const UINT w = static_cast<UINT>(r.right - r.left), h = static_cast<UINT>(r.bottom - r.top);
         HWND window = nullptr;

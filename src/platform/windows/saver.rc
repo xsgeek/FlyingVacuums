@@ -81,6 +81,15 @@ SCENE_AQUARIUM_CHROMIS RCDATA "../../../scenes/aquarium/chromis.svg"
 SCENE_AQUARIUM_ANTHIAS RCDATA "../../../scenes/aquarium/anthias.svg"
 SCENE_AQUARIUM_POWDER_BLUE_TANG RCDATA "../../../scenes/aquarium/powder-blue-tang.svg"
 SCENE_AQUARIUM_LIONFISH RCDATA "../../../scenes/aquarium/lionfish.svg"
+SCENE_AQUARIUM_BICOLOUR_ANGELFISH RCDATA "../../../scenes/aquarium/bicolour-angelfish.svg"
+SCENE_AQUARIUM_FOXFACE RCDATA "../../../scenes/aquarium/foxface.svg"
+SCENE_AQUARIUM_CORAL_GROUPER RCDATA "../../../scenes/aquarium/coral-grouper.svg"
+SCENE_AQUARIUM_SIX_LINE_WRASSE RCDATA "../../../scenes/aquarium/six-line-wrasse.svg"
+SCENE_AQUARIUM_SPOTTED_PUFFER RCDATA "../../../scenes/aquarium/spotted-puffer.svg"
+SCENE_AQUARIUM_DIVER_LEG RCDATA "../../../scenes/aquarium/diver-leg.svg"
+SCENE_AQUARIUM_DIVER RCDATA "../../../scenes/aquarium/diver.svg"
+SCENE_AQUARIUM_DIVER_ARM RCDATA "../../../scenes/aquarium/diver-arm.svg"
+SCENE_AQUARIUM_BUBBLE RCDATA "../../../scenes/aquarium/bubble.svg"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 0,4,0,0

@@ -128,7 +128,16 @@ const Bundled bundled[] = { // in the order of the module list
       {"chromis.svg", "SCENE_AQUARIUM_CHROMIS"},
       {"anthias.svg", "SCENE_AQUARIUM_ANTHIAS"},
       {"powder-blue-tang.svg", "SCENE_AQUARIUM_POWDER_BLUE_TANG"},
-      {"lionfish.svg", "SCENE_AQUARIUM_LIONFISH"}}},
+      {"lionfish.svg", "SCENE_AQUARIUM_LIONFISH"},
+      {"bicolour-angelfish.svg", "SCENE_AQUARIUM_BICOLOUR_ANGELFISH"},
+      {"foxface.svg", "SCENE_AQUARIUM_FOXFACE"},
+      {"coral-grouper.svg", "SCENE_AQUARIUM_CORAL_GROUPER"},
+      {"six-line-wrasse.svg", "SCENE_AQUARIUM_SIX_LINE_WRASSE"},
+      {"spotted-puffer.svg", "SCENE_AQUARIUM_SPOTTED_PUFFER"},
+      {"diver-leg.svg", "SCENE_AQUARIUM_DIVER_LEG"},
+      {"diver.svg", "SCENE_AQUARIUM_DIVER"},
+      {"diver-arm.svg", "SCENE_AQUARIUM_DIVER_ARM"},
+      {"bubble.svg", "SCENE_AQUARIUM_BUBBLE"}}},
 };
 
 void load_bundled_scenes() {

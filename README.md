@@ -60,7 +60,7 @@ scenes, port it. See [Make it yours](#make-it-yours).
   | **Star Field Warp**: a scene: the stars stretch into streaks, blue at the centre, then white, then red at the edges | Speed, density |
   | **Star Field II**: a scene (made of data, like the ones an AI can make): the stars turn clockwise as they go out | Speed, density, swirl |
   | **Quiet Snow**: a scene: snow drifts down through a deep blue night, swaying as it falls | Speed, density, sway |
-  | **Aquarium** (new in 0.4.0): a scene: twenty kinds of tropical fish over a pebbly sea floor with crabs, starfish and sand dollars. The floor and the water keep moving, to be kind to the screen | Number of fish (5 to 50), speed |
+  | **Aquarium** (new in 0.4.0): a scene: twenty-five kinds of tropical fish over a pebbly sea floor with crabs, starfish and sand dollars, and now and then a scuba diver. The floor and the water keep moving, to be kind to the screen | Number of fish (5 to 50), speed |
 
   Or **Cycle** through them in the order of the list (picking up where it stopped last time), or play them in
   **Random** order, each for a time span you set (1 to 120 minutes) and with its own settings.

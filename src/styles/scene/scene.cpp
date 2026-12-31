@@ -297,8 +297,15 @@ struct Reader {
         case Motion::still: known_keys(*v, path, {"type"}); break;
         case Motion::cross:
         case Motion::drift:
-            known_keys(*v, path, {"type", "speed", "angle", "both_ways"});
+            if (g.motion == Motion::cross) known_keys(*v, path, {"type", "speed", "angle", "both_ways", "rest"});
+            else known_keys(*v, path, {"type", "speed", "angle", "both_ways"});
             newer_keys(*v, path, {"both_ways"}, 3);
+            newer_keys(*v, path, {"rest"}, 4);
+            if (v->find("rest")) {
+                g.visits = true;
+                pair(*v, path, "rest", g.rest.data(), 1, 3600);
+                if (g.rest[0] > g.rest[1]) fail(path + ".rest", "the shorter comes first");
+            }
             flag(*v, path, "both_ways", g.both_ways);
             number(*v, path, "speed", g.speed, 0, 2, true);
             number(*v, path, "angle", g.angle, -360, 360, false);
@@ -501,7 +508,8 @@ struct Reader {
             const std::string where = path + ".trail";
             p.shape = Shape::trail;
             if (!t->is_object()) return fail(where, "must be an object");
-            known_keys(*t, where, {"count", "rate", "from", "to", "scale", "opacity", "phase"});
+            known_keys(*t, where, {"count", "rate", "from", "to", "scale", "opacity", "phase", "bursts", "wobble", "vary"});
+            newer_keys(*t, where, {"bursts", "wobble", "vary"}, 4);
             whole(*t, where, "count", p.puffs, 1, max_trail, true);
             plain(*t, where, "rate", p.rate, 0, 10, true);
             pair(*t, where, "from", p.from, -far_most, far_most, true);
@@ -509,6 +517,16 @@ struct Reader {
             pair(*t, where, "scale", p.grow, 0.01f, 10);
             pair(*t, where, "opacity", p.fade, 0, 1);
             plain(*t, where, "phase", p.phase, 0, 1);
+            plain(*t, where, "wobble", p.wobble, 0, far_most);
+            plain(*t, where, "vary", p.vary, 0, 0.9f);
+            if (const Value* b = t->find("bursts")) {
+                if (!b->is_object()) return fail(where + ".bursts", "must be an object");
+                known_keys(*b, where + ".bursts", {"every", "lasts"});
+                plain(*b, where + ".bursts", "every", p.every, 0.5f, 600, true);
+                plain(*b, where + ".bursts", "lasts", p.lasts, 0.1f, 600, true);
+                if (p.lasts > p.every) fail(where + ".bursts", "lasts must be at most every");
+                if (p.rate <= 0) fail(where + ".bursts", "needs a rate above 0");
+            }
         }
         if (const Value* streak = v.find("streak")) {
             p.shape = Shape::streak;
@@ -596,6 +614,7 @@ struct Reader {
             for (const char* key : {"depth", "spread", "band"})
                 if (v.find(key)) fail(path + "." + key, "not with the ground motion, which places things itself");
         }
+        if (g.visits && (g.count != 1 || g.count_option >= 0 || g.most > 0)) fail(path + ".motion.rest", "only with \"count\": 1");
         const Value* list = v.find("variants");
         for (std::size_t k = 0; k < g.variants.size(); ++k) {
             Variant& variant = g.variants[k];
@@ -689,6 +708,7 @@ struct Reader {
 } // namespace
 
 int Scene::capacity(const Group& g) const {
+    if (g.visits) return 1;
     if (g.most > 0) return g.most;
     return static_cast<int>(std::ceil(static_cast<float>(g.count) * (options.size() > 1 ? options[1].max : usual_density)));
 }
@@ -742,8 +762,8 @@ bool parse(const std::string& text, Scene& scene, std::vector<std::string>& erro
     Reader r{errors};
     r.known_keys(doc, "", {"format", "id", "name", "description", "sky", "pictures", "speed", "density", "options", "groups", "ground"});
     const Value* format = doc.find("format");
-    if (!format || format->kind != Value::Kind::number || (format->number != 1 && format->number != 2 && format->number != format_version))
-        r.fail("format", "must be 1, 2 or " + std::to_string(format_version));
+    if (!format || format->kind != Value::Kind::number || (format->number != 1 && format->number != 2 && format->number != 3 && format->number != format_version))
+        r.fail("format", "must be 1, 2, 3 or " + std::to_string(format_version));
     else
         r.version = static_cast<int>(format->number);
     r.newer_keys(doc, "", {"speed", "density"});

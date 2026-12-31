@@ -1,4 +1,4 @@
-# Scene format, versions 1 to 3
+# Scene format, versions 1 to 4
 
 A **scene** is a screen-saver module made of data: one `scene.json` and a few SVG pictures. No code runs. The saver
 plays every module this way, the ones that come with it included: the pictures are baked once, and each frame it moves and
@@ -11,8 +11,13 @@ play as they always did.
 
 **Format 3** adds a floor that goes back to a horizon and slides from side to side (`ground`), copies that go both ways
 and face ahead (`both_ways`), a `band` of the screen to keep to, a `shuffle`d lineup, `soft` pictures, and room for more
-pictures and variants. The Aquarium (`scenes/aquarium`) uses all of it. Keys that need it are marked **(3)**. For a new
-scene, use the lowest format that has what it needs: 0.3.0 and older savers cannot play format 3.
+pictures and variants. The Aquarium (`scenes/aquarium`) uses all of it. Keys that need it are marked **(3)**.
+
+**Format 4** adds visitors that come now and then, on one screen at a time (`rest`), and trails that come in bursts, wobble
+and vary, such as a diver's breath. The Aquarium's diver uses all of it. Keys that need it are marked **(4)**.
+
+For a new scene, use the lowest format that has what it needs: 0.3.0 and older savers cannot play format 3, and 0.4.0
+cannot play format 4.
 
 To make a scene by hand, start with the step-by-step guide, [Make a module by hand](https://github.com/xsgeek/FlyingVacuums/wiki/Make-a-Module-by-Hand);
 this page is the reference.
@@ -51,7 +56,7 @@ An AI agent makes a scene through the host's MCP tools:
 
 | Key | What it is |
 | --- | --- |
-| `format` | `1`, `2` or `3`. |
+| `format` | `1`, `2`, `3` or `4`. |
 | `id` | 3 to 32 characters: a lower-case letter, then letters, digits or `-`. Not the id of a module that comes with the saver (`vacuums`, `starfield`, `starfield-warp`, `star-field-ii`, `quiet-snow`, `aquarium`). Submitting a scene with the id of a draft replaces the draft. |
 | `name` | What people see, 1 to 40 characters. |
 | `description` | One or two sentences, up to 240 characters. |
@@ -207,6 +212,12 @@ Copies of the picture move from `from` to `to`, evenly spaced, and start again.
 | `scale` | 0.01 to 10 | `[start, end]`. Default 1. |
 | `opacity` | 0 to 1 | `[start, end]`. Default 1 to 0. |
 | `phase` | 0 to 1 | Starts this trail that far between two puffs, so that two trails can take turns. Default 0. |
+| `bursts` | | **(4)** Optional: `{ "every": 4.6, "lasts": 1.9 }`, in seconds: puffs only start in the first 1.9 seconds of every 4.6. `every` is 0.5 to 600. |
+| `wobble` | 0 to 10 sizes | **(4)** How far puffs swing from side to side, each in its own time. Default 0. |
+| `vary` | 0 to 0.9 | **(4)** Puffs are up to this share smaller than `scale`, each by its own amount. Default 0. |
+
+Puffs move with the copy they belong to. For puffs that stay where they were let out, as bubbles or smoke do, let `to` go
+back as far as the copy travels in a puff's life, which is `count` / `rate` seconds.
 
 ### Motions
 
@@ -227,6 +238,12 @@ Speeds are in screen heights a second, before `speed` and `depth`.
 
 **(3)** `drift` and `cross` also take `"both_ways": true`: about half the copies go the other way across, and are drawn as
 in a mirror. Draw the picture facing the way `angle` points.
+
+**(4)** `cross` also takes `"rest": [60, 180]`, for a visitor, in a group with `"count": 1`. It crosses the screen once, then
+nobody comes for that many seconds (1 to 3600), picked anew each time. Its trails leave the screen before it counts as gone.
+The first one comes sooner, within the shorter of the two. With several monitors there is one visitor on all of them
+together, on a different one each time by chance. The `speed` option does not change the rest. With `variants` and
+`"lineup": "shuffle"`, each visitor is a different one.
 
 #### The ground (3)
 
@@ -304,12 +321,12 @@ most 128 files; the limits below count what is really inside.
 | --- | --- |
 | scene.json | 64 KB |
 | A picture | 256 KB; 512 KB in all |
-| Pictures | 16; 96 in format 3 |
+| Pictures | 16; 96 from format 3 |
 | Groups | 16 |
 | Copies | 1000 a group, 2000 a scene, at density 1 |
 | Pictures drawn | 4000 a scene: each group's most copies (`count` at the highest density, or `max_count`) times the pictures in its biggest variant. A cord counts as 6 and its `end` as one more; a trail as its `count` |
 | Parts | 16 a group or variant |
-| Variants | 4 a group; 64 in format 3 |
+| Variants | 4 a group; 64 from format 3 |
 | Options | 4, besides speed and density |
 | Animations | 4 a group or part |
 | Path points | 32 |
